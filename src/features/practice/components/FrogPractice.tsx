@@ -1,6 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import type { FrogRuntime } from '../legacy/frog';
+import type { FrogRuntime } from '../runtime/frog';
 import { frogCopy, frogSteps, frogVowels, frogWords } from '../frog/content';
 import { useNavigator } from '../navigation/navigationContext';
 import '../frog/frog.css';

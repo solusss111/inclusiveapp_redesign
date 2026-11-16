@@ -6,7 +6,7 @@ import { useRadialMenu } from '../hooks/useRadialMenu';
 import { useNavigator } from '../navigation/navigationContext';
 import { NumberDrawing } from './NumberDrawing';
 
-// The same vector strokes as the remaining classic exercises.
+// Shared visual language of the listening exercises.
 const digits = [
   'M17 7 C3 8 1 41 12 42 C25 43 31 5 17 7Z', 'M7 17 L19 7 L14 42 M5 42 L25 42',
   'M5 16 C11 0 34 7 22 21 L3 41 L26 41', 'M6 9 C29 0 33 18 15 23 C34 18 29 46 5 40',

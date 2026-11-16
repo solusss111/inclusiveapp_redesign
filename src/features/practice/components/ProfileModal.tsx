@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { closePracticeProfile, openPracticeLeaderboard, setPracticeLocale } from '../legacy/bridge';
+import { closePracticeProfile, openPracticeLeaderboard, setPracticeLocale } from '../runtime/bridge';
 import { profileStore } from '../profile/profileRuntime';
 import { readAvatar } from '../profile/readAvatar';
 import { ThemeSwitch } from './ThemeSwitch';

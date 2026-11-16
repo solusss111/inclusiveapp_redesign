@@ -14,31 +14,35 @@ const trainAudio = [...['а', 'ә', 'о', 'ө', 'ұ', 'ү', 'ы', 'і', 'п', '�
   ...['а', 'о', 'ы', 'п', 'б', 'т', 'к', 'у'].map(letter => `sounds/ru/Alippe/Alippe_${letter}.mp3`)];
 const audio = [...manifests.flatMap(manifest => JSON.parse(fs.readFileSync('public/original/' + manifest, 'utf8'))
   .map(item => item.file.includes('/') ? item.file : path.posix.join(path.posix.dirname(manifest), item.file))), ...lessonAudio, ...vowelAudio, ...voiceAudio, ...trainAudio];
-const files = [...new Set([...audio, ...voicePictures, ...manifests, 'tasks/povtori_ritm.html', 'tasks/bir_tinispen_oku.html', 'js/phoneme-worker.js', 'js/phoneme-shared-worker.js', 'i18n-profile.js', 'js/curriculum-content.js', 'js/exercise-orbit-ui.js', 'learning-work.css', 'curriculum.css', 'exercise-orbit.css', 'exercise-surfaces.css'])];
+const files = [...new Set([...audio, ...voicePictures, ...manifests, 'tasks/povtori_ritm.html', 'tasks/bir_tinispen_oku.html', 'js/phoneme-worker.js', 'js/phoneme-shared-worker.js', 'learning-work.css', 'curriculum.css', 'exercise-orbit.css', 'exercise-surfaces.css'])];
 for (const file of files) {
   const hash = prefix => crypto.createHash('sha256').update(fs.readFileSync(prefix + file)).digest('hex');
   if (hash('public/original/') !== hash('dist/original/')) throw new Error('Outdated production asset: ' + file);
 }
 // The HTML is now a Vite entry, so it is transformed rather than copied.
 const entry = fs.readFileSync('dist/original/index2.html', 'utf8');
+const shell = fs.readFileSync('src/features/practice/PracticeShell.tsx', 'utf8');
+if (/\son(?:click|change|input)=|<div[^>]+class="screen/.test(entry)) throw new Error('Static exercise UI remains in the entry');
+for (const file of ['script.js', 'ai-tools.js', 'grade234-functions.js', 'i18n-profile.js', 'js/extra-learning-ui.js', 'js/exercise-orbit-ui.js', 'js/radial-droplet-animation.js', 'js/exercise-accessibility.js']) {
+ if (fs.existsSync('dist/original/' + file)) throw new Error('Obsolete UI script: ' + file);
+}
 const breathLink = fs.readFileSync('dist/original/tasks/bir_tinispen_oku.html', 'utf8');
-if (!entry.includes('data-one-breath-root') || /openEmbeddedTask|closeEmbeddedTask|embed-fullscreen/.test(entry)
+if (!shell.includes('data-one-breath-root') || /openEmbeddedTask|closeEmbeddedTask|embed-fullscreen/.test(entry)
   || !breathLink.includes('../index2.html?exercise=one-breath') || /<script|renderPyr|renderChips/.test(breathLink)) {
   throw new Error('One-breath reading must use React, with only a compatibility link at its old URL');
 }
 const rhythmLink = fs.readFileSync('dist/original/tasks/povtori_ritm.html', 'utf8');
-if (!entry.includes('data-repeat-rhythm-root') || /closeEmbeddedTask\('g0TaskRepeatRhythm'/.test(entry)
+if (!shell.includes('data-repeat-rhythm-root') || /closeEmbeddedTask\('g0TaskRepeatRhythm'/.test(entry)
   || !rhythmLink.includes('../index2.html?exercise=repeat-rhythm') || /<script|function make\(|function tap\(/.test(rhythmLink)) {
   throw new Error('Repeat rhythm must use the React entry, with only a compatibility link at its old URL');
 }
-if (!entry.includes('data-frog-root') || /handleFrogAction|resetFrogGame|closeFrogGame/.test(entry)
-  || /frogWordsData|function initFrogGame|function jumpToElement/.test(fs.readFileSync('dist/original/script.js', 'utf8'))) {
+if (!shell.includes('data-frog-root') || /handleFrogAction|resetFrogGame|closeFrogGame/.test(entry)) {
   throw new Error('Frog reading must be owned by the compiled React entry');
 }
 if (/var jatChains|function jatPlayAll|function dshakTapStart|function dshakTapRender/.test(entry)) throw new Error('Obsolete inline vowel exercises remain in production');
 if (/var dvCards|function dvPlayCard|function dvRenderAll|dauyspen-cards/.test(entry)) throw new Error('Obsolete inline voice mode exercises remain in production');
 const practiceBundle = entry.match(/src="(\/assets\/practice-[^"]+\.js)"/);
-if (!entry.includes('data-practice-root') || !practiceBundle || entry.includes('/src/features/practice/main.tsx')) {
+if (!entry.includes('id="practiceRoot"') || !practiceBundle || entry.includes('/src/features/practice/main.tsx')) {
   throw new Error('Missing compiled React practice entry');
 }
 if (!fs.existsSync(path.join('dist', practiceBundle[1].slice(1)))) throw new Error('Missing React practice bundle');

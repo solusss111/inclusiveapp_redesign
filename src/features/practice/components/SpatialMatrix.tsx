@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { createPortal } from 'react-dom';
 import { coordinates, spatialCard, spatialCaption, spatialLabels, spatialMedia, type SpatialAudioKey, type SpatialKey } from '../cards/content';
 import type { SpatialSnapshot, SpatialStore } from '../cards/spatialStore';
-import { playPracticeClick } from '../legacy/bridge';
+import { playPracticeClick } from '../runtime/bridge';
 import { useNavigator } from '../navigation/navigationContext';
 
 interface TouchDrag { key: SpatialKey; pointer: number; startX: number; startY: number; x: number; y: number; width: number; height: number; moved: boolean }

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import type { CardRuntime } from '../legacy/cards';
+import type { CardRuntime } from '../runtime/cards';
 import { SentenceBuilder } from './SentenceBuilder';
 import { SpatialMatrix } from './SpatialMatrix';
 import '../cards/cards.css';

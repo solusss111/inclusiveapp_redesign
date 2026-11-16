@@ -2,13 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { soundLibrary } from '../features/practice/data/soundLibrary';
+
 interface Word { word: string; count: number; audio: string; source: string; license: string }
 interface Content { syllables: Word[] }
 function loadContent(): Content {
-  const scope: { EXTRA_LEARNING_CONTENT?: Content } = {};
-  const script = readFileSync(resolve("public/original/js/extra-learning-content.js"), "utf8");
-  new Function("window", script)(scope);
-  return scope.EXTRA_LEARNING_CONTENT!;
+  return JSON.parse(readFileSync(resolve('src/features/practice/data/extraLearning.json'), 'utf8'));
 }
 
 function assetBytes(path: string) {
@@ -43,9 +42,8 @@ describe("additional listening content", () => {
   });
 
   it("plays exactly three instrument melodies in the grade 1 instrument task", () => {
-    const ui = readFileSync(resolve("public/original/js/extra-learning-ui.js"), "utf8");
-    const audio = [...ui.matchAll(/audio:'(sounds\/instruments\/[^']+)'/g)].map(match => match[1]);
-    expect(audio).toEqual(["sounds/instruments/drum.mp3", "sounds/instruments/guitar.mp3", "sounds/instruments/dombra.mp3"]);
+    const audio = soundLibrary.profile(1, 'instruments').items.map(item => item.audio).sort();
+    expect(audio).toEqual(["sounds/instruments/dombra.mp3", "sounds/instruments/drum.mp3", "sounds/instruments/guitar.mp3"]);
     for (const path of audio) {
       const bytes = assetBytes(path);
       // MP3 files start with an ID3 tag or an MPEG frame sync.

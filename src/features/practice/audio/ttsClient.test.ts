@@ -42,7 +42,7 @@ it('uses exact bundled speech or the full TTS prompt for exercises instead of a 
   const maps: Pick<AudioWindow, 'getRuVoiceoverAudioPath' | 'getKkHumanVoiceoverAudioPath'> = {};
   const context = { window: maps };
   for (const file of ['ru-voiceover-map.js', 'lesson-voice-map.js']) {
-    runInNewContext(readFileSync(`public/original/js/${file}`, 'utf8'), context);
+    runInNewContext(readFileSync(`src/features/practice/data/${file}`, 'utf8'), context);
   }
   vi.stubGlobal('getRuVoiceoverAudioPath', maps.getRuVoiceoverAudioPath);
   // Keep the existing loose matching for UI narration, but never for this task.

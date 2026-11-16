@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { installLegacyNavigation } from '../legacy/navigation';
+import { installPracticeNavigation } from '../runtime/navigation';
 import { createScreenNavigator, type NavigationHook } from './screenNavigator';
 
 function screens(...ids: string[]) {
@@ -21,9 +21,9 @@ describe('screen navigator', () => {
     const calls: string[] = [];
     const observe = (name: string): NavigationHook => ({
       name,
-      leave: ({ from, to }) => calls.push(`${name}:leave:${from}->${to}:${activeIds()}`),
-      prepare: () => calls.push(`${name}:prepare:${activeIds()}`),
-      enter: () => calls.push(`${name}:enter:${activeIds()}`),
+      leave: ({ from, to }) => calls.push(`${name}:leave:${from}->${to}:${navigator.getActiveScreen()}`),
+      prepare: () => calls.push(`${name}:prepare:${navigator.getActiveScreen()}`),
+      enter: () => calls.push(`${name}:enter:${navigator.getActiveScreen()}`),
     });
     navigator.register(observe('a'));
     navigator.register(observe('b'));
@@ -41,7 +41,8 @@ describe('screen navigator', () => {
       'a:enter:grade0Menu',
       'b:enter:grade0Menu',
     ]);
-    expect(activeIds()).toEqual(['grade0Menu']);
+    expect(navigator.getActiveScreen()).toBe('grade0Menu');
+    expect(activeIds()).toEqual(['levelsScreen']); // React alone commits visibility.
   });
 
   it('rejects unknown targets without changing the visible screen', () => {
@@ -65,7 +66,8 @@ describe('screen navigator', () => {
     navigator.navigate('grade0Menu');
     expect(reportError).toHaveBeenCalledWith(new Error('stop failed'));
     expect(enter).toHaveBeenCalledOnce();
-    expect(activeIds()).toEqual(['grade0Menu']);
+    expect(navigator.getActiveScreen()).toBe('grade0Menu');
+    expect(activeIds()).toEqual(['levelsScreen']); // React alone commits visibility.
   });
 
   it('lets a redirect from a hook supersede the rest of the transition', () => {
@@ -77,7 +79,7 @@ describe('screen navigator', () => {
     navigator.navigate('grade0Menu');
     expect(late.mock.calls.map(([transition]) => transition)).toEqual([{ from: 'grade0Menu', to: 'grade2Menu' }]);
     expect(navigator.getActiveScreen()).toBe('grade2Menu');
-    expect(activeIds()).toEqual(['grade2Menu']);
+    expect(activeIds()).toEqual(['levelsScreen']);
   });
 
   it('rejects duplicate hook names and supports unregistering', () => {
@@ -92,8 +94,8 @@ describe('screen navigator', () => {
   });
 });
 
-describe('legacy navigation installation', () => {
-  it('drains hooks queued by classic scripts, registers later hooks and owns showScreen', () => {
+describe('public navigation installation', () => {
+  it('drains hooks queued by host integrations, registers later hooks and owns showScreen', () => {
     screens('levelsScreen', 'grade0Menu');
     const early = vi.fn();
     const late = vi.fn();
@@ -101,7 +103,7 @@ describe('legacy navigation installation', () => {
     legacy.practiceNavigationHooks = [{ name: 'early', enter: early }] as unknown as typeof legacy.practiceNavigationHooks;
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
-    const navigator = installLegacyNavigation(window, document);
+    const navigator = installPracticeNavigation(window, document);
     legacy.practiceNavigationHooks.push({ name: 'late', enter: late });
     legacy.showScreen('grade0Menu');
 

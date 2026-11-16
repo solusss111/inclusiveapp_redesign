@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react';
 import { sentenceCard } from '../cards/content';
 import type { SentenceSnapshot, SentenceStore } from '../cards/sentenceStore';
-import { playPracticeClick } from '../legacy/bridge';
+import { playPracticeClick } from '../runtime/bridge';
 import { useNavigator } from '../navigation/navigationContext';
 
 export function SentenceBuilder({ snapshot, store }: { snapshot: SentenceSnapshot; store: SentenceStore }) {

@@ -1,9 +1,9 @@
 import { useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import type { ReadingRuntime } from '../legacy/reading';
+import type { ReadingRuntime } from '../runtime/reading';
 import type { GradeStore } from '../menus/gradeStore';
 import { useNavigator } from '../navigation/navigationContext';
-import { playPracticeClick } from '../legacy/bridge';
+import { playPracticeClick } from '../runtime/bridge';
 import { presets, splitWord, titles } from '../reading/content';
 import type { ReadingProgress, ReadingSnapshot, ReadingStatus, ReadingStore } from '../reading/store';
 import { AlphabetPanel } from './AlphabetPanel';

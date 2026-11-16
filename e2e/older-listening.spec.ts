@@ -180,6 +180,6 @@ test('grade 4 recording gives teacher control over the result and revokes the sa
   await expect(confirm).toBeDisabled();
   const modal = page.locator('#rewardModal.active button').first();
   if (await modal.isVisible()) await modal.click();
-  await lesson.locator('button[onclick*="grade4Menu"]').click();
-  await expect(preview).not.toHaveAttribute('src', /blob:/);
+  await lesson.getByRole('button', { name: /Назад/ }).click();
+  await expect(preview).toHaveCount(0);
 });

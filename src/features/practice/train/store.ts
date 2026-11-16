@@ -1,5 +1,5 @@
 import type { CardIdentity } from '../cards/content';
-import type { AlphabetAudio } from '../legacy/reading';
+import type { AlphabetAudio } from '../runtime/reading';
 import { targets } from './assessment';
 import { nextLetters } from './menu';
 import type { SessionOptions, TrainMode, TrainProgress, TrainSession, Verdict } from './types';

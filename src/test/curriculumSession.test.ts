@@ -4,9 +4,7 @@ import { describe, expect, it } from 'vitest';
 import * as engine from '../features/practice/curriculum/session';
 import type { Lesson } from '../features/practice/curriculum/types';
 
-const scope: { CorexCurriculumContent?: { lessons: Lesson[] } } = {};
-new Function('window', readFileSync('public/original/js/curriculum-content.js', 'utf8'))(scope);
-const lessons = scope.CorexCurriculumContent!.lessons;
+const lessons = JSON.parse(readFileSync('src/features/practice/data/curriculum.json', 'utf8')).lessons as Lesson[];
 const example: Lesson = { id: 'sample', title: 'Sample', grade: 2, table: 9, strand: 'comprehension', category: 'comprehension', objectiveCodes: ['2.2.1.3'], steps: [
   { id: 'one', kind: 'choice', audio: 'story.mp3', answer: 'yes', options: [{ value: 'yes', label: 'yes' }, { value: 'no', label: 'no' }] },
   { id: 'two', kind: 'choice', audio: 'story.mp3', answer: 'no', options: [{ value: 'yes', label: 'yes' }, { value: 'no', label: 'no' }] },

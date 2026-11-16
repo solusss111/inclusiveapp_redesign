@@ -47,7 +47,7 @@ for (const item of math.integerDivision) check(item.operands[0] % item.operands[
 const entry = fs.readFileSync(path.join(root, 'original/index2.html'), 'utf8');
 const runtime = fs.readFileSync(path.join(root, 'src/features/practice/reading/content.ts'), 'utf8');
 check(!entry.includes('content-drafts.json') && !runtime.includes('content-drafts.json'), 'Original review JSON is not fetched directly by the child UI');
-check(entry.includes('js/curriculum-content.js') && fs.existsSync(path.join(root, 'public/original/js/curriculum-content.js')), 'Approved runtime content is connected');
+check(fs.readFileSync(path.join(root, 'src/features/practice/data/runtime.ts'), 'utf8').includes('./curriculum.json') && fs.existsSync(path.join(root, 'src/features/practice/data/curriculum.json')), 'Approved runtime content is connected');
 
 const md = [
   '# Учебные черновики для проверки', '',

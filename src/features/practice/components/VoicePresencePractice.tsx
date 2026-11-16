@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigator } from '../navigation/navigationContext';
-import type { PresenceRuntime } from '../legacy/voicePresence';
+import type { PresenceRuntime } from '../runtime/voicePresence';
 import type { PresenceSnapshot } from '../voicePresence/store';
 import { presenceCopy } from '../voicePresence/content';
 import '../voicePresence/voicePresence.css';

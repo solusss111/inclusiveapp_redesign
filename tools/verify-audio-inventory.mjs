@@ -8,11 +8,12 @@ const base = 'public/original';
 const audit = 'docs/trello-verification';
 const inventory = JSON.parse(fs.readFileSync(audit + '/audio-inventory.json', 'utf8'));
 const objectives = JSON.parse(fs.readFileSync(audit + '/objective-audit.json', 'utf8'));
-const scope = {};
-for (const script of ['grade-sounds', 'audio-preload-manifest']) {
-  new Function('window', fs.readFileSync(base + '/js/' + script + '.js', 'utf8'))(scope);
-}
-const sounds = scope.CorexGradeSounds;
+const { default: ts } = await import('typescript');
+const soundExports = {};
+const soundSource = ts.transpileModule(fs.readFileSync('src/features/practice/data/soundLibrary.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+new Function('require', 'exports', soundSource)(name => name.endsWith('sounds.json') ? { default: JSON.parse(fs.readFileSync('src/features/practice/data/sounds.json', 'utf8')) } : { shuffle: items => [...items] }, soundExports);
+const sounds = soundExports.soundLibrary;
+const preloadManifest = JSON.parse(fs.readFileSync('src/features/practice/data/audioPreload.json', 'utf8'));
 const byPath = new Map(inventory.map(row => [row.path, row]));
 const sha256 = input => createHash('sha256').update(input).digest('hex');
 const media = fs.readdirSync(base + '/sounds', { recursive: true })
@@ -81,7 +82,7 @@ const active = inventory.filter(row => row.gradeSound);
 assert.deepEqual(new Set(active.map(row => row.path)), new Set(assignments.keys()), 'Stale grade sound assignment');
 assert.equal(new Set(active.map(row => row.decodedAudio.sha256)).size, active.length, 'Grade sounds share audio');
 
-const preload = scope.APP_AUDIO_PRELOAD_MANIFEST;
+const preload = preloadManifest;
 for (const entry of preload) assert.equal(entry.bytes, byPath.get(entry.src)?.bytes, entry.src);
 for (const row of objectives) {
   for (const file of row.resourceCandidates) assert.ok(byPath.has(file), row.key + ' ' + file);

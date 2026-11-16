@@ -1,18 +1,16 @@
 import { createAudioPreloader } from './preloader';
 import { createMediaCoordinator } from './mediaCoordinator';
 import { createTtsClient } from './ttsClient';
-import { createSoundTriggers } from './soundTriggers';
 import type { AudioWindow, StopAudioOptions } from './types';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 
 const voiceoverSelector = 'button, [role="button"], .profile-action-row, .profile-logout-btn, .profile-close-btn';
 const voiceoverSkip = '.profile-lang-btn, .theme-toggle, .center-circle, #voiceCenterBtn, .chatbot-message-voice, .ai-message-audio-btn, [data-reading-audio], [data-card-audio], .voice-btn, .verb-picto-card, .spatial-audio-trigger, .rhythm-practice';
-function attempt(action: () => unknown) { try { action(); } catch { /* One legacy failure must not prevent other audio from stopping. */ } }
+function attempt(action: () => unknown) { try { action(); } catch { /* One source failure must not prevent other audio from stopping. */ } }
 
 export function installPracticeAudio(app: AudioWindow, root: Document, navigator: ScreenNavigator, stopInputs: () => void) {
   const preloader = createAudioPreloader(app, root);
   const tts = createTtsClient(app);
-  const triggers = createSoundTriggers(app);
   let voiceover: HTMLAudioElement | null = null;
   let disposed = false;
   function cancelSpeech(stopRecognition = true, clearPendingReply = true) {
@@ -21,16 +19,20 @@ export function installPracticeAudio(app: AudioWindow, root: Document, navigator
     if (stopRecognition) attempt(() => app.chatbotControls?.stopRecognition?.());
   }
   const media = createMediaCoordinator(app, root, {
-    prepare(audio) { if (audio.currentSrc || audio.src) preloader.schedule(audio.currentSrc || audio.src, 0); triggers.attach(audio); },
-    released: triggers.release,
-    contentStarted(audio) { if (!tts.ownsAudio(audio)) tts.stop(); attempt(() => app.stopVoicePresence?.()); attempt(() => app.stopTrainCapture?.()); attempt(() => app.stopRepeatRhythm?.()); cancelSpeech(false, false); },
+    prepare(audio) { if (audio.currentSrc || audio.src) preloader.schedule(audio.currentSrc || audio.src, 0); },
+    contentStarted(audio) {
+      if (!tts.ownsAudio(audio)) tts.stop();
+      if (!app.chatbotTTS?.ownsAudio?.(audio)) attempt(() => app.chatbotTTS?.stop());
+      attempt(() => app.stopChoiceSynthesis?.());
+      attempt(() => app.stopVoicePresence?.()); attempt(() => app.stopTrainCapture?.()); attempt(() => app.stopRepeatRhythm?.()); cancelSpeech(false, false);
+    },
   });
   function stopRemote() { tts.stop(); attempt(() => app.chatbotTTS?.stop()); }
   function stopAllAppAudio({ includeEffects = true, stopRecognition = true }: StopAudioOptions = {}) {
-    stopRemote(); media.stop({ includeEffects }); triggers.clear(); cancelSpeech(stopRecognition); attempt(stopInputs); voiceover = null;
+    stopRemote(); media.stop({ includeEffects }); cancelSpeech(stopRecognition); attempt(stopInputs); voiceover = null;
   }
-  function stopContentPlayback() { stopRemote(); media.stop({ includeEffects: false }); triggers.clear(); cancelSpeech(false, false); attempt(() => app.stopRepeatRhythm?.()); voiceover = null; }
-  function stopAllAudio() { stopRemote(); media.stop(); triggers.clear(); cancelSpeech(false, false); attempt(() => app.stopRepeatRhythm?.()); voiceover = null; }
+  function stopContentPlayback() { stopRemote(); media.stop({ includeEffects: false }); cancelSpeech(false, false); attempt(() => app.stopRepeatRhythm?.()); attempt(() => app.stopChoiceSynthesis?.()); voiceover = null; }
+  function stopAllAudio() { stopRemote(); media.stop(); cancelSpeech(false, false); attempt(() => app.stopRepeatRhythm?.()); attempt(() => app.stopChoiceSynthesis?.()); voiceover = null; }
   function playEffect(id: string) {
     const audio = root.getElementById(id);
     if (audio instanceof app.HTMLAudioElement) void audio.play().catch(() => {});
@@ -48,7 +50,7 @@ export function installPracticeAudio(app: AudioWindow, root: Document, navigator
     if (voiceover) attempt(() => { voiceover!.pause(); voiceover!.currentTime = 0; });
     voiceover = new app.Audio(path); voiceover.preload = 'auto'; void voiceover.play().catch(() => {});
   }
-  const click = (event: MouseEvent) => { playVoiceover(event); triggers.click(event); };
+  const click = playVoiceover;
   const hidden = () => { if (root.hidden) stopAllAppAudio(); };
   const leaving = () => stopAllAppAudio();
   root.addEventListener('click', click, true); root.addEventListener('visibilitychange', hidden);
@@ -70,7 +72,7 @@ export function installPracticeAudio(app: AudioWindow, root: Document, navigator
       if (disposed) return; disposed = true;
       releaseNavigation(); root.removeEventListener('click', click, true); root.removeEventListener('visibilitychange', hidden);
       app.removeEventListener('pagehide', leaving); app.removeEventListener('beforeunload', leaving);
-      stopAllAppAudio(); tts.dispose(); media.dispose(); triggers.clear(); preloader.dispose();
+      stopAllAppAudio(); tts.dispose(); media.dispose(); preloader.dispose();
       previous.forEach((descriptor, name) => { if (descriptor) Object.defineProperty(app, name, descriptor); else Reflect.deleteProperty(app, name); });
     },
   };

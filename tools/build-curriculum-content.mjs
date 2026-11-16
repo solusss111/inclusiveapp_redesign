@@ -138,7 +138,7 @@ for (let a = 2; a <= 9; a++) add({ id: 'g4-times-' + a, grade: 4, table: 13, str
 add({ id: 'g4-division', grade: 4, table: 13, strand: 'speech-comprehension', objectiveCodes: [], category: 'math', title: 'Қалдықсыз бөлу', card: source.mathVocabulary.cards[2],
   steps: source.mathVocabulary.integerDivision.map((item, i) => mathStep('division-' + i, { ...item, operation: '/' }, `${item.operands[0]} санын ${item.operands[1]} санына бөл.`)) });
 const result = { version: 1, approval: { by: approval.approvedBy, date: approval.date }, language: 'kk', lessons };
-fs.writeFileSync('public/original/js/curriculum-content.js', '/* Generated from user-approved curriculum examples. Rebuild with tools/build-curriculum-content.mjs. */\nwindow.CorexCurriculumContent = ' + JSON.stringify(result) + ';\n');
+fs.writeFileSync('src/features/practice/data/curriculum.json', JSON.stringify(result, null, 2) + '\n');
 fs.mkdirSync('public/original/sounds/curriculum', { recursive: true });
 fs.writeFileSync('public/original/sounds/curriculum/manifest.json', JSON.stringify([...audio.values()], null, 2) + '\n');
 console.log(JSON.stringify({ lessons: lessons.length, steps: lessons.reduce((sum, item) => sum + item.steps.length, 0), uniqueClips: audio.size, grades: [0, 1, 2, 3, 4].map(grade => ({ grade, lessons: lessons.filter(l => l.grade === grade).length })) }));

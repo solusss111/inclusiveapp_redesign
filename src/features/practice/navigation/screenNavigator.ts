@@ -23,6 +23,7 @@ export interface ScreenNavigator {
 }
 
 interface NavigatorOptions {
+  commit?: (notify: () => void) => void;
   /** Called for a hook failure; navigation itself still completes. */
   reportError?: (error: unknown) => void;
   scrollToTop?: () => void;
@@ -39,10 +40,6 @@ export function createScreenNavigator(root: Document, options: NavigatorOptions 
   const listeners = new Set<() => void>();
   let active = root.querySelector<HTMLElement>('.screen.active')?.id || null;
   let generation = 0;
-
-  function screens() {
-    return Array.from(root.querySelectorAll<HTMLElement>('.screen'));
-  }
 
   function run(phase: 'leave' | 'prepare' | 'enter', transition: NavigationTransition, token: number) {
     for (const hook of [...hooks]) {
@@ -67,10 +64,10 @@ export function createScreenNavigator(root: Document, options: NavigatorOptions 
       const transition = { from: active, to: screenId };
       if (!run('leave', transition, token) || !run('prepare', transition, token)) return;
 
-      for (const screen of screens()) screen.classList.toggle('active', screen === destination);
       active = screenId;
       scrollToTop();
-      listeners.forEach(listener => listener());
+      const notify = () => listeners.forEach(listener => listener());
+      if (options.commit) options.commit(notify); else notify();
       run('enter', transition, token);
     },
     getActiveScreen: () => active,

@@ -1,6 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMediaCoordinator } from './mediaCoordinator';
-import { createSoundTriggers } from './soundTriggers';
 import type { AudioWindow } from './types';
 
 const disposers: (() => void)[] = [];
@@ -51,15 +50,4 @@ it('rejects a play resolving after stop and restores the prototype on disposal',
   const pending = recording.play(); coordinator.stop(); resolve();
   await expect(pending).rejects.toHaveProperty('name', 'AbortError');
   expect(recording.paused).toBe(true); coordinator.dispose(); expect(HTMLMediaElement.prototype.play).toBe(play);
-});
-
-it('clears trigger locks and their timers, retaining preexisting disabled state', () => {
-  vi.useFakeTimers(); const triggers = createSoundTriggers(window as AudioWindow);
-  const button = document.createElement('button'); button.className = 'center-circle'; document.body.append(button);
-  const audio = document.createElement('audio');
-  const click = new MouseEvent('click'); Object.defineProperty(click, 'target', { value: button });
-  triggers.click(click); triggers.attach(audio); expect(button.disabled).toBe(true);
-  triggers.release(audio); expect(button.disabled).toBe(false); expect(vi.getTimerCount()).toBe(0);
-  button.disabled = true; triggers.click(click); triggers.attach(audio); triggers.clear();
-  expect(button.disabled).toBe(true); expect(vi.getTimerCount()).toBe(0);
 });

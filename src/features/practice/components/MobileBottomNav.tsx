@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { openPracticeAssistant, openPracticeLeaderboard, openPracticeProfile, playPracticeClick } from '../legacy/bridge';
+import { openPracticeAssistant, openPracticeLeaderboard, openPracticeProfile, playPracticeClick } from '../runtime/bridge';
 import { useNavigator } from '../navigation/navigationContext';
 
 const items = [
@@ -17,7 +17,7 @@ export function MobileBottomNav({ locale }: { locale: 'kk' | 'ru' }) {
   const [selected, setSelected] = useState<NavKey>(screenSelection);
 
   // Subscribe to transitions, including navigating to the same screen, so a
-  // legacy back action also clears a previously selected modal shortcut.
+  // back action also clears a previously selected modal shortcut.
   useEffect(() => navigator.subscribe(() => {
     setSelected(navigator.getActiveScreen() === 'levelsScreen' ? 'home' : 'progress');
   }), [navigator]);

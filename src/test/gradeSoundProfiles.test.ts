@@ -3,18 +3,8 @@ import { describe, it, expect } from 'vitest';
 import * as learning from '../features/practice/learning/session';
 
 type Item = { id: string; audio: string; kk: string; ru: string; icon: string };
-const windowScope = { CorexLearning: learning };
-const load = (name: string) => new Function('window', readFileSync('public/original/js/' + name + '.js', 'utf8'))(windowScope);
-load('grade-sounds');
-const { CorexGradeSounds: sounds, CorexLearning: engine } = windowScope as unknown as {
-  CorexGradeSounds: {
-    categories: Record<string, { sounds: unknown[] }>;
-    stages(g: number, c: string): string[];
-    profile(g: number, c: string, stage?: string): { items: Item[]; grade: number; table: number };
-    options(items: Item[], target: Item): Item[];
-  };
-  CorexLearning: { create(items: Item[]): { current: Item; markHeard(): void; answer(id: string): { correct: boolean }; next(): void } };
-};
+import { soundLibrary as sounds } from '../features/practice/data/soundLibrary';
+const engine = learning;
 
 describe('class sound banks', () => {
   for (const category of Object.keys(sounds.categories)) it(category + ' only offers local, allowed answers and covers its bank once per cycle', () => {

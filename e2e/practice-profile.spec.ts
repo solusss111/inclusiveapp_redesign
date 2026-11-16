@@ -4,6 +4,12 @@ const authKey = 'practice-profile-test-auth';
 const avatar = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jh1sAAAAASUVORK5CYII=';
 
 async function initialize(page: Page, signedIn = false) {
+  // The production server supplies authoritative config, unlike the static dev
+  // fallback. Override only the storage key after that config in both modes.
+  await page.route('**/original/runtime-config.js*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: `${await response.text()}\nwindow.INCLUSIVE_SUPABASE_AUTH_STORAGE_KEY = ${JSON.stringify(authKey)};` });
+  });
   await page.addInitScript(({ authKey, signedIn }) => {
     (window as Window & { INCLUSIVE_SUPABASE_AUTH_STORAGE_KEY?: string }).INCLUSIVE_SUPABASE_AUTH_STORAGE_KEY = authKey;
     localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');

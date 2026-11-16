@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { alphabet, mouthImage, type AlphabetEntry } from '../reading/alphabet';
 import type { Locale } from '../learning/content';
-import type { AlphabetAudio } from '../legacy/reading';
+import type { AlphabetAudio } from '../runtime/reading';
 import { useActiveScreen } from '../navigation/navigationContext';
 
 function trapTab(event: KeyboardEvent<HTMLElement>) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { getLeaderboardConnection } from '../legacy/bridge';
+import { getLeaderboardConnection } from '../runtime/bridge';
 import { fetchLeaderboard, type LeaderboardEntry } from '../profile/leaderboard';
 
 const labels = {

@@ -1,6 +1,6 @@
 import { ThemeSwitch } from './ThemeSwitch';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { getPracticeProfile, openPracticeProfile, setPracticeLocale, subscribeToPracticeProfile } from '../legacy/bridge';
+import { getPracticeProfile, openPracticeProfile, setPracticeLocale, subscribeToPracticeProfile } from '../runtime/bridge';
 import { usePracticeTheme } from '../hooks/usePracticeTheme';
 
 export function TopControls({ locale }: { locale: 'kk' | 'ru' }) {

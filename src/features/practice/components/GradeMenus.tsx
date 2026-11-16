@@ -4,8 +4,8 @@ import { useActiveScreen, useNavigator } from '../navigation/navigationContext';
 import { useRadialMenu } from '../hooks/useRadialMenu';
 import { gradeParent, type GradeStore } from '../menus/gradeStore';
 import type { GradeMenuDefinition, MenuAction } from '../menus/definitions';
-import type { GradeRuntime } from '../legacy/grades';
-import { playPracticeClick } from '../legacy/bridge';
+import type { GradeRuntime } from '../runtime/grades';
+import { playPracticeClick } from '../runtime/bridge';
 import type { CurriculumStore } from '../curriculum/store';
 import type { Locale } from '../learning/content';
 

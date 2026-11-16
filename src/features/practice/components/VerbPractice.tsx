@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { findVerbCard, pagePictograms, rounds, sheets, verbCards, type Pictogram, type VerbCard } from '../verbs/content';
 import type { VerbSnapshot, VerbStore } from '../verbs/store';
 import { useNavigator } from '../navigation/navigationContext';
-import { playPracticeClick } from '../legacy/bridge';
+import { playPracticeClick } from '../runtime/bridge';
 import '../verbs/verbs.css';
 
 function VerbArt({ item, className }: { item: Pictogram | VerbCard; className: string }) {

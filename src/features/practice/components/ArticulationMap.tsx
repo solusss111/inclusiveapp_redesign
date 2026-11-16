@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { firstToSecond, firstToThird, mouthPosition, point, radii, rings, secondToThird, visibleLetters, type Ring } from '../articulation/content';
 import type { ArticulationSnapshot, ArticulationStore } from '../articulation/store';
 import { useNavigator } from '../navigation/navigationContext';
-import { playPracticeClick } from '../legacy/bridge';
+import { playPracticeClick } from '../runtime/bridge';
 import '../articulation/map.css';
 
 const ringNumbers: Ring[] = [1, 2, 3];

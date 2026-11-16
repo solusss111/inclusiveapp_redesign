@@ -67,11 +67,13 @@ it('renders profile snapshots, restarts reward feedback and cleans up timers', (
 it('delegates language and profile actions once and renders the selected language', () => {
   const language = vi.fn();
   const profile = vi.fn();
-  vi.stubGlobal('setLangProfile', language);
+  window.addEventListener('profile-language-change', language, { once: true });
   vi.stubGlobal('openProfileModal', profile);
   const { rerender } = render(<TopControls locale="kk" />);
   fireEvent.click(screen.getByRole('button', { name: 'РУС' }));
-  expect(language).toHaveBeenCalledExactlyOnceWith('ru');
+  expect(language).toHaveBeenCalledOnce();
+  expect(localStorage.getItem('profileLang')).toBe('ru');
+  expect(document.documentElement.lang).toBe('ru');
   rerender(<TopControls locale="ru" />);
   expect(screen.getByRole('button', { name: 'РУС' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'ҚАЗ' })).toHaveAttribute('aria-pressed', 'false');

@@ -31,7 +31,7 @@ export type AudioWindow = Window & typeof globalThis & {
   getProfileSpeechLang?: () => string;
   getRuVoiceoverAudioPath?: (text: string, lang: string, options?: { exactMatch?: boolean }) => string;
   getKkHumanVoiceoverAudioPath?: (text: string, lang: string) => string;
-  chatbotTTS?: { stop(): void };
+  chatbotTTS?: { stop(): void; ownsAudio?(audio: HTMLAudioElement): boolean };
   chatbotControls?: { clearPendingReply?(): void; stopRecognition?(): void };
   stopReading?: () => void;
   stopVoiceGame?: () => void;
@@ -41,6 +41,9 @@ export type AudioWindow = Window & typeof globalThis & {
   stopVoiceModes?: () => void;
   stopVoicePresence?: () => void;
   stopRepeatRhythm?: () => void;
+  stopChoicePractice?: () => void;
+  stopChoiceSynthesis?: () => void;
+  stopContentPlayback?: () => void;
   webkitAudioContext?: typeof AudioContext;
   __inclusiveAudioWarmupCtx?: AudioContext;
 };

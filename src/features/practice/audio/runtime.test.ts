@@ -20,7 +20,7 @@ it('owns stopping on navigation and pagehide, then restores globals and subscrip
   const media = new Audio('/lesson.mp3'); service.media.track(media); await media.play();
   navigator.navigate('lesson');
   expect(service.media.active).toHaveLength(0); expect(pause).toHaveBeenCalled(); expect(inputs).toHaveBeenCalledOnce();
-  expect(stopRecognition).toHaveBeenCalledOnce(); expect(clearPendingReply).toHaveBeenCalledOnce(); expect(stopRemote).toHaveBeenCalledOnce();
+  expect(stopRecognition).toHaveBeenCalledOnce(); expect(clearPendingReply).toHaveBeenCalledOnce(); expect(stopRemote).toHaveBeenCalledTimes(2);
   window.dispatchEvent(new Event('pagehide')); expect(inputs).toHaveBeenCalledTimes(2);
   service.dispose(); const calls = inputs.mock.calls.length;
   expect(window.Audio).toBe(originalAudio); expect(HTMLMediaElement.prototype.play).toBe(native);

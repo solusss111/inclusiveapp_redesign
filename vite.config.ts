@@ -280,6 +280,8 @@ export default defineConfig(({ mode }) => {
         },
         output: {
           manualChunks(id) {
+            if (id.includes('/features/practice/data/curriculum.json')) return 'curriculum-content';
+            if (id.includes('/features/practice/data/') && /(?:voice-map|voiceover-map|audioPreload)/.test(id)) return 'practice-audio-data';
             if (!id.includes("node_modules")) {
               return undefined;
             }

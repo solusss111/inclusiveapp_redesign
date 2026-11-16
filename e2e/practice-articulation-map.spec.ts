@@ -66,9 +66,10 @@ for (const locale of ['kk', 'ru']) test(`React sound map preserves rings, keyboa
   await expect(modal.locator('[onclick]')).toHaveCount(0); await expect(modal.locator('.artic-lesson-close')).toBeFocused();
   await page.keyboard.press('Shift+Tab'); await expect(page.locator('#articRecord')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(modal.locator('.artic-lesson-close')).toBeFocused();
-  expect(await page.locator('.container').evaluate(element => (element as HTMLElement).inert)).toBe(true);
+  // The unified React root is inert, so its descendants inherit the restriction.
+  expect(await page.locator('.container').evaluate(element => element.closest('[inert]') !== null)).toBe(true);
   await page.keyboard.press('Escape'); await expect(modal).toHaveCount(0); await expect(node(page, 2, 'Х')).toBeFocused();
-  expect(await page.locator('.container').evaluate(element => (element as HTMLElement).inert)).toBe(false);
+  expect(await page.locator('.container').evaluate(element => element.closest('[inert]') !== null)).toBe(false);
   await page.locator('#articResetBtn').click(); await expect(page.locator('.artic-map-node[tabindex="0"]')).toHaveCount(0);
   await page.locator('.artic-back').click(); await expect(page.locator('#grade0Menu')).toHaveClass(/active/); await expect(screen.locator('svg')).toHaveCount(0);
   expect(await page.evaluate(() => ['initArticulationMap', 'closeArticulationModal', 'startMicrophoneCheck', 'playLessonAudio'].filter(name => name in window))).toEqual([]);

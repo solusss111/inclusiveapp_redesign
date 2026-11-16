@@ -6,7 +6,7 @@ interface MediaOptions {
   released?(audio: HTMLAudioElement): void;
 }
 export function createMediaCoordinator(app: AudioWindow, root: Document, options: MediaOptions = {}) {
-  // Kept as one stable array for classic exercises which inspect _activeAudios.
+  // Stable public array for playback diagnostics and integrations.
   const active: HTMLAudioElement[] = [];
   const observed = new Map<HTMLAudioElement, () => void>();
   const attempts = new WeakMap<HTMLAudioElement, { cancelled: boolean }>();
