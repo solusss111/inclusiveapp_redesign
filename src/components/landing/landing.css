@@ -1,74 +1,320 @@
-/* Landing page light theme override */
+/*
+ * Landing site theme. shadcn components read these HSL variables, so the
+ * values below are the "Видимый звук" palette from src/styles/sound-tokens.css
+ * expressed in HSL.
+ */
 .landing-theme {
-  --background: 0 0% 98%;
-  --foreground: 240 10% 15%;
+  --background: 225 100% 98%;      /* paper  #f3f6ff */
+  --foreground: 230 53% 23%;       /* ink    #1b2559 */
 
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 15%;
+  --card-foreground: 230 53% 23%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 15%;
+  --popover-foreground: 230 53% 23%;
 
-  --primary: 240 60% 45%;
-  --primary-foreground: 0 0% 98%;
+  --primary: 226 81% 55%;          /* wave   #2f5bea */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 240 5% 93%;
-  --secondary-foreground: 240 10% 15%;
+  --secondary: 224 100% 95%;       /* surface-2 */
+  --secondary-foreground: 230 53% 23%;
 
-  --muted: 240 5% 95%;
-  --muted-foreground: 240 5% 45%;
+  --muted: 224 100% 95%;
+  --muted-foreground: 230 29% 41%; /* ink-soft #4a5486 */
 
-  --accent: 160 60% 40%;
-  --accent-foreground: 0 0% 98%;
+  --accent: 42 100% 60%;           /* sun    #ffc233 */
+  --accent-foreground: 230 53% 23%;
 
-  --destructive: 0 70% 55%;
+  --destructive: 345 61% 48%;      /* berry */
   --destructive-foreground: 0 0% 100%;
 
-  --border: 240 6% 88%;
-  --input: 240 6% 88%;
-  --ring: 240 60% 45%;
+  --border: 225 65% 88%;           /* line   #cfd8f4 */
+  --input: 225 65% 88%;
+  --ring: 226 81% 55%;
 
-  --radius: 0.5rem;
+  --radius: 1.1rem;
 
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  font-family: var(--sv-font-text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  transition: background-color .3s ease, color .3s ease;
 }
 
-/* Dark mode for Landing Page */
 .landing-theme.dark {
-  --background: 0 0% 8.2%;
-  /* #151515 */
-  --foreground: 0 0% 100%;
+  --background: 228 57% 15%;       /* #111a3d */
+  --foreground: 226 100% 97%;
 
-  --card: 0 0% 12%;
-  --card-foreground: 0 0% 100%;
+  --card: 229 50% 21%;             /* #1b2552 */
+  --card-foreground: 226 100% 97%;
 
-  --popover: 0 0% 12%;
-  --popover-foreground: 0 0% 100%;
+  --popover: 229 50% 21%;
+  --popover-foreground: 226 100% 97%;
 
-  --primary: 240 100% 75%;
-  /* Bright purple for dark mode */
-  --primary-foreground: 0 0% 10%;
+  --primary: 224 100% 77%;         /* #8aa8ff */
+  --primary-foreground: 228 57% 15%;
 
-  --secondary: 240 4% 16%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 230 47% 27%;
+  --secondary-foreground: 226 100% 97%;
 
-  --muted: 240 4% 16%;
-  --muted-foreground: 240 5% 65%;
+  --muted: 230 47% 27%;
+  --muted-foreground: 229 52% 80%;
 
-  --accent: 160 60% 40%;
-  --accent-foreground: 0 0% 98%;
+  --accent: 42 100% 60%;
+  --accent-foreground: 230 53% 23%;
 
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive: 345 100% 80%;
+  --destructive-foreground: 228 57% 15%;
 
-  --border: 240 4% 20%;
-  --input: 240 4% 20%;
-  --ring: 240 100% 75%;
+  --border: 232 45% 30%;
+  --input: 232 45% 30%;
+  --ring: 224 100% 77%;
 }
 
 .landing-theme * {
   border-color: hsl(var(--border));
+}
+
+/* Display face for page and section headings. */
+.landing-theme :is(h1, h2) {
+  font-family: var(--sv-font-display);
+  font-weight: 650;
+  letter-spacing: -.01em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.landing-theme h1 {
+  font-size: var(--sv-step-4);
+}
+
+.landing-theme :is(h3, h4) {
+  font-family: var(--sv-font-text);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.landing-theme p {
+  text-wrap: pretty;
+}
+
+.landing-theme :focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+/* Primary call to action on inner pages: the sun colour means "start". */
+.sv-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 52px;
+  padding: 0 1.6rem;
+  border-radius: var(--sv-radius-control);
+  background: var(--sv-sun);
+  color: #1b2559;
+  font-family: var(--sv-font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  box-shadow: var(--sv-press);
+  transition: transform .15s var(--sv-ease), box-shadow .15s var(--sv-ease);
+}
+
+.sv-cta:hover {
+  transform: translateY(-1px);
+}
+
+.sv-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sv-sun-deep);
+}
+
+.sv-cta-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 52px;
+  padding: 0 1.4rem;
+  border-radius: var(--sv-radius-control);
+  border: 2px solid var(--sv-line);
+  color: var(--sv-ink);
+  font-weight: 700;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.sv-cta-quiet:hover {
+  border-color: var(--sv-wave);
+  background: var(--sv-surface);
+}
+
+.sv-cta-small {
+  min-height: 44px;
+  padding: 0 1.15rem;
+  font-size: .875rem;
+  box-shadow: 0 3px 0 var(--sv-sun-deep);
+}
+
+/* ---------- shared header pieces (home + inner pages) ---------- */
+.sv-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  flex: none;
+  font-family: var(--sv-font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--sv-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* A dot with two rings: the sound field in miniature. */
+.sv-brand-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--sv-sun) 0 5px, transparent 5.5px),
+    radial-gradient(circle, transparent 0 8px, var(--sv-wave) 8.5px 10px, transparent 10.5px),
+    radial-gradient(circle, transparent 0 12.5px, var(--sv-wave) 13px 14.5px, transparent 15px);
+}
+
+.sv-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 2px solid var(--sv-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sv-ink);
+  cursor: pointer;
+  transition: border-color .15s ease;
+}
+
+.sv-icon-btn:hover {
+  border-color: var(--sv-wave);
+}
+
+.sv-lang {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border: 2px solid var(--sv-line);
+  border-radius: var(--sv-radius-control);
+}
+
+.sv-lang button {
+  min-width: 46px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--sv-radius-control);
+  background: transparent;
+  color: var(--sv-ink-soft);
+  font: 700 .8125rem/1 var(--sv-font-text);
+  cursor: pointer;
+}
+
+.sv-lang button[aria-pressed="true"] {
+  background: var(--sv-ink);
+  color: var(--sv-paper);
+}
+
+.sv-lang button:focus-visible,
+.sv-icon-btn:focus-visible {
+  outline: 3px solid var(--sv-wave);
+  outline-offset: 2px;
+}
+
+.sv-site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--sv-line);
+  background: color-mix(in srgb, var(--sv-paper) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.sv-site-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 40px);
+}
+
+.sv-site-links {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sv-site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--sv-ink-soft);
+  font: 700 .875rem/1.2 var(--sv-font-text);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sv-site-link:hover {
+  color: var(--sv-ink);
+  background: var(--sv-surface-2);
+}
+
+/* Current page: a sun underline, the same mark the bottom nav uses as fill. */
+.sv-site-link[aria-current="page"] {
+  color: var(--sv-ink);
+  box-shadow: inset 0 -3px 0 var(--sv-sun);
+  border-radius: 0;
+}
+
+.sv-site-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.sv-site-desktop {
+  display: none;
+}
+
+@media (min-width: 1440px) {
+  .sv-site-links,
+  .sv-site-desktop {
+    display: inline-flex;
+  }
+
+  .sv-icon-btn.sv-site-desktop {
+    display: inline-grid;
+  }
+
+  .sv-site-menu-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .sv-brand {
+    font-size: 0;
+    gap: 0;
+  }
 }

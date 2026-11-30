@@ -32,7 +32,7 @@ export function ChoicePractice({ store }: { store: ChoiceStore }) {
   const host = state.screen && document.getElementById(state.screen), exercise = exercises[exerciseKey(state.screen, state.mode)];
   if (!host || !exercise) return null;
   const radial = !['g2Task5', 'g3Task2', 'g4Task2', 'g0Task1'].includes(state.screen);
-  const listen = <button className={radial ? 'radial-center-btn center-circle' : 'btn btn-primary'} data-speech-play aria-label={t('Тыңдау / қайталау', 'Слушать / повторить')} disabled={['playing', 'correct', 'setup'].includes(state.phase)} onClick={() => void store.play()}>{radial ? t('🔊 Тыңдау', '🔊 Слушать') : t('🔊 Тыңдау / қайталау', '🔊 Слушать / повторить')}</button>;
+  const listen = <button className={radial ? 'radial-center-btn center-circle' : 'btn btn-primary'} data-speech-play aria-label={t('Тыңдау / қайталау', 'Слушать / повторить')} disabled={['playing', 'correct', 'setup'].includes(state.phase)} aria-busy={state.phase === 'playing'} onClick={() => void store.play()}>{radial ? t('🔊 Тыңдау', '🔊 Слушать') : t('🔊 Тыңдау / қайталау', '🔊 Слушать / повторить')}</button>;
   const messages = { idle: t('Алдымен жазбаны тыңда.', 'Сначала послушай запись.'), playing: t('Тыңда…', 'Слушай…'), ready: t('Жауапты таңда.', 'Выбери ответ.'),
     correct: t('✓ Дұрыс!', '✓ Правильно!'), wrong: t('↻ Қайта көр. Жазбаны қайта тыңдауға болады.', '↻ Попробуй ещё раз. Можно прослушать запись повторно.'),
     error: t('Дыбыс ойнатылмады. Қайта тыңдап көр.', 'Запись не прозвучала. Попробуй ещё раз.'), setup: t('Педагог үш үлгіні таңдаған соң бастауға болады.', 'Можно начать, когда педагог выберет три образца.') };

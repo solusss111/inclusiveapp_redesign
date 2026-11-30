@@ -14,14 +14,14 @@
   #tynsbyTitle {
     font-size: 28px;
     font-weight: 900;
-    color: #fff;
-    text-shadow: 0 0 20px rgba(6, 182, 212, 0.9);
+    color: var(--sv-ink);
+    text-shadow: none;
     margin-bottom: 6px;
     text-align: center;
   }
 
   #tynsbySubtitle {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--sv-ink-soft);
     font-size: 15px;
     margin-bottom: 20px;
     text-align: center;
@@ -44,21 +44,21 @@
     font-size: 22px;
     padding: 14px 20px;
     border-radius: 18px;
-    border: 2.5px solid rgba(6, 182, 212, 0.6);
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    border: 2.5px solid var(--sv-line-strong);
+    background: var(--sv-surface);
+    color: var(--sv-ink);
     outline: none;
     transition: border-color 0.2s;
     font-family: 'Segoe UI', sans-serif;
   }
 
   #tynsbyInput::placeholder {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--sv-ink-soft);
   }
 
   #tynsbyInput:focus {
-    border-color: #06b6d4;
-    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--sv-wave);
+    background: var(--sv-surface);
   }
 
   #tynsbyBtn {
@@ -67,17 +67,17 @@
     border-radius: 18px;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #06b6d4, #0891b2);
+    background: var(--sv-wave);
     color: #fff;
     font-weight: 900;
-    box-shadow: 0 4px 18px rgba(6, 182, 212, 0.45);
+    box-shadow: none;
     transition: transform 0.15s, box-shadow 0.15s;
     white-space: nowrap;
   }
 
   #tynsbyBtn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(6, 182, 212, 0.6);
+    box-shadow: none;
   }
 
   #tynsbyPresets {
@@ -93,18 +93,18 @@
     font-size: 17px;
     padding: 9px 20px;
     border-radius: 30px;
-    border: 2px solid rgba(6, 182, 212, 0.5);
-    background: rgba(6, 182, 212, 0.18);
-    color: #fff;
+    border: 2px solid var(--sv-line-strong);
+    background: var(--sv-wave-soft);
+    color: var(--sv-ink);
     cursor: pointer;
     font-weight: bold;
     transition: all 0.18s;
   }
 
   .tynsby-preset-btn:hover {
-    background: rgba(6, 182, 212, 0.3);
-    border-color: #06b6d4;
-    color: #fff;
+    background: var(--sv-wave-soft);
+    border-color: var(--sv-wave);
+    color: var(--sv-ink);
     transform: scale(1.05);
   }
 
@@ -115,14 +115,14 @@
     justify-content: center;
     align-items: flex-end;
     padding: 30px 20px 20px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 2px solid rgba(6, 182, 212, 0.3);
+    background: var(--sv-surface);
+    border: 2px solid var(--sv-line-strong);
     border-radius: 28px;
     min-height: 140px;
     max-width: 860px;
     width: 100%;
     margin-bottom: 18px;
-    box-shadow: 0 8px 32px rgba(6, 182, 212, 0.12);
+    box-shadow: none;
   }
 
   .tynsby-syllable {
@@ -137,9 +137,9 @@
   .tynsby-letter {
     font-size: 52px;
     font-weight: 900;
-    color: #fff;
+    color: var(--sv-ink);
     line-height: 1;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    text-shadow: none;
     transition: color 0.2s, text-shadow 0.2s;
     font-family: Georgia, 'Times New Roman', serif;
     letter-spacing: 2px;
@@ -157,25 +157,25 @@
   }
 
   .tynsby-syllable.active .tynsby-letter {
-    color: #fde68a;
-    text-shadow: 0 0 20px rgba(253, 230, 138, 0.9);
+    color: var(--sv-wave);
+    text-shadow: none;
   }
 
   .tynsby-syllable.active .tynsby-arc-path {
-    stroke: #fbbf24;
+    stroke: var(--sv-sun-deep);
     stroke-width: 3.5;
-    filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.8));
+    filter: none;
   }
 
   .tynsby-syllable.playing .tynsby-letter {
-    color: #86efac;
-    text-shadow: 0 0 20px rgba(134, 239, 172, 0.9);
+    color: var(--sv-mint);
+    text-shadow: none;
   }
 
   .tynsby-syllable.playing .tynsby-arc-path {
-    stroke: #4ade80;
+    stroke: var(--sv-mint);
     stroke-width: 3.5;
-    filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.8));
+    filter: none;
   }
 
   #tynsbyPlayAll {
@@ -184,10 +184,10 @@
     border-radius: 30px;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #10b981, #047857);
+    background: var(--sv-mint);
     color: #fff;
     font-weight: 900;
-    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.4);
+    box-shadow: none;
     transition: all 0.18s;
     display: none;
     margin-bottom: 16px;
@@ -195,15 +195,15 @@
 
   #tynsbyPlayAll:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(16, 185, 129, 0.6);
+    box-shadow: none;
   }
 
   #tynsbyHint {
-    background: rgba(6, 182, 212, 0.18);
-    border: 2px solid rgba(6, 182, 212, 0.5);
+    background: var(--sv-wave-soft);
+    border: 2px solid var(--sv-line-strong);
     border-radius: 18px;
     padding: 12px 24px;
-    color: #fff;
+    color: var(--sv-ink);
     font-size: 16px;
     font-weight: bold;
     text-align: center;
@@ -226,8 +226,8 @@
   #tynsbyTitle2 {
     font-size: 36px;
     font-weight: 900;
-    color: #fff;
-    text-shadow: 0 0 20px rgba(6, 182, 212, 0.9);
+    color: var(--sv-ink);
+    text-shadow: none;
     margin-bottom: 20px;
     text-align: center;
   }
@@ -249,26 +249,26 @@
     font-size: 28px;
     padding: 16px 24px;
     border-radius: 20px;
-    border: 3px solid rgba(134, 239, 172, 0.6);
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
+    border: 3px solid var(--sv-line-strong);
+    background: var(--sv-surface);
+    color: var(--sv-ink);
     outline: none;
     text-align: center;
-    text-transform: uppercase;
+    text-transform: none;
     transition: border-color 0.3s, background 0.3s;
     font-family: 'Segoe UI', sans-serif;
     font-weight: 900;
   }
 
   #tynsbyInput2::placeholder {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--sv-ink-soft);
     font-size: 20px;
     font-weight: normal;
   }
 
   #tynsbyInput2:focus {
-    border-color: #4ade80;
-    background: rgba(255, 255, 255, 0.25);
+    border-color: var(--sv-wave);
+    background: var(--sv-surface);
   }
 
   #tynsbyBtn2 {
@@ -277,16 +277,16 @@
     border-radius: 20px;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #34d399, #059669);
+    background: var(--sv-mint);
     color: #fff;
     font-weight: 900;
-    box-shadow: 0 6px 20px rgba(52, 211, 153, 0.5);
+    box-shadow: none;
     transition: transform 0.2s, box-shadow 0.2s;
   }
 
   #tynsbyBtn2:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(52, 211, 153, 0.7);
+    box-shadow: none;
   }
 
   #tynsbyPresets2 {
@@ -302,17 +302,17 @@
     font-size: 24px;
     padding: 12px 28px;
     border-radius: 30px;
-    border: 2px solid rgba(147, 197, 253, 0.5);
-    background: rgba(59, 130, 246, 0.2);
-    color: #fff;
+    border: 2px solid var(--sv-line-strong);
+    background: var(--sv-wave-soft);
+    color: var(--sv-ink);
     cursor: pointer;
     font-weight: bold;
     transition: all 0.2s;
   }
 
   .tynsby-preset-btn2:hover {
-    background: rgba(59, 130, 246, 0.4);
-    border-color: #60a5fa;
+    background: var(--sv-wave-soft);
+    border-color: var(--sv-wave);
     transform: scale(1.08);
   }
 
@@ -322,10 +322,10 @@
     border-radius: 30px;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #60a5fa, #2563eb);
+    background: var(--sv-wave);
     color: #fff;
     font-weight: 900;
-    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+    box-shadow: none;
     transition: all 0.2s;
     display: none;
     margin-bottom: 30px;
@@ -333,7 +333,7 @@
 
   #tynsbyListenBtn2:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.7);
+    box-shadow: none;
   }
 
   #tynsbyPyramid2 {
@@ -356,23 +356,23 @@
     font-weight: 900;
     font-family: 'Segoe UI', sans-serif;
     line-height: 1.15;
-    color: #fff;
-    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    color: var(--sv-ink);
+    text-shadow: none;
     padding: 6px 14px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    background: var(--sv-surface);
+    border: 2px solid var(--sv-line);
     transition: all 0.3s ease;
     position: relative;
     cursor: pointer;
   }
 
   .tynsby-pyramid-syl2.active {
-    color: #3b82f6;
-    text-shadow: 0 0 20px rgba(59, 130, 246, 0.9);
+    color: var(--sv-wave);
+    text-shadow: none;
     transform: scale(1.15);
-    background: rgba(255, 255, 255, 0.9);
-    border-color: #3b82f6;
+    background: var(--sv-surface);
+    border-color: var(--sv-wave);
   }
 
   .tynsby-pyramid-syl2.active::after {
@@ -382,7 +382,7 @@
     left: 10%;
     width: 80%;
     height: 6px;
-    background: #3b82f6;
+    background: var(--sv-wave);
     border-radius: 3px;
     animation: cursorPulse2 0.5s infinite alternate;
   }
@@ -395,7 +395,7 @@
   #tynsbyStatus2 {
     min-height: 24px;
     margin: -16px 0 18px;
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--sv-ink-soft);
     font-size: 16px;
     font-weight: 700;
     text-align: center;
@@ -427,14 +427,14 @@
   #tynsbyTitle3 {
     font-size: 36px;
     font-weight: 900;
-    color: #fff;
-    text-shadow: 0 0 20px rgba(14, 165, 233, 0.9);
+    color: var(--sv-ink);
+    text-shadow: none;
     margin-bottom: 12px;
     text-align: center;
   }
 
   #tynsbySubtitle3 {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--sv-ink-soft);
     font-size: 17px;
     margin-bottom: 20px;
     text-align: center;
@@ -459,9 +459,9 @@
     font-size: 28px;
     padding: 16px 24px;
     border-radius: 20px;
-    border: 3px solid rgba(125, 211, 252, 0.55);
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
+    border: 3px solid var(--sv-line-strong);
+    background: var(--sv-surface);
+    color: var(--sv-ink);
     outline: none;
     text-align: center;
     transition: border-color 0.3s, background 0.3s;
@@ -470,14 +470,14 @@
   }
 
   #tynsbyInput3::placeholder {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--sv-ink-soft);
     font-size: 20px;
     font-weight: normal;
   }
 
   #tynsbyInput3:focus {
-    border-color: #38bdf8;
-    background: rgba(255, 255, 255, 0.24);
+    border-color: var(--sv-wave);
+    background: var(--sv-surface);
   }
 
   #tynsbyBtn3 {
@@ -486,16 +486,16 @@
     border-radius: 20px;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    background: var(--sv-wave);
     color: #fff;
     font-weight: 900;
-    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
+    box-shadow: none;
     transition: transform 0.2s, box-shadow 0.2s;
   }
 
   #tynsbyBtn3:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(56, 189, 248, 0.7);
+    box-shadow: none;
   }
 
   #tynsbyPresets3 {
@@ -511,19 +511,19 @@
     font-size: 24px;
     padding: 12px 28px;
     border-radius: 30px;
-    border: 2px solid rgba(125, 211, 252, 0.45);
-    background: rgba(14, 165, 233, 0.18);
-    color: #fff;
+    border: 2px solid var(--sv-line-strong);
+    background: var(--sv-wave-soft);
+    color: var(--sv-ink);
     cursor: pointer;
     font-weight: 800;
     transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
-    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.2);
+    box-shadow: none;
   }
 
   .tynsby-preset-btn3:hover {
     transform: translateY(-2px);
-    background: rgba(14, 165, 233, 0.28);
-    box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35);
+    background: var(--sv-wave-soft);
+    box-shadow: none;
   }
 
   #tynsbyListenBtn3 {
@@ -532,10 +532,10 @@
     border-radius: 30px;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #34d399, #059669);
+    background: var(--sv-mint);
     color: #fff;
     font-weight: 900;
-    box-shadow: 0 6px 18px rgba(52, 211, 153, 0.42);
+    box-shadow: none;
     transition: transform 0.18s, box-shadow 0.18s;
     margin-bottom: 18px;
     display: none;
@@ -543,13 +543,13 @@
 
   #tynsbyListenBtn3:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(52, 211, 153, 0.58);
+    box-shadow: none;
   }
 
   #tynsbyStatus3 {
     min-height: 24px;
     margin: -6px 0 20px;
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--sv-ink-soft);
     font-size: 16px;
     font-weight: 700;
     text-align: center;
@@ -580,23 +580,23 @@
     flex-wrap: wrap;
     padding: 14px 18px;
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 2px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.18);
+    background: var(--sv-surface);
+    border: 2px solid var(--sv-line);
+    box-shadow: none;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
   }
 
   .tynsby-word-row3:hover {
     transform: translateY(-2px) scale(1.01);
-    border-color: rgba(125, 211, 252, 0.35);
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 12px 28px rgba(14, 165, 233, 0.28);
+    border-color: var(--sv-wave);
+    background: var(--sv-surface);
+    box-shadow: none;
   }
 
   .tynsby-word-row3.active {
-    border-color: rgba(134, 239, 172, 0.75);
-    background: rgba(134, 239, 172, 0.12);
-    box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.12), 0 14px 28px rgba(52, 211, 153, 0.3);
+    border-color: var(--sv-wave);
+    background: var(--sv-wave-soft);
+    box-shadow: none;
   }
 
   .tynsby-word-row3-syl {
@@ -608,19 +608,19 @@
     border-radius: 18px;
     font-size: 30px;
     font-weight: 900;
-    color: #fff;
-    background: linear-gradient(135deg, rgba(125, 211, 252, 0.3), rgba(56, 189, 248, 0.16));
-    border: 2px solid rgba(255, 255, 255, 0.14);
-    text-shadow: 0 0 14px rgba(14, 165, 233, 0.65);
-    box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.06);
+    color: var(--sv-ink);
+    background: var(--sv-surface);
+    border: 2px solid var(--sv-line);
+    text-shadow: none;
+    box-shadow: none;
     letter-spacing: 1px;
   }
 
   .tynsby-word-row3.active .tynsby-word-row3-syl {
-    color: #ecfeff;
-    background: linear-gradient(135deg, rgba(74, 222, 128, 0.42), rgba(6, 182, 212, 0.24));
-    border-color: rgba(187, 247, 208, 0.55);
-    text-shadow: 0 0 16px rgba(187, 247, 208, 0.9);
+    color: #fff;
+    background: var(--sv-wave);
+    border-color: var(--sv-wave);
+    text-shadow: none;
   }
 
   @media (max-width: 768px) {
@@ -651,14 +651,14 @@
   #tynsbyTitle4 {
     font-size: 36px;
     font-weight: 900;
-    color: #fff;
-    text-shadow: 0 0 20px rgba(168, 85, 247, 0.9);
+    color: var(--sv-ink);
+    text-shadow: none;
     margin-bottom: 12px;
     text-align: center;
   }
 
   #tynsbySubtitle4 {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--sv-ink-soft);
     font-size: 17px;
     margin-bottom: 20px;
     text-align: center;
@@ -683,9 +683,9 @@
     font-size: 26px;
     padding: 16px 24px;
     border-radius: 20px;
-    border: 3px solid rgba(216, 180, 254, 0.55);
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
+    border: 3px solid var(--sv-line-strong);
+    background: var(--sv-surface);
+    color: var(--sv-ink);
     outline: none;
     text-align: center;
     transition: border-color 0.3s, background 0.3s;
@@ -694,14 +694,14 @@
   }
 
   #tynsbyInput4::placeholder {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--sv-ink-soft);
     font-size: 18px;
     font-weight: normal;
   }
 
   #tynsbyInput4:focus {
-    border-color: #c084fc;
-    background: rgba(255, 255, 255, 0.24);
+    border-color: var(--sv-wave);
+    background: var(--sv-surface);
   }
 
   #tynsbyBtn4 {
@@ -710,16 +710,16 @@
     border-radius: 20px;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #c084fc, #7c3aed);
+    background: var(--sv-wave);
     color: #fff;
     font-weight: 900;
-    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
+    box-shadow: none;
     transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
   }
 
   #tynsbyBtn4:hover:not(:disabled) {
     transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(168, 85, 247, 0.7);
+    box-shadow: none;
   }
 
   #tynsbyBtn4:disabled {
@@ -740,19 +740,19 @@
     font-size: 22px;
     padding: 12px 24px;
     border-radius: 30px;
-    border: 2px solid rgba(216, 180, 254, 0.45);
-    background: rgba(168, 85, 247, 0.18);
-    color: #fff;
+    border: 2px solid var(--sv-line-strong);
+    background: var(--sv-surface);
+    color: var(--sv-ink);
     cursor: pointer;
     font-weight: 800;
     transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
-    box-shadow: 0 6px 18px rgba(168, 85, 247, 0.2);
+    box-shadow: none;
   }
 
   .tynsby-preset-btn4:hover {
     transform: translateY(-2px);
-    background: rgba(168, 85, 247, 0.28);
-    box-shadow: 0 10px 24px rgba(168, 85, 247, 0.35);
+    background: var(--sv-wave-soft);
+    box-shadow: none;
   }
 
   #tynsbyListenBtn4 {
@@ -761,10 +761,10 @@
     border-radius: 30px;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #34d399, #059669);
+    background: var(--sv-mint);
     color: #fff;
     font-weight: 900;
-    box-shadow: 0 6px 18px rgba(52, 211, 153, 0.42);
+    box-shadow: none;
     transition: transform 0.18s, box-shadow 0.18s;
     margin-bottom: 18px;
     display: none;
@@ -772,13 +772,13 @@
 
   #tynsbyListenBtn4:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(52, 211, 153, 0.58);
+    box-shadow: none;
   }
 
   #tynsbyStatus4 {
     min-height: 24px;
     margin: -6px 0 20px;
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--sv-ink-soft);
     font-size: 16px;
     font-weight: 700;
     text-align: center;
@@ -809,24 +809,24 @@
     flex-wrap: wrap;
     padding: 14px 18px;
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 2px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.18);
+    background: var(--sv-surface);
+    border: 2px solid var(--sv-line);
+    box-shadow: none;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
     max-width: 100%;
   }
 
   .tynsby-sentence-row4:hover {
     transform: translateY(-2px) scale(1.01);
-    border-color: rgba(216, 180, 254, 0.35);
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 12px 28px rgba(168, 85, 247, 0.28);
+    border-color: var(--sv-wave);
+    background: var(--sv-surface);
+    box-shadow: none;
   }
 
   .tynsby-sentence-row4.active {
-    border-color: rgba(196, 181, 253, 0.78);
-    background: rgba(196, 181, 253, 0.12);
-    box-shadow: 0 0 0 4px rgba(196, 181, 253, 0.12), 0 14px 28px rgba(124, 58, 237, 0.3);
+    border-color: var(--sv-wave);
+    background: var(--sv-wave-soft);
+    box-shadow: none;
   }
 
   .tynsby-sentence-row4-word {
@@ -838,18 +838,18 @@
     border-radius: 18px;
     font-size: 28px;
     font-weight: 900;
-    color: #fff;
-    background: linear-gradient(135deg, rgba(216, 180, 254, 0.3), rgba(168, 85, 247, 0.18));
-    border: 2px solid rgba(255, 255, 255, 0.14);
-    text-shadow: 0 0 14px rgba(168, 85, 247, 0.65);
-    box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.06);
+    color: var(--sv-ink);
+    background: var(--sv-surface);
+    border: 2px solid var(--sv-line);
+    text-shadow: none;
+    box-shadow: none;
   }
 
   .tynsby-sentence-row4.active .tynsby-sentence-row4-word {
-    color: #f5f3ff;
-    background: linear-gradient(135deg, rgba(196, 181, 253, 0.42), rgba(168, 85, 247, 0.24));
-    border-color: rgba(221, 214, 254, 0.55);
-    text-shadow: 0 0 16px rgba(221, 214, 254, 0.9);
+    color: #fff;
+    background: var(--sv-wave);
+    border-color: var(--sv-wave);
+    text-shadow: none;
   }
 
   @media (max-width: 768px) {

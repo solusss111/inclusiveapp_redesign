@@ -28,12 +28,10 @@
   border-radius: 28px;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 22px 50px rgba(24, 49, 83, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  color: #183153;
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+  border: 1px solid var(--sv-line);
+  color: var(--sv-ink);
   min-width: 0;
   text-shadow: none;
 }
@@ -53,12 +51,12 @@
   gap: 8px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(24, 49, 83, 0.14);
-  color: #183153;
+  background: var(--sv-surface-2);
+  color: var(--sv-ink);
   font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   margin-bottom: 14px;
 }
 
@@ -84,12 +82,12 @@
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   background: rgba(255, 255, 255, 0.35);
-  color: #183153;
+  color: var(--sv-ink);
   box-shadow: 0 8px 20px rgba(24, 49, 83, 0.08);
 }
 
 .verb-tab-btn.active {
-  background: linear-gradient(135deg, #fff3bf 0%, #ffe066 100%);
+  background: var(--sv-sun);
   box-shadow: 0 12px 26px rgba(255, 224, 102, 0.35);
 }
 
@@ -127,18 +125,18 @@
   background: rgba(24, 49, 83, 0.12);
   font-size: 14px;
   font-weight: 700;
-  color: #183153;
+  color: var(--sv-ink);
   margin-bottom: 12px;
 }
 
 .verb-status.success {
   background: rgba(72, 187, 120, 0.18);
-  color: #166534;
+  color: var(--sv-mint);
 }
 
 .verb-status.error {
   background: rgba(239, 68, 68, 0.16);
-  color: #b91c1c;
+  color: var(--sv-berry);
 }
 
 .verb-action-group {
@@ -160,7 +158,7 @@
   padding: 10px;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.92);
-  color: #183153;
+  color: var(--sv-ink);
   cursor: pointer;
   transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
   box-shadow: 0 12px 26px rgba(24, 49, 83, 0.12);
@@ -184,7 +182,7 @@
 
 .verb-picto-card.speaking .verb-card-badge {
   background: rgba(250, 204, 21, 0.26);
-  color: #92400e;
+  color: var(--sv-ink);
 }
 
 .verb-picto-card.speaking .verb-picto-frame::after {
@@ -207,7 +205,7 @@
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--sv-surface);
   border: 1px solid rgba(24, 49, 83, 0.08);
   padding: 8px;
 }
@@ -253,9 +251,9 @@
   background: rgba(24, 49, 83, 0.08);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #425466;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sv-ink-soft);
 }
 
 .verb-direct-image {
@@ -307,7 +305,7 @@
 }
 
 .verb-drop-slot.hovered {
-  border-color: #f59e0b;
+  border-color: var(--sv-sun-deep);
   background: rgba(250, 204, 21, 0.18);
   transform: translateY(-2px);
 }
@@ -319,9 +317,9 @@
   margin-bottom: 12px;
   font-size: 13px;
   font-weight: 900;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #425466;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sv-ink-soft);
 }
 
 .verb-slot-placeholder {
@@ -409,7 +407,7 @@
   border-radius: 999px;
   background: rgba(24, 49, 83, 0.12);
   font-weight: 800;
-  color: #183153;
+  color: var(--sv-ink);
 }
 
 .verb-shake {
@@ -461,11 +459,11 @@
 }
 
 #g2VerbModule .verb-exercise { display: flex; width: 100%; height: auto !important; min-height: calc(100dvh - 80px); overflow: visible !important; }
-.verb-module-header h2 { margin: 12px 0 10px; font-size: clamp(28px, 4vw, 42px); color: #20484c; }
-.verb-module-header p { margin: 0; color: #4f6c70; font-size: 18px; }
+.verb-module-header h2 { margin: 12px 0 10px; font-size: clamp(28px, 4vw, 42px); color: var(--sv-ink); }
+.verb-module-header p { margin: 0; color: var(--sv-ink-soft); font-size: 18px; }
 .verb-exercise .verb-back { position: static; align-self: flex-start; margin-top: 20px; }
 .verb-exercise button { font-family: inherit; }
-.verb-exercise button:focus-visible { outline: 3px solid #365fb4; outline-offset: 3px; }
+.verb-exercise button:focus-visible { outline: 3px solid var(--sv-wave); outline-offset: 3px; }
 .verb-drop-slot:disabled { cursor: default; }
 .verb-drop-card { padding: 6px; cursor: inherit; }
 .verb-drop-slot:disabled .verb-drop-card:hover { transform: none; }
@@ -473,9 +471,6 @@
 body.theme-dark .verb-module-shell,
 body.theme-dark .verb-module-header h2,
 body.theme-dark .verb-module-header p,
-body.theme-dark :is(.verb-badge, .verb-round-badge, .verb-status, .verb-drop-slot-label, .verb-slot-placeholder) { color: #eef4ff; }
-body.theme-dark .verb-status.error { color: #fecaca; }
-body.theme-dark .verb-status.success { color: #86efac; }
 body.theme-dark .verb-module-shell { background: rgba(15, 23, 42, .55); }
 @media (max-width: 480px) {
   .verb-module-shell { padding: 12px; border-radius: 20px; }

@@ -13,7 +13,9 @@ export function usePracticeTheme() {
 
   useLayoutEffect(() => {
     document.body.classList.toggle('theme-dark', dark);
-    document.body.style.setProperty('--app-bg-image', dark ? "url('assets/night.jpg')" : "url('assets/background.jpg')");
+    // The photo backgrounds were retired with the «Видимый звук» redesign:
+    // the page is a flat paper colour and menus draw their own sound rings.
+    document.body.style.setProperty('--app-bg-image', 'none');
   }, [dark]);
 
   return { dark, changeTheme };

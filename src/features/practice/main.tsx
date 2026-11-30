@@ -34,6 +34,7 @@ import { installOneBreath } from './runtime/oneBreath';
 import { trainModel } from './train/modelRuntime';
 import { PracticeShell } from './PracticeShell';
 import './shell.css';
+import './theme/sound-theme.css';
 import { installLocale } from './locale/store';
 
 installLocale();

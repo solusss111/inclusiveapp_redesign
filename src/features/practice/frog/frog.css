@@ -7,23 +7,23 @@ body:has(#g0TaskFrog.active), body:has(#g0TaskFrog.active) > .container { overfl
 .frog-practice h2 { margin: 12px 0; text-align: center; text-shadow: none; }
 .frog-instruction { max-width: 700px; margin: 0 0 16px; text-align: center; line-height: 1.5; }
 .frog-controls { position: sticky; top: 12px; z-index: 20; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
-.frog-controls button { min-height: 48px; max-width: 100%; padding: 12px 22px; border: 3px solid #fff; border-radius: 28px; color: white; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 8px #0002; }
-#frogActionBtn { background: #c53c13; }
-#frogActionBtn.next-mode { background: #257a2b; }
-#frogActionBtn:disabled { background: #626974; cursor: wait; }
-#frogResetBtn { background: #b94319; }
+.frog-controls button { min-height: 48px; max-width: 100%; padding: 12px 22px; border: 3px solid transparent; border-radius: 28px; color: var(--sv-ink); font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: none; font-family: inherit; }
+#frogActionBtn { background: var(--sv-sun); color: #1b2559; box-shadow: var(--sv-press); }
+#frogActionBtn.next-mode { background: var(--sv-mint); color: var(--sv-paper); box-shadow: none; }
+#frogActionBtn:disabled { background: var(--sv-surface-2); color: var(--sv-ink-soft); box-shadow: none; cursor: wait; }
+#frogResetBtn { background: transparent; border-color: var(--sv-line); }
 .frog-practice button:active { transform: scale(.98); }
 .frog-practice button { scroll-margin-block: 100px; }
-.frog-practice :focus-visible { outline: 3px solid #1e70c2; outline-offset: 3px; }
+.frog-practice :focus-visible { outline: 3px solid var(--sv-wave); outline-offset: 3px; }
 #frogStatus { margin: 14px 0; min-height: 3em; line-height: 1.5; text-align: center; }
 .frog-progress { display: block; }
 .frog-board { margin-top: 20px; }
-.frog-board { position: relative; width: 100%; max-width: 1000px; max-height: 60vh; min-height: 200px; overflow: auto; border-radius: 16px; border: 1px solid #7389a8; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-margin-top: 148px; }
+.frog-board { position: relative; width: 100%; max-width: 1000px; max-height: 60vh; min-height: 200px; overflow: auto; border-radius: 16px; border: 1px solid var(--sv-line); background: var(--sv-surface); overscroll-behavior: contain; scrollbar-gutter: stable; scroll-margin-top: 148px; }
 .frog-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 76px 24px; padding: 76px 12px 32px; min-width: 0; }
-.frog-card { position: relative; display: flex; justify-content: center; align-items: flex-end; min-width: 0; min-height: 112px; padding: 32px 8px 18px; border-radius: 15px; border: 2px solid #80cbc4; border-bottom-width: 5px; }
-.frog-card.active-word { border-color: #d84315; box-shadow: 0 0 0 2px #d8431533; }
+.frog-card { position: relative; display: flex; justify-content: center; align-items: flex-end; min-width: 0; min-height: 112px; padding: 32px 8px 18px; border-radius: 15px; border: 2px solid var(--sv-line-strong); border-bottom-width: 5px; background: var(--sv-paper); }
+.frog-card.active-word { border-color: var(--sv-wave); box-shadow: 0 0 0 4px var(--sv-wave-soft); }
 .frog-syllable { position: relative; display: flex; justify-content: center; font-size: clamp(34px, 3.3vw, 46px); font-weight: 700; line-height: 1; }
-.frog-separator { font-size: 36px; line-height: 1; color: #64748b; margin-inline: 3px; }
+.frog-separator { font-size: 36px; line-height: 1; color: var(--sv-ink-soft); margin-inline: 3px; }
 .frog-vowel { color: #c62828; }
 .frog-consonant { color: #1565c0; }
 #frog-character { position: absolute; top: 0; left: 0; width: 60px; height: 60px; z-index: 3; pointer-events: none; }
@@ -35,8 +35,8 @@ body.theme-dark .frog-practice { color: #f7fafc; }
 body.theme-dark .frog-vowel { color: #ff9292; }
 body.theme-dark .frog-consonant { color: #8ec5ff; }
 body.theme-dark .frog-separator { color: #cbd5e1; }
-body.theme-dark .frog-card.active-word { border-color: #ffb080; }
-body.theme-dark .frog-practice :focus-visible { outline-color: #8ec5ff; }
+body.theme-dark .frog-card.active-word { border-color: var(--sv-wave); }
+body.theme-dark .frog-practice :focus-visible { outline-color: var(--sv-wave); }
 @media (min-width: 769px) {
   #g0TaskFrog .frog-practice { padding-right: 176px !important; }
   #g0TaskFrog .alippe-panel:not(.alippe-focus-mode) { flex: 0 0 clamp(220px,28vw,400px); width: auto !important; max-width: 34%; height: calc(100dvh - 80px); margin-left: 0; }

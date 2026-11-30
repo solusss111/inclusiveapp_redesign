@@ -60,7 +60,7 @@ export default function DownloadPage() {
     <div className="container mx-auto px-4 py-12 md:py-20">
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 max-w-3xl">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-red-50 px-4 py-2 text-sm font-bold text-red-700">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-bold text-muted-foreground">
             <ShieldCheck className="size-4" aria-hidden="true" />
             {text.verified}
           </p>
@@ -76,13 +76,13 @@ export default function DownloadPage() {
           >
             <div className="mb-5 flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-bold uppercase tracking-wide text-red-600">{text.latest}</p>
+                <p className="text-sm font-bold text-muted-foreground">{text.latest}</p>
                 <h2 id="latest-download-title" className="text-2xl font-black">
                   {latestRelease.versionLabel}
                 </h2>
                 {isLoading && <p className="mt-1 text-sm font-semibold text-muted-foreground">{text.loading}</p>}
               </div>
-              <Download className="size-9 text-red-600" aria-hidden="true" />
+              <Download className="size-9 text-primary" aria-hidden="true" />
             </div>
 
             <div className="grid gap-4">
@@ -92,17 +92,17 @@ export default function DownloadPage() {
                   <a
                     key={asset.platform}
                     href={asset.url}
-                    className="group flex min-h-20 items-center justify-between gap-4 rounded-xl border-2 border-red-500 bg-white px-5 py-4 text-red-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-red-50 hover:shadow-lg"
+                    className="group flex min-h-20 items-center justify-between gap-4 rounded-2xl border-2 border-border bg-card px-5 py-4 text-foreground transition hover:border-primary"
                   >
                     <span className="flex min-w-0 items-center gap-4">
-                      <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-red-600 text-white">
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
                         <Icon className="size-6" aria-hidden="true" />
                       </span>
                       <span className="min-w-0">
                         <span className="block text-lg font-black">
                           {asset.label} {latestRelease.versionLabel}
                         </span>
-                        <span className="block text-sm font-semibold text-red-500">
+                        <span className="block text-sm font-semibold text-muted-foreground">
                           {asset.fileName}
                           {asset.size ? ` · ${asset.size}` : ""}
                         </span>
@@ -137,7 +137,7 @@ export default function DownloadPage() {
           </section>
 
           <aside className="rounded-2xl border bg-card p-5 shadow-sm md:p-6" aria-labelledby="download-changelog-title">
-            <p className="mb-2 text-sm font-bold uppercase tracking-wide text-red-600">{text.changelog}</p>
+            <p className="mb-2 text-sm font-bold text-muted-foreground">{text.changelog}</p>
             <h2 id="download-changelog-title" className="text-2xl font-black">
               {latestRelease.versionLabel}
             </h2>
