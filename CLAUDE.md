@@ -40,10 +40,11 @@ Platform builds: `npm run android:sync`, `npm run ios:sync`, `npm run electron:d
 
 ## Architecture
 
-### Two Vite entry points (`vite.config.ts` → `build.rollupOptions.input`)
+### One Vite entry point
 
-1. **Landing site**: `index.html` → `src/main.tsx` → `src/App.tsx`. React Router pages (`src/pages/`), shadcn/ui components (`src/components/ui`), Supabase auth (`src/contexts/AuthContext.tsx`, `src/lib/supabase.ts`). The `/original/...` routes redirect to the practice app.
-2. **Practice app**: `original/index2.html` (served at `/original/index2.html`) → `src/features/practice/main.tsx`. All exercises live here. The URL is kept from the old HTML/JS version and must not change, because native apps and links depend on it.
+`index.html` (served at `/`) → `src/features/practice/main.tsx`. `/` opens the home screen with the grade picker; there is no separate landing site and no sign-in. `index.html` also paints the first frame in the «Видимый звук» page colour (light or dark, from `localStorage.theme`) before any stylesheet or script loads. It sets `<base href="/original/">`, because learning content names images and audio relative to `public/original/` (`assets/…`, `sounds/…`); keep it unless every such path becomes absolute.
+
+`public/original/index2.html` is only a redirect from the old address to `/` (keeps `?query` and `#hash`) for old links and native apps that restore the last URL. `public/original/tasks/*.html` redirect to `/?exercise=…`. Do not add UI to them.
 
 ### Practice app (`src/features/practice/`)
 
@@ -53,7 +54,7 @@ The practice app was moved from classic scripts to React (see `docs/REACT_MIGRAT
 - **Navigation** (`navigation/screenNavigator.ts`) owns `window.showScreen`. Assigning to it again throws. Modules register lifecycle hooks (`leave` → `prepare` → switch → `enter`) instead of wrapping it. React reads the active screen through `useActiveScreen()` / `useSyncExternalStore`. Unknown screen IDs throw before any side effects.
 - **`runtime/`** contains adapters that install public/global APIs (`showScreen`, audio stop, rewards, etc.) for each feature. It is not a second UI. Do not add DOM renderers, `innerHTML` UI or inline handlers. All markup belongs to React.
 - **Feature folders** (`train/`, `frog/`, `vowels/`, `curriculum/`, `learning/`, `choiceExercises/`, …) each hold their own TypeScript state/session module plus React components. Shared listening session logic is in `learning/session.ts`. Curriculum session logic is in `curriculum/session.ts`. The 21 simpler exercises share `choiceExercises/` (content/store/playback/`ChoicePractice.tsx`).
-- **Audio** (`audio/`): `runtime.ts` owns global stop, TTS, preload and SFX. `mediaCoordinator.ts` keeps one active learning recording, so a new one stops the previous one. `ttsClient.ts` checks the local kk/ru voice maps first, then `/api/tts`. `preloader.ts` downloads from the same origin only and has a size/count budget.
+- **Audio** (`audio/`): `runtime.ts` owns global stop, TTS, preload and SFX. `mediaCoordinator.ts` keeps one active learning recording, so a new one stops the previous one. `ttsClient.ts` plays only recordings from the local kk/ru voice maps; text without a recording returns `not_recorded`. `preloader.ts` downloads from the same origin only and has a size/count budget.
 - **Cleanup invariant:** on exit, every exercise must release timers, subscriptions, playback, microphone streams and blob URLs. A late async result must never change the next screen. Tests check this.
 - **Pedagogical invariants** checked by tests: answers unlock only after the audio has fully played; a wrong answer allows a retry; a correct answer gives exactly one reward.
 - **Data:** learning content and audio maps are in `features/practice/data/` and bundled by Vite (split into the `curriculum-content` / `practice-audio-data` chunks). Static images, audio, ONNX/WASM phoneme models, CSS and workers stay in `public/original/` at their legacy URLs.
@@ -63,11 +64,9 @@ The practice app was moved from classic scripts to React (see `docs/REACT_MIGRAT
 
 Microphone exercises (train, voice presence, etc.) run a local phoneme model in a worker (`public/original/js/phoneme-worker.js`, models under `public/original/models/`). The dev server serves these `.wasm`/`.onnx` files through a custom middleware. `e2e/fixtures.ts` replaces the worker with a stub, so passing UI tests do **not** prove real model inference. Import `test`/`expect` from `./fixtures` in e2e specs.
 
-### Server-side APIs
+### No backend
 
-`api/ai-chat.js`, `api/ai-evaluate.js` and `api/tts.js` are Vercel-style handlers. `server/production-server.mjs` serves `dist/` and mounts the same handlers (used by Docker and production-mode e2e). In `npm run dev`, a Vite plugin provides a local `/api/tts` that proxies only Yandex TTS (needs `YANDEX_API_KEY` or `YANDEX_IAM_TOKEN` in `.env`). Secrets must stay server-only: never prefix them with `VITE_`. See `.env.example`.
-
-Supabase schema and migrations are in `supabase/`. `deploy/` holds separate auxiliary services (Kazakh MMS TTS, Yandex SpeechKit bridge, VPS compose).
+The project has no server-side code: no API routes, no accounts, no database. Do not add network calls to an own backend. The learner is always a guest; progress lives in `localStorage` and coins only in memory (`rewards/runtime.ts`). `server/production-server.mjs` only serves `dist/` (used by Docker and production-mode e2e).
 
 ### Content tooling
 

@@ -1,18 +1,19 @@
 import { ThemeSwitch } from './ThemeSwitch';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { getPracticeProfile, openPracticeProfile, setPracticeLocale, subscribeToPracticeProfile } from '../runtime/bridge';
+import { setPracticeLocale } from '../runtime/bridge';
+import { coinStore } from '../rewards/runtime';
 import { usePracticeTheme } from '../hooks/usePracticeTheme';
 
 export function TopControls({ locale }: { locale: 'kk' | 'ru' }) {
-  const profile = useSyncExternalStore(subscribeToPracticeProfile, getPracticeProfile);
+  const coins = useSyncExternalStore(coinStore.subscribe, coinStore.getSnapshot);
   const { dark, changeTheme } = usePracticeTheme();
   const [reward, setReward] = useState(false);
   useEffect(() => {
-    if (!profile.rewardVersion) return;
+    if (!coins.version) return;
     setReward(true);
     const timeout = window.setTimeout(() => setReward(false), 300);
     return () => window.clearTimeout(timeout);
-  }, [profile.rewardVersion]);
+  }, [coins.version]);
 
   return (
     <div className="top-right-controls" data-react-owned="true" data-i18n-managed="true">
@@ -28,12 +29,8 @@ export function TopControls({ locale }: { locale: 'kk' | 'ru' }) {
           ))}
         </div>
       </div>
-      <button type="button" className="profile-btn" onClick={openPracticeProfile}
-        aria-label={locale === 'ru' ? 'Открыть профиль' : 'Профильді ашу'}>
-        <img src={profile.avatarUrl} id="topProfileImg" alt="" />
-      </button>
       <div className="coins-display">
-        🪙 <span id="coinCount" style={{ transform: reward ? 'scale(1.5)' : 'scale(1)' }}>{profile.coins}</span>
+        🪙 <span id="coinCount" style={{ transform: reward ? 'scale(1.5)' : 'scale(1)' }}>{coins.total}</span>
       </div>
     </div>
   );

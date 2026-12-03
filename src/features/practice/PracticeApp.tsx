@@ -1,5 +1,3 @@
-import { AssistantWidgets } from './components/AssistantWidgets';
-import type { AssistantStore } from './assistant/store';
 import { PracticeNotices } from './components/PracticeNotices';
 import { ChoicePractice } from './components/ChoicePractice';
 import type { ChoiceStore } from './choiceExercises/store';
@@ -7,15 +5,8 @@ import { TextRecordingPractice } from './components/TextRecordingPractice';
 import type { TextRecordingStore } from './textRecording/store';
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { PracticeHeader } from "./components/PracticeHeader";
-import { MobileBottomNav } from "./components/MobileBottomNav";
 import { TopControls } from "./components/TopControls";
-import { LeaderboardModal } from "./components/LeaderboardModal";
-import { ProfileModal } from './components/ProfileModal';
-import { profileDialog } from './profile/profileRuntime';
-import { leaderboardDialog } from "./profile/leaderboardDialog";
-import { closePracticeLeaderboard } from "./runtime/leaderboard";
-import { MainGradeMenu } from "./components/MainGradeMenu";
+import { HomeScreen } from "./home/HomeScreen";
 import { getPracticeLocale, subscribeToPracticeLocale } from "./runtime/bridge";
 import { useActiveScreen, useNavigator } from "./navigation/navigationContext";
 import { ListeningPractice } from './components/ListeningPractice';
@@ -53,8 +44,8 @@ import type { RhythmStore } from './repeatRhythm/store';
 import { OneBreathPractice } from './components/OneBreathPractice';
 import type { BreathStore } from './oneBreath/store';
 
-export function PracticeApp({ headerRoot, mobileNavRoot, topControlsRoot, leaderboardRoot, profileRoot, learning, curriculum, grades, reading, cards, verbs, articulation, articulationLessons, vowels, voiceModes, voicePresence, train, frog, repeatRhythm, oneBreath, textRecording, choiceExercises, assistant }: {
-  headerRoot: HTMLElement; mobileNavRoot: HTMLElement; topControlsRoot: HTMLElement; leaderboardRoot: HTMLElement; profileRoot: HTMLElement;
+export function PracticeApp({ topControlsRoot, learning, curriculum, grades, reading, cards, verbs, articulation, articulationLessons, vowels, voiceModes, voicePresence, train, frog, repeatRhythm, oneBreath, textRecording, choiceExercises }: {
+  topControlsRoot: HTMLElement;
   learning: { store: ListeningStore; sounds: SoundLibrary };
   curriculum: CurriculumStore;
   grades: GradeRuntime;
@@ -72,18 +63,17 @@ export function PracticeApp({ headerRoot, mobileNavRoot, topControlsRoot, leader
   oneBreath: BreathStore;
   textRecording: TextRecordingStore;
   choiceExercises: ChoiceStore;
-  assistant: AssistantStore;
 }) {
   const navigator = useNavigator();
   const locale = useSyncExternalStore(subscribeToPracticeLocale, getPracticeLocale);
-  const active = useActiveScreen() === "levelsScreen";
-  const leaderboardRequest = useSyncExternalStore(leaderboardDialog.subscribe, leaderboardDialog.getSnapshot);
-  const profileOpen = useSyncExternalStore(profileDialog.subscribe, profileDialog.getSnapshot);
+  const screen = useActiveScreen();
+  const active = screen === "levelsScreen";
+  // The home and the junior class menu have their own bar with language and settings.
+  const ownBar = active || screen === "grade0Menu";
 
   return <>
     <PracticeNotices />
-    <AssistantWidgets store={assistant} />
-    {createPortal(<MainGradeMenu locale={locale} active={active} onNavigate={navigator.navigate} />, document.getElementById('levelsScreen')!)}
+    {createPortal(<HomeScreen locale={locale} active={active} onNavigate={navigator.navigate} />, document.getElementById('levelsScreen')!)}
     <GradeMenus runtime={grades} curriculum={curriculum} locale={locale} openSyllables={reading.openSyllables} />
     <ReadingPractice runtime={reading} grades={grades.store} />
     <CardPractice runtime={cards} />
@@ -103,10 +93,6 @@ export function PracticeApp({ headerRoot, mobileNavRoot, topControlsRoot, leader
     <AlphabetPractice locale={locale} audio={reading.alphabet} />
     <ListeningPractice store={learning.store} sounds={learning.sounds} />
     <CurriculumPractice store={curriculum} />
-    {createPortal(<PracticeHeader locale={locale} active={active} />, headerRoot)}
-    {createPortal(<MobileBottomNav locale={locale} />, mobileNavRoot)}
-    {createPortal(<TopControls locale={locale} />, topControlsRoot)}
-    {createPortal(<ProfileModal locale={locale} active={profileOpen} />, profileRoot)}
-    {leaderboardRequest !== null && createPortal(<LeaderboardModal key={leaderboardRequest} locale={locale} onClose={closePracticeLeaderboard} />, leaderboardRoot)}
+    {!ownBar && createPortal(<TopControls locale={locale} />, topControlsRoot)}
   </>;
 }

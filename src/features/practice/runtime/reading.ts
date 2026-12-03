@@ -2,9 +2,7 @@ import type { AudioWindow } from '../audio/types';
 import { createReadingPlayback } from '../reading/playback';
 import { createReadingStore } from '../reading/store';
 import { readingScreens } from '../reading/content';
-import { generateSentenceRows } from '../reading/sentences';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
-import { profileStore } from '../profile/profileRuntime';
 import { saveLearningProgress } from '../learning/progress';
 import type { GradeStore } from '../menus/gradeStore';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
@@ -15,10 +13,9 @@ export interface AlphabetAudio { letter(letter: string): Promise<PlaybackResult>
 
 export function installPracticeReading(navigator: ScreenNavigator, grades: GradeStore, app = window as ReadingWindow) {
   const player = createReadingPlayback(app);
-  const identity = () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: profileStore.getSnapshot().userId });
+  const identity = () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null });
   const store = createReadingStore({
     player, identity,
-    generate: (seed, locale, signal) => generateSentenceRows(app.fetch.bind(app), seed, locale, signal),
     save(owner, context, detail) {
       try { return saveLearningProgress(app.localStorage, owner.learner, owner.grade, context, 'syllable-reading-2', detail); }
       catch { return false; }
@@ -59,7 +56,7 @@ export function installPracticeReading(navigator: ScreenNavigator, grades: Grade
     if (next.locale === owner.locale && next.grade === owner.grade && next.learner === owner.learner) return;
     owner = next; store.syncIdentity(); player.stop();
   };
-  const releaseLocale = subscribeToPracticeLocale(sync), releaseGrade = grades.subscribe(sync), releaseProfile = profileStore.subscribe(sync);
+  const releaseLocale = subscribeToPracticeLocale(sync), releaseGrade = grades.subscribe(sync);
   const stop = () => { store.stop(); player.stop(); };
   const hidden = () => { if (app.document.hidden) stop(); };
   app.addEventListener('pagehide', stop); app.document.addEventListener('visibilitychange', hidden);
@@ -67,7 +64,7 @@ export function installPracticeReading(navigator: ScreenNavigator, grades: Grade
     store, alphabet,
     openSyllables: () => navigator.navigate('g0TynysByTask2'),
     dispose() {
-      releaseNavigation(); releaseLocale(); releaseGrade(); releaseProfile();
+      releaseNavigation(); releaseLocale(); releaseGrade();
       app.removeEventListener('pagehide', stop); app.document.removeEventListener('visibilitychange', hidden);
       store.dispose(); player.stop();
     },

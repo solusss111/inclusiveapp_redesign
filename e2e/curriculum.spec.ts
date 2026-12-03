@@ -1,10 +1,9 @@
-import { test, expect, type Page, type Locator } from './fixtures';
+import { test, expect, selectJunior, type Page, type Locator } from './fixtures';
 
 type App = { CorexCurriculumUI: { open(grade: number, parent: string): void; getState(): { grade: number; lesson: string; heard: boolean; solved: boolean; index: number; order: string[]; records: { assessment: string }[] } }; _activeAudios: HTMLAudioElement[]; showScreen(id: string): void };
 async function start(page: Page, grade = 0, locale = 'kk') {
-  await page.addInitScript(lang => { localStorage.setItem('profileLang', lang); localStorage.setItem('locale', lang); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); }, locale);
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.addInitScript(lang => { localStorage.setItem('profileLang', lang); localStorage.setItem('locale', lang); }, locale);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(grade => (window as unknown as App).CorexCurriculumUI.open(grade, grade < 2 ? 'grade0Menu' : `grade${grade}Menu`), grade);
 }
 async function category(page: Page, name: string) { await page.locator('.curriculum-tabs').getByRole('tab', { name, exact: true }).click(); }
@@ -47,7 +46,7 @@ test('each curriculum lesson has a unique orbit entry in its own grade and retur
     const parent = grade < 2 ? 'grade0TynysByMenu' : 'grade' + grade + 'Menu';
     await page.evaluate(id => (window as unknown as App).showScreen(id), grade < 2 ? 'grade0Menu' : parent);
     if (grade < 2) {
-      await page.locator('#grade0Menu select').selectOption(String(grade));
+      await selectJunior(page, String(grade));
       await page.locator('#grade0Menu [data-destination="grade0TynysByMenu"]').click();
     }
     const menu = page.locator('#' + parent);

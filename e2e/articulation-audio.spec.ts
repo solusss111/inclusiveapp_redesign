@@ -4,11 +4,11 @@ async function prepare(page: Page, locale: 'kk' | 'ru', screen: string) {
   await page.addInitScript(locale => {
     localStorage.setItem('locale', locale);
     localStorage.setItem('profileLang', locale);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   }, locale);
   let apiCalls = 0;
   await page.route('**/api/tts', route => { apiCalls++; return route.abort(); });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     const app = window as unknown as {
       showScreen: (id: string) => void;

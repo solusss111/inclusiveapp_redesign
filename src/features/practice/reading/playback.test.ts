@@ -33,10 +33,10 @@ it('cancels pending TTS when an alphabet recording starts and requests full play
   const { player, app, audios } = setup();
   let resolve!: (value: { ok: boolean }) => void;
   vi.mocked(app.appTts!.speakText).mockReturnValueOnce(new Promise(yes => { resolve = yes; }) as never);
-  const spoken = player.play('Мама читает', 'ru', { speed: .7 });
+  const spoken = player.play('Мама читает', 'ru');
   const letter = player.paths(['letter.mp3']);
   expect(app.appTts!.stop).toHaveBeenCalled();
-  expect(app.appTts!.speakText).toHaveBeenCalledWith('Мама читает', 'ru-RU', expect.objectContaining({ waitUntilEnd: true, speed: .7 }));
+  expect(app.appTts!.speakText).toHaveBeenCalledWith('Мама читает', 'ru-RU', expect.objectContaining({ waitUntilEnd: true }));
   resolve({ ok: true }); expect(await spoken).toBe(false);
   expect(audios[0].pause).not.toHaveBeenCalled(); player.stop(); expect(await letter).toBe('cancelled');
 });

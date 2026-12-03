@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { TopControls } from './TopControls';
-import { profileStore } from '../profile/profileRuntime';
+import { coinStore } from '../rewards/runtime';
 import { usePracticeTheme } from '../hooks/usePracticeTheme';
 
 afterEach(() => {
@@ -11,40 +11,38 @@ afterEach(() => {
 
 function SecondTheme() {
   const { dark, changeTheme } = usePracticeTheme();
-  return <input type="checkbox" aria-label="Profile theme" checked={dark} onChange={event => changeTheme(event.target.checked)} />;
+  return <input type="checkbox" aria-label="Second theme" checked={dark} onChange={event => changeTheme(event.target.checked)} />;
 }
 
 it('restores theme and synchronizes both React switches', () => {
   localStorage.setItem('theme', 'dark');
   render(<><TopControls locale="ru" /><SecondTheme /></>);
-  const profileToggle = screen.getByRole('checkbox', { name: 'Profile theme' });
+  const secondToggle = screen.getByRole('checkbox', { name: 'Second theme' });
   const topToggle = screen.getByRole('checkbox', { name: 'Тёмная тема' });
   expect(topToggle).toBeChecked();
-  expect(profileToggle).toBeChecked();
+  expect(secondToggle).toBeChecked();
   expect(document.body).toHaveClass('theme-dark');
   fireEvent.click(topToggle);
-  expect(profileToggle).not.toBeChecked();
+  expect(secondToggle).not.toBeChecked();
   expect(localStorage.getItem('theme')).toBe('light');
-  fireEvent.click(profileToggle);
+  fireEvent.click(secondToggle);
   expect(topToggle).toBeChecked();
   expect(document.body).toHaveClass('theme-dark');
   expect(localStorage.getItem('theme')).toBe('dark');
 });
 
-it('renders profile snapshots, restarts reward feedback and cleans up timers', () => {
+it('renders coin snapshots, restarts reward feedback and cleans up timers', () => {
   vi.useFakeTimers();
-  const initial = { ...profileStore.getSnapshot(), coins: 7, avatarUrl: '/avatar.png', rewardVersion: 0 };
-  const snapshot = vi.spyOn(profileStore, 'getSnapshot').mockReturnValue(initial);
+  const snapshot = vi.spyOn(coinStore, 'getSnapshot').mockReturnValue({ total: 7, version: 0 });
   let notify = () => {};
   const unsubscribe = vi.fn();
-  vi.spyOn(profileStore, 'subscribe').mockImplementation(listener => { notify = listener; return unsubscribe; });
+  vi.spyOn(coinStore, 'subscribe').mockImplementation(listener => { notify = listener; return unsubscribe; });
   const { container, unmount } = render(<TopControls locale="kk" />);
   const coins = container.querySelector('#coinCount')!;
   expect(coins).toHaveTextContent('7');
-  expect(container.querySelector('#topProfileImg')).toHaveAttribute('src', '/avatar.png');
   function reward(amount: number) {
     act(() => {
-      snapshot.mockReturnValue({ ...initial, coins: amount, avatarUrl: '/new.png', rewardVersion: amount });
+      snapshot.mockReturnValue({ total: amount, version: amount });
       notify();
     });
   }
@@ -57,18 +55,15 @@ it('renders profile snapshots, restarts reward feedback and cleans up timers', (
   expect(coins).toHaveStyle({ transform: 'scale(1.5)' });
   act(() => vi.advanceTimersByTime(200));
   expect(coins).toHaveStyle({ transform: 'scale(1)' });
-  expect(container.querySelector('#topProfileImg')).toHaveAttribute('src', '/new.png');
   reward(37);
   unmount();
   expect(vi.getTimerCount()).toBe(0);
   expect(unsubscribe).toHaveBeenCalledOnce();
 });
 
-it('delegates language and profile actions once and renders the selected language', () => {
+it('changes language and has no profile button', () => {
   const language = vi.fn();
-  const profile = vi.fn();
   window.addEventListener('profile-language-change', language, { once: true });
-  vi.stubGlobal('openProfileModal', profile);
   const { rerender } = render(<TopControls locale="kk" />);
   fireEvent.click(screen.getByRole('button', { name: 'РУС' }));
   expect(language).toHaveBeenCalledOnce();
@@ -77,6 +72,5 @@ it('delegates language and profile actions once and renders the selected languag
   rerender(<TopControls locale="ru" />);
   expect(screen.getByRole('button', { name: 'РУС' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'ҚАЗ' })).toHaveAttribute('aria-pressed', 'false');
-  fireEvent.click(screen.getByRole('button', { name: 'Открыть профиль' }));
-  expect(profile).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('button', { name: 'Открыть профиль' })).toBeNull();
 });

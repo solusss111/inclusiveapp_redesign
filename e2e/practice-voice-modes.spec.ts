@@ -17,9 +17,9 @@ async function prepare(page: Page, locale = 'ru', theme = 'light') {
   let apiCalls = 0; await page.route('**/api/tts', route => { apiCalls++; return route.abort(); });
   await page.addInitScript(({ locale, theme }) => {
     localStorage.setItem('locale', locale); localStorage.setItem('profileLang', locale); localStorage.setItem('theme', theme);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   }, { locale, theme });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     const app = window as App, Original = window.Audio; app.voiceModeMedia = [];
     window.Audio = class extends Original {

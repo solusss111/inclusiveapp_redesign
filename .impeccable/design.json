@@ -30,7 +30,7 @@
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "Landing home title only." },
       "headline": { "displayName": "Headline", "purpose": "Landing page/section headings and the app welcome header." },
-      "title": { "displayName": "Title", "purpose": "Site h3/h4 and every exercise heading in the app (Andika, never Unbounded)." },
+      "title": { "displayName": "Title", "purpose": "Site h3/h4 and every exercise heading in the app (Andika, never Rubik)." },
       "body": { "displayName": "Body (site)", "purpose": "Landing prose; lead steps up to 1.25rem." },
       "body-app": { "displayName": "Body (app)", "purpose": "Practice app text; line-height 1.33 is pinned by e2e geometry." },
       "label": { "displayName": "Label", "purpose": "Nav links, orbit captions, language pills." },
@@ -62,7 +62,7 @@
       "refersTo": "button-sun",
       "description": "The one 'press now' action: start, next after a correct answer.",
       "html": "<button class=\"ds-btn-sun\">Бастау</button>",
-      "css": ".ds-btn-sun { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 1.6rem; border: 0; border-radius: 999px; background: var(--sv-sun, #ffc233); color: #1b2559; font: 600 1rem/1 var(--sv-font-display, 'Unbounded', system-ui, sans-serif); box-shadow: 0 4px 0 var(--sv-sun-deep, #e9a400); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), box-shadow .15s cubic-bezier(.2,.8,.2,1); } .ds-btn-sun:hover { transform: translateY(-1px); } .ds-btn-sun:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sv-sun-deep, #e9a400); } .ds-btn-sun:focus-visible { outline: 3px solid var(--sv-wave, #2f5bea); outline-offset: 3px; }"
+      "css": ".ds-btn-sun { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 1.6rem; border: 0; border-radius: 999px; background: var(--sv-sun, #ffc233); color: #1b2559; font: 600 1rem/1 var(--sv-font-display, 'Rubik', system-ui, sans-serif); box-shadow: 0 4px 0 var(--sv-sun-deep, #e9a400); cursor: pointer; transition: transform .15s cubic-bezier(.2,.8,.2,1), box-shadow .15s cubic-bezier(.2,.8,.2,1); } .ds-btn-sun:hover { transform: translateY(-1px); } .ds-btn-sun:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sv-sun-deep, #e9a400); } .ds-btn-sun:focus-visible { outline: 3px solid var(--sv-wave, #2f5bea); outline-offset: 3px; }"
     },
     {
       "name": "Wave Button",
@@ -131,19 +131,19 @@
   ],
   "narrative": {
     "northStar": "Visible Sound",
-    "overview": "A child who hears poorly has to see sound. The whole system grows from one image: concentric rings spreading out from a single source. On every screen that source is a sun-yellow disc, the one thing the child should press now. Everything around it is calm: an even, cool \"paper\" ground, deep blue-navy ink, and thin rings carrying the menu items, answers or site sections like stations on a ripple. When a recording plays, the source pulses, so the sound becomes visible motion.\n\nThe same world covers the landing site (Unbounded headlines, the sound field with stations around the \"Начать\" source) and the practice app (radial menus, answer orbits, exercise panels). The practice theme changes only appearance, never geometry: element positions are test contracts. Controls feel like pressable toys. They are chunky pills and discs with a hard bottom shadow that sinks when tapped, and they stay physical without getting loud. The dark theme is a deep evening blue, not black, so panels still read as paper.\n\nThe system replaced an earlier glassmorphism look (photo background, frosted panels, candy gradients, glows, sun rays), and that look is a confirmed anti-reference.",
+    "overview": "A child who hears poorly has to see sound. The whole system grows from one image: concentric rings spreading out from a single source. On every screen that source is a sun-yellow disc, the one thing the child should press now. Everything around it is calm: an even, cool \"paper\" ground, deep blue-navy ink, and thin rings carrying the menu items, answers or site sections like stations on a ripple. When a recording plays, the source pulses, so the sound becomes visible motion.\n\nThe same world covers the landing site (Rubik headlines, the sound field with stations around the \"Начать\" source) and the practice app (radial menus, answer orbits, exercise panels). The practice theme changes only appearance, never geometry: element positions are test contracts. Controls feel like pressable toys. They are chunky pills and discs with a hard bottom shadow that sinks when tapped, and they stay physical without getting loud. The dark theme is a deep evening blue, not black, so panels still read as paper.\n\nThe system replaced an earlier glassmorphism look (photo background, frosted panels, candy gradients, glows, sun rays), and that look is a confirmed anti-reference.",
     "keyCharacteristics": [
       "One sun-yellow \"press now\" source per screen, with rings spreading from it.",
       "Flat paper panels with a soft lift. Solid, never frosted.",
       "Pill and disc controls with a hard, sinking press shadow.",
-      "Two faces: wide Unbounded for display and numbers, Andika (built for early readers) for everything a child reads.",
+      "Two faces: chunky Rubik for display and numbers, Andika (built for early readers) for everything a child reads.",
       "Colour carries meaning: sun = act now, wave = listen or interact, mint = correct, berry = try again.",
       "Motion only when it means something: one ripple on load, a pulse while sound plays."
     ],
     "rules": [
       { "name": "The One Sun Rule", "body": "Each screen has exactly one sun-yellow thing: the action the child should take now. When a second one appears, one of them is wrong.", "section": "colors" },
       { "name": "The Meaning-Not-Mood Rule", "body": "Wave, mint and berry each mean one thing (listen/interact, correct, try again). Never use them as decoration.", "section": "colors" },
-      { "name": "The Readers-Read-Andika Rule", "body": "Anything inside an exercise (headings, centre-disc labels, answers, letters) is set in Andika. Unbounded is too wide: it wraps long Kazakh words and pushes the task below the fold on phones.", "section": "typography" },
+      { "name": "The Readers-Read-Andika Rule", "body": "Anything inside an exercise (headings, centre-disc labels, answers, letters) is set in Andika. A display face set in exercises wraps long Kazakh words and pushes the task below the fold on phones.", "section": "typography" },
       { "name": "The Whole-Word Rule", "body": "Centre-disc and caption labels never break inside a word (overflow-wrap: normal; word-break: normal). Shrink the size with cqw instead.", "section": "typography" },
       { "name": "The Press-Means-Depth Rule", "body": "A hard bottom shadow promises a press. On hover it grows by 1px (lift); on press the element sinks (shadow shrinks to 1–2px, translateY 2–3px). Disabled controls lose the shadow completely.", "section": "elevation" },
       { "name": "The No-Frost Rule", "body": "No backdrop-filter on content panels. The sticky site header is the only translucent surface.", "section": "elevation" }
@@ -153,7 +153,7 @@
       "Do always put ink text (#1b2559) on sun, in both themes.",
       "Do style new app UI through var(--sv-*) tokens. If an old ID selector wins over the theme, add the rule to sound-theme.css under html body:not(#sv-a):not(#sv-b) rather than raising specificity some other way.",
       "Do show audio state visually: pulse the source while a recording plays, and dim answers to 0.55 until it finishes.",
-      "Do set everything a child reads in Andika, and keep Unbounded for headings, numerals and the brand.",
+      "Do set everything a child reads in Andika, and keep Rubik for headings, numerals and the brand.",
       "Do keep the vowel-red / consonant-blue coding exactly as it is.",
       "Do respect prefers-reduced-motion. The token file already collapses animations and transitions.",
       "Do keep the app's line-height at 1.33 and change only appearance in the practice theme. Never change geometry that e2e tests measure."

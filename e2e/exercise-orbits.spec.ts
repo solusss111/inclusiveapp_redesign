@@ -18,8 +18,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
   test(`all listening modes and curriculum use readable orbits at ${viewport.width}`, async ({ page }) => {
     test.setTimeout(90000); await page.setViewportSize(viewport);
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-    await page.addInitScript(() => { localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); localStorage.setItem('profileLang', 'kk'); });
-    await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+    await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => (window as unknown as { showScreen(id: string): void }).showScreen('learningHubScreen'));
     await expect(page.locator('#learningHubScreen select')).toHaveValue('0');
     const labels = ['Санды тап', 'Неше рет естідің?', 'Ырғақты таңда', 'Тез / Баяу', 'Дыбыс биіктігі'];
@@ -94,7 +94,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
 }
 
 test('spatial and sentence exercise panels have transparent surfaces in both themes', async ({ page }) => {
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   for (const dark of [false, true]) for (const screen of ['grade0SpatialMatrixScreen', 'sentenceBuilderScreen']) {
     await page.evaluate(({ dark, screen }) => { document.body.classList.toggle('theme-dark', dark); (window as unknown as { showScreen(id: string): void }).showScreen(screen); }, { dark, screen });
     const wrapper = page.locator('#' + screen + ' .task-flex-container');
@@ -109,7 +109,7 @@ test('spatial and sentence exercise panels have transparent surfaces in both the
 test('all 115 approved lessons remain reachable through the paginated radial catalogue', async ({ page }) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   const expected = await page.evaluate(() => (window as unknown as { CorexCurriculumContent: { lessons: { id: string; grade: number }[] } }).CorexCurriculumContent.lessons.map(({ id, grade }) => ({ id, grade })));
   const found: string[] = [];
   for (const grade of [0, 1, 2, 3, 4]) {

@@ -17,11 +17,11 @@ Two primary settings carry equal weight, so every exercise must work with an adu
 
 The children have hearing and/or speech impairments and are in the preparatory group (0-сынып) or grades 1–4. Many are pre-readers or early readers.
 
-Secondary audiences (landing site): teachers preparing and organising lessons, and parents learning about the program and following the child's progress.
+Secondary audiences: teachers preparing and organising lessons, and parents learning about the program and following the child's progress.
 
 ## Product Purpose
 
-The product develops auditory perception and correct pronunciation through game-style exercises: telling sounds apart (speech vs. non-speech, loud/quiet, long/short, direction), recognising syllables, words and sentences, and articulating sounds, syllables and words with correct stress and intonation. Success means the child builds these skills step by step through repeated, motivating practice. The program's stated expected skills are on the Results page (`src/pages/landing/ResultsPage.tsx`).
+The product develops auditory perception and correct pronunciation through game-style exercises: telling sounds apart (speech vs. non-speech, loud/quiet, long/short, direction), recognising syllables, words and sentences, and articulating sounds, syllables and words with correct stress and intonation. Success means the child builds these skills step by step through repeated, motivating practice.
 
 ## Positioning
 
@@ -32,17 +32,16 @@ Kazakh-first (with Russian) listening and articulation training built for childr
 - Devices: classroom PCs (Electron or browser), tablets and phones (Capacitor apps), often offline or on weak connections.
 - Sessions alternate between listening (play a recording, then answer) and production (speak into the microphone; a local phoneme model evaluates it).
 - The curriculum runs from the preparatory group to grade 4, plus standalone exercise areas: listening, articulation map and lessons, reading, vowel chains, rhythm, breath, voice modes, cards, verbs and others.
-- Teachers use the landing site's program, methodology and materials pages to prepare lessons.
+- Teachers and parents use the same platform alongside the child; there is no separate landing site.
 
 ## Capabilities and Constraints
 
 - Locales: Kazakh (`kk`, primary) and Russian (`ru`). Every user-facing text must work in both. Long Kazakh words must fit on phone screens.
 - Pedagogical invariants (covered by tests): answers unlock only after the audio has fully played; a wrong answer allows a retry without punishment; a correct answer gives exactly one reward.
 - Cleanup invariant: on exit, every exercise releases timers, playback, microphone streams and blob URLs. A late async result never affects the next screen.
-- The practice app URL `/original/index2.html` is fixed (native apps and links depend on it). Existing element IDs and CSS classes are test contracts.
+- The platform opens at `/` (`index.html`); the old `/original/index2.html` only redirects there. Existing element IDs and CSS classes are test contracts.
 - Fonts and assets must be bundled for offline use (no external font CDNs).
-- Speech evaluation runs locally (ONNX/WASM phoneme model in a worker). TTS uses local kk/ru voice maps first, then the `/api/tts` server proxy. Secrets stay server-side.
-- Accounts via Supabase auth.
+- No backend. Speech evaluation runs locally (ONNX/WASM phoneme model in a worker). Speech plays only bundled kk/ru recordings. No accounts: every learner is a guest and progress stays on the device.
 
 ## Brand Commitments
 
@@ -52,7 +51,7 @@ Kazakh-first (with Russian) listening and articulation training built for childr
 
 ## Evidence on Hand
 
-- Real content: the curriculum (`src/features/practice/data/`), learning audio and images (`public/original/`), and program, methodology and expected-results copy on the landing pages.
+- Real content: the curriculum (`src/features/practice/data/`), learning audio and images (`public/original/`).
 - Absent: no pilot schools, partner organisations, endorsements, testimonials or measured outcomes yet. Future work must not claim or imply any of these. Describe the program and its expected skills only.
 
 ## Product Principles

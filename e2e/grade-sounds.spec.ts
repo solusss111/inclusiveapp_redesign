@@ -1,16 +1,14 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, selectJunior, test, type Page } from './fixtures';
 
 async function enter(page: Page, grade: number, language: string) {
   await page.addInitScript(lang => {
     localStorage.setItem('locale', lang); localStorage.setItem('profileLang', lang);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   }, language);
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
-  await page.locator('#mainRadialMenu .radial-center-btn').click();
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   const parent = 'grade' + (grade < 2 ? 0 : grade) + 'Menu';
-  await page.locator('#mainRadialMenu .radial-item').nth(grade < 2 ? 0 : grade - 1).click();
-  if (grade < 2) await page.locator('#grade0Menu select').selectOption(String(grade));
+  await page.locator('#gradePicker .grade-card').nth(grade < 2 ? 0 : grade - 1).click();
+  if (grade < 2) await selectJunior(page, String(grade));
   const menu = page.locator('#' + parent);
   const sounds = grade < 2 ? menu.locator('[data-destination="grade0SoundsMenu"]') : menu.getByRole('button', { name: language === 'ru' ? 'Работа со звуком' : 'Дыбыспен жұмыс', exact: true });
   for (let i = 0; i < 12 && !await sounds.isVisible(); i++) await menu.locator('.grade-menu-pages button').last().click();
@@ -114,7 +112,7 @@ test('one learner keeps both junior grades and earlier progress when switching i
   for (const grade of [0, 1]) {
     if (grade) {
       await page.locator('#grade0SoundsMenu .task-content-wrapper > button.btn').click();
-      await page.locator('#grade0Menu select').selectOption('1');
+      await selectJunior(page, '1');
       await page.locator('#grade0Menu [data-destination="grade0SoundsMenu"]').click();
     }
     await page.locator('[data-sound-category="instruments"]').click();

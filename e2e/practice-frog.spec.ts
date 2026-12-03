@@ -10,11 +10,11 @@ async function open(page: Page, locale = 'ru', theme = 'light', reduced = false)
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await page.addInitScript(({ locale, theme }) => {
     localStorage.setItem('locale', locale); localStorage.setItem('profileLang', locale); localStorage.setItem('theme', theme);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
     const app = window as FrogApp; app.frogCaptures = 0; app.frogRewards = 0;
     navigator.mediaDevices.getUserMedia = async () => { app.frogCaptures++; throw new Error('This exercise must not capture audio'); };
   }, { locale, theme });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => { const app = window as FrogApp; app.showReward = () => { app.frogRewards++; }; app.showScreen('g0TaskFrog'); });
   const screen = page.locator('#g0TaskFrog'), exercise = screen.locator('.frog-practice');
   await expect(screen).toHaveClass(/active/); await expect(exercise).toHaveAttribute('data-status', 'idle');

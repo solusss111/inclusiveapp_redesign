@@ -29,11 +29,7 @@ html body:not(#sv-a):not(#sv-b) {
   text-shadow: none;
 }
 
-html body:not(#sv-a):not(#sv-b)::before {
-  background: var(--sv-paper) !important;
-}
-
-/* Exercise headings stay in Andika: Unbounded is wide and would wrap long
+/* Exercise headings stay in Andika: the display face would wrap long
    Kazakh titles, pushing the task below the fold on phones. The display face
    is kept for the welcome title, grade numbers and coins. */
 html body:not(#sv-a):not(#sv-b) :is(h1, h2, h3) {
@@ -133,19 +129,6 @@ html body:not(#sv-a):not(#sv-b) .top-lang-switch .profile-lang-btn.active {
   color: var(--sv-paper);
 }
 
-html body:not(#sv-a):not(#sv-b) .profile-btn {
-  background: var(--sv-surface);
-  border: 2px solid var(--sv-line);
-  padding: 2px;
-  box-shadow: none;
-}
-
-html body:not(#sv-a):not(#sv-b) .profile-btn:hover {
-  transform: none;
-  border-color: var(--sv-wave);
-  box-shadow: none;
-}
-
 /* Coins: a sun token, ink numerals — no candy gradient. */
 html body:not(#sv-a):not(#sv-b) .coins-display {
   background: var(--sv-surface);
@@ -199,7 +182,7 @@ html body:not(#sv-a):not(#sv-b) .center-circle {
   background: var(--sv-sun) !important;
   color: #1b2559 !important;
   border: 0 !important;
-  /* Andika, not Unbounded: centre labels are long Kazakh words in a small
+  /* Andika, not the display face: centre labels are long Kazakh words in a small
      disc, and they are read by children. Never break inside a word. */
   font-family: var(--sv-font-text);
   font-weight: 700;
@@ -512,12 +495,6 @@ html body:not(#sv-a):not(#sv-b) .modal-content :is(h2, h3) {
 }
 
 /* Profile sheet: was a black card; now paper like every other panel. */
-html body:not(#sv-a):not(#sv-b) .profile-modal-content {
-  background: var(--sv-surface);
-  border: 1px solid var(--sv-line);
-  box-shadow: var(--sv-shadow);
-  color: var(--sv-ink);
-}
 
 html body:not(#sv-a):not(#sv-b) .profile-header h2,
 html body:not(#sv-a):not(#sv-b) .profile-stat-box .stat-value {
@@ -558,32 +535,11 @@ html body:not(#sv-a):not(#sv-b) .modal .profile-close-btn {
   color: var(--sv-ink);
 }
 
-html body:not(#sv-a):not(#sv-b) .leaderboard-item {
-  background: var(--sv-paper);
-  border: 1px solid var(--sv-line);
-  color: var(--sv-ink);
-}
-
 html body:not(#sv-a):not(#sv-b) :is(.lb-rank, .lb-coins) {
   font-family: var(--sv-font-display);
 }
 
 /* Guest notice on the class picker. */
-html body:not(#sv-a):not(#sv-b) .guest-login-toast {
-  background: var(--sv-surface);
-  color: var(--sv-ink);
-  border: 1px solid var(--sv-line);
-  box-shadow: var(--sv-shadow);
-  border-radius: var(--sv-radius-tile);
-}
-
-html body:not(#sv-a):not(#sv-b) .guest-login-toast-btn {
-  background: var(--sv-sun);
-  color: #1b2559;
-  border: 0;
-  border-radius: var(--sv-radius-control);
-  font-weight: 700;
-}
 
 /* ---------- alphabet panel ---------- */
 html body:not(#sv-a):not(#sv-b) .alippe-panel {
@@ -618,28 +574,6 @@ html body:not(#sv-a):not(#sv-b) :is(.alippe-item-letter, .alippe-focus-letter, .
 }
 
 /* ---------- mobile bottom nav ---------- */
-@media (max-width: 768px) {
-  html body:not(#sv-a):not(#sv-b) .mobile-bottom-nav {
-    background: color-mix(in srgb, var(--sv-surface) 94%, transparent);
-    border: 1px solid var(--sv-line);
-    border-radius: 24px;
-    box-shadow: var(--sv-shadow);
-  }
-
-  html body:not(#sv-a):not(#sv-b) .mobile-bottom-nav button {
-    color: var(--sv-ink-soft);
-    background: transparent;
-    border-radius: 18px;
-    font-family: var(--sv-font-text);
-    font-weight: 700;
-    text-shadow: none;
-  }
-
-  html body:not(#sv-a):not(#sv-b) .mobile-bottom-nav button:is(.active, :active) {
-    background: var(--sv-sun);
-    color: #1b2559;
-  }
-}
 
 /* ---------- voice model status chip ---------- */
 html body:not(#sv-a):not(#sv-b) .train-model-status {
@@ -654,32 +588,3 @@ html body:not(#sv-a):not(#sv-b) .train-model-status button {
 }
 
 /* ---------- assistant buttons and panels ---------- */
-html body:not(#sv-a):not(#sv-b) .ai-floating-btn {
-  border: 2px solid var(--sv-line);
-  box-shadow: var(--sv-shadow);
-  text-shadow: none;
-}
-
-html body:not(#sv-a):not(#sv-b) .ai-chat-btn {
-  background: var(--sv-ink);
-  color: var(--sv-paper);
-}
-
-html body:not(#sv-a):not(#sv-b) .ai-speech-btn {
-  background: var(--sv-surface);
-  color: var(--sv-ink);
-}
-
-html body:not(#sv-a):not(#sv-b) .ai-chat-header {
-  background: var(--sv-ink);
-  color: var(--sv-paper);
-}
-
-html body:not(#sv-a):not(#sv-b) .ai-send-btn {
-  background: var(--sv-wave);
-}
-
-html body:not(#sv-a):not(#sv-b) :is(.ai-chat-window, .ai-contact-window, .ai-speech-window) {
-  font-family: var(--sv-font-text);
-  border: 1px solid var(--sv-line);
-}

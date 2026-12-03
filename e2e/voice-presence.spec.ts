@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, selectJunior, test, type Page } from './fixtures';
 import path from 'node:path';
 
 type PresenceApp = Window & typeof globalThis & {
@@ -15,7 +15,7 @@ async function openExercise(page: Page, locale = 'ru', theme = 'light') {
     localStorage.setItem('locale', locale);
     localStorage.setItem('profileLang', locale);
     localStorage.setItem('theme', theme);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
     const app = window as PresenceApp, create = URL.createObjectURL.bind(URL), revoke = URL.revokeObjectURL.bind(URL);
     app.presenceUrls = new Set(); app.presenceContexts = new Set(); app.presenceTracks = [];
     URL.createObjectURL = value => { const url = create(value); app.presenceUrls.add(url); return url; };
@@ -30,11 +30,9 @@ async function openExercise(page: Page, locale = 'ru', theme = 'light') {
     const obtain = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async constraints => { const stream = await obtain(constraints); app.presenceTracks.push(...stream.getTracks()); return stream; };
   }, { locale, theme });
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
-  await page.locator('#mainRadialMenu .radial-center-btn').click();
-  await page.locator('#mainRadialMenu [data-destination="grade0Menu"]').click();
-  await page.locator('#grade0Menu select').selectOption('1');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#gradePicker [data-destination="grade0Menu"]').click();
+  await selectJunior(page, '1');
   await page.locator('#grade0Menu [data-destination="grade0SoundsMenu"]').click();
   const menu = page.locator('#grade0SoundsMenu');
   const entry = menu.locator('[data-destination="voicePresenceScreen"]');

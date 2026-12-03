@@ -1,12 +1,11 @@
 export interface TtsOptions {
-  provider?: string; voice?: string; speed?: number; timeoutMs?: number;
   playbackRate?: number; volume?: number; waitUntilEnd?: boolean;
-  /** Use only a complete-text recording; otherwise synthesize the requested text. */
+  /** Use only a complete-text recording, never a partial match. */
   exactMatch?: boolean;
   onReady?: (audio: HTMLAudioElement) => void; onEnd?: (audio: HTMLAudioElement) => void;
 }
 export type TtsResult = { ok: true; audioEl: HTMLAudioElement; static?: boolean; path?: string }
-  | { ok: false; reason: 'empty' | 'cancelled' | 'timeout' | 'request_failed' | 'empty_audio' | 'autoplay' | 'static_audio_failed' | 'unsupported'; details?: string; status?: number };
+  | { ok: false; reason: 'empty' | 'cancelled' | 'not_recorded' | 'static_audio_failed'; details?: string; status?: number };
 export interface TtsClient {
   ensureAudioEl(): HTMLAudioElement;
   ownsAudio(audio: HTMLAudioElement): boolean;
@@ -22,7 +21,7 @@ export interface AudioPreloader {
   stats(): { queued: number; loading: number; warmed: number; failed: number };
   dispose(): void;
 }
-export interface StopAudioOptions { includeEffects?: boolean; stopRecognition?: boolean }
+export interface StopAudioOptions { includeEffects?: boolean }
 export type AudioWindow = Window & typeof globalThis & {
   appTts?: TtsClient;
   appAudioPreloader?: AudioPreloader;
@@ -31,8 +30,6 @@ export type AudioWindow = Window & typeof globalThis & {
   getProfileSpeechLang?: () => string;
   getRuVoiceoverAudioPath?: (text: string, lang: string, options?: { exactMatch?: boolean }) => string;
   getKkHumanVoiceoverAudioPath?: (text: string, lang: string) => string;
-  chatbotTTS?: { stop(): void; ownsAudio?(audio: HTMLAudioElement): boolean };
-  chatbotControls?: { clearPendingReply?(): void; stopRecognition?(): void };
   stopReading?: () => void;
   stopVoiceGame?: () => void;
   stopTrainCapture?: () => void;

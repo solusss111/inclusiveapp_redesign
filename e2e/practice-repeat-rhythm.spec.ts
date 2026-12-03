@@ -6,13 +6,13 @@ async function open(page: Page, locale = 'ru', theme = 'light', standalone = fal
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(({ locale, theme }) => {
     localStorage.setItem('locale', locale); localStorage.setItem('profileLang', locale); localStorage.setItem('theme', theme);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
     const app = window as RhythmApp, Native = window.AudioContext; app.rhythmContexts = []; app.rhythmCaptures = 0; app.rhythmRewards = 0;
     app.AudioContext = class extends Native { constructor(options?: AudioContextOptions) { super(options); app.rhythmContexts.push(this); } };
     navigator.mediaDevices.getUserMedia = async () => { app.rhythmCaptures++; throw new Error('No recording in rhythm practice'); };
   }, { locale, theme });
-  await page.goto(standalone ? '/original/tasks/povtori_ritm.html' : '/original/index2.html', { waitUntil: 'domcontentloaded' });
-  if (standalone) await page.waitForURL('**/index2.html?exercise=repeat-rhythm');
+  await page.goto(standalone ? '/original/tasks/povtori_ritm.html' : '/', { waitUntil: 'domcontentloaded' });
+  if (standalone) await page.waitForURL(url => url.pathname === '/' && url.searchParams.get('exercise') === 'repeat-rhythm');
   else await page.evaluate(() => (window as RhythmApp).showScreen('g0TaskRepeatRhythm'));
   await page.evaluate(() => { const app = window as RhythmApp; app.showReward = () => { app.rhythmRewards++; }; });
   const screen = page.locator('#g0TaskRepeatRhythm'), exercise = screen.locator('.rhythm-practice');
@@ -121,10 +121,6 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
       await control.scrollIntoViewIfNeeded(); expect(await control.evaluate(node => { const box = node.getBoundingClientRect(), hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2); return hit === node || node.contains(hit); })).toBe(true);
     }
     await page.locator('.rhythm-pad').first().click(); await expect(screen.locator('.rhythm-answer .rhythm-note')).toHaveCount(1);
-    if (viewport.width <= 768) {
-      const pads = await screen.locator('.rhythm-pads').boundingBox(), helper = await page.locator('#aiSpeechToggle').boundingBox();
-      if (helper) expect(pads!.x + pads!.width).toBeLessThanOrEqual(helper.x);
-    }
     await page.screenshot({ path: info.outputPath('rhythm-free.png') });
     await page.locator('.rhythm-levels button').first().click(); await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: info.outputPath('rhythm-ready.png') });

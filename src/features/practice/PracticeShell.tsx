@@ -58,11 +58,7 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </audio>
 <audio id="highVoice" src="/original/sounds/voice frequency/baby high.mp3">
 </audio>
-<div id="practiceHeaderRoot" style={{"display":"contents"}}>
-</div>
 <div id="practiceTopControlsRoot" style={{"display":"contents"}}>
-</div>
-<div id="practiceMobileNavRoot" style={{"display":"contents"}}>
 </div>
 <div className="container">
 <div id="homeScreen" className={"screen" + (active === "homeScreen" ? " active" : "")}>
@@ -82,15 +78,16 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 <section id="curriculumPractice" className={"screen curriculum-screen" + (active === "curriculumPractice" ? " active" : "")} data-i18n-managed="true">
 </section>
 <div id="grade0Menu" className={"screen" + (active === "grade0Menu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
+{/* Layout lives in junior/junior.css: alphabet column, top bar and the class map. */}
+<div className="task-flex-container junior-layout">
 <div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
 </div>
-<div className="task-content-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
+<div className="task-content-wrapper junior-content" data-grade-menu-root="">
 </div>
 </div>
 </div>
 <div id="sentenceModuleScreen" className={"screen" + (active === "sentenceModuleScreen" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden","background":"rgb(230, 247, 255)"}}>
+<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden","background":"var(--sv-paper)"}}>
 <div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
 </div>
 </div>
@@ -301,10 +298,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 <div id="g0ArticulationMap" className={"screen" + (active === "g0ArticulationMap" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
 </div>
-</div>
-<div id="practiceProfileRoot" style={{"display":"contents"}}>
-</div>
-<div id="practiceLeaderboardRoot" style={{"display":"contents"}}>
 </div>
 </>;
 }

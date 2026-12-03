@@ -4,9 +4,8 @@ test.afterEach(async ({ page }) => { expect(pageErrors.get(page) || []).toEqual(
 
 async function enter(page: import('@playwright/test').Page, locale = 'kk') {
   const errors: string[] = []; pageErrors.set(page, errors); page.on('pageerror', error => errors.push(error.message));
-  await page.addInitScript(lang => { localStorage.setItem('profileLang', lang); localStorage.setItem('locale', lang); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); }, locale);
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.addInitScript(lang => { localStorage.setItem('profileLang', lang); localStorage.setItem('locale', lang); }, locale);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => (window as unknown as { showScreen(id: string): void }).showScreen('grade0Menu'));
 }
 

@@ -7,9 +7,8 @@ const errors = new WeakMap<Page, string[]>();
 
 test.beforeEach(async ({ page }) => {
   const messages: string[] = []; errors.set(page, messages); page.on('pageerror', error => messages.push(error.message));
-  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
-  await page.route('**/api/tts', route => route.fulfill({ status: 503, json: { error: 'test unavailable' } }));
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 });
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]); });
 
@@ -47,34 +46,16 @@ test('sentence cards support keyboard, drag and drop, translation, return and re
   await page.locator('#sbReset').click(); await expect(area.locator('.sb-card')).toHaveCount(0); await expect(page.locator('#sbAvailableCards .sb-card')).toHaveCount(9);
 });
 
-test('sentence narration retries after errors, waits for audio, and stops when cards change', async ({ page }) => {
+test('sentence narration without a bundled recording reports missing audio and stays retryable', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) requests.push(request.url()); });
   await language(page, 'ru'); await navigate(page, 'sentenceBuilderScreen');
   for (const id of [9, 2, 8]) await page.locator(`#sb-card-${id}`).click();
   await page.locator('#sbPlay').click(); await expect(page.locator('#sbPlaybackStatus')).toContainText('Звук не загрузился');
-  const requests: unknown[] = [];
-  await page.unroute('**/api/tts'); await page.route('**/api/tts', route => {
-    requests.push(route.request().postDataJSON());
-    return route.fulfill({ contentType: 'audio/mpeg', path: 'public/original/sounds/ru/spatial/hedgehog-on-stump.mp3' });
-  });
-  await page.locator('#sbPlay').click();
-  await expect(page.locator('#sbPlay')).toContainText('Остановить');
-  await expect.poll(() => page.evaluate(() => (window as unknown as App)._activeAudios.some(audio => !audio.paused && audio.src.startsWith('blob:')))).toBe(true);
-  await expect(page.locator('#sbPlaybackStatus')).toBeEmpty({ timeout: 12000 });
-  expect(requests).toEqual([{ text: 'Мама ест суп', lang: 'ru-RU', speed: .85, provider: 'yandex' }]);
-  await page.locator('#sbPlay').click(); await page.locator('#sbSentenceArea #sb-card-8').click();
-  await expect(page.locator('#sbPlaybackStatus')).toBeEmpty();
-  await expect.poll(() => page.evaluate(() => (window as unknown as App)._activeAudios.filter(audio => !audio.paused && audio.src.startsWith('blob:')).length)).toBe(0);
-});
-
-test('late sentence responses cannot affect another screen or a reopened draft', async ({ page }) => {
-  let release!: () => void; const pending = new Promise<void>(yes => { release = yes; }); let requested = false;
-  await page.unroute('**/api/tts'); await page.route('**/api/tts', async route => { requested = true; await pending; await route.fulfill({ status: 503, json: {} }).catch(() => {}); });
-  await navigate(page, 'sentenceBuilderScreen'); await page.locator('#sb-card-9').click(); await page.locator('#sb-card-2').click();
-  await page.locator('#sbPlay').click(); await expect.poll(() => requested).toBe(true);
-  await navigate(page, 'grade0SpatialMatrixScreen'); release();
-  await expect(page.locator('#sentenceBuilderScreen .card-exercise')).toHaveCount(0);
-  await navigate(page, 'sentenceBuilderScreen'); await expect(page.locator('#sbSentenceArea .sb-card')).toHaveCount(2);
-  await expect(page.locator('#sbPlaybackStatus')).toBeEmpty(); await expect(page.locator('#sbPlay')).toContainText('Оқу');
+  await expect(page.locator('#sbPlay')).toBeEnabled(); await page.locator('#sbPlay').click();
+  await expect(page.locator('#sbPlaybackStatus')).toContainText('Звук не загрузился');
+  await page.locator('#sbSentenceArea #sb-card-8').click(); await expect(page.locator('#sbPlaybackStatus')).toBeEmpty();
+  expect(requests).toEqual([]);
 });
 
 test('spatial placements survive translation, finish once, and restart only on request', async ({ page }) => {

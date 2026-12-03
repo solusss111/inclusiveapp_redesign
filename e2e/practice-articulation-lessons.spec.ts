@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test, toggleHomeTheme, type Page } from './fixtures';
 
 type App = Window & typeof globalThis & {
   showScreen(id: string): void; setLangProfile(locale: string): void; CorexGrades: { selectJunior(grade: number): void };
@@ -7,10 +7,9 @@ type App = Window & typeof globalThis & {
 const navigate = (page: Page, id: string) => page.evaluate(id => (window as App).showScreen(id), id);
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('locale', 'ru'); localStorage.setItem('profileLang', 'ru'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+    localStorage.setItem('locale', 'ru'); localStorage.setItem('profileLang', 'ru');
   });
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 });
 
 test('React owns the voice menu and all three screens without legacy lesson controllers', async ({ page }) => {
@@ -73,8 +72,8 @@ for (const [width, height, theme] of [[320, 568, 'light'], [844, 390, 'dark'], [
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error' && /Each child|Invalid|Warning:/.test(message.text())) errors.push(message.text()); });
     await page.setViewportSize({ width, height }); await page.emulateMedia({ reducedMotion: 'reduce' });
-    if (theme === 'dark') await page.locator('.top-right-controls .switch').click();
-    await expect(page.locator('#theme_toggle_input')).toBeChecked({ checked: theme === 'dark' });
+    if (theme === 'dark') await toggleHomeTheme(page);
+    expect(await page.evaluate(() => document.body.classList.contains('theme-dark'))).toBe(theme === 'dark');
     for (const id of ['g0ArticulationLessons', 'g0QSoundAdventure', 'g0AutumnStory']) {
       await navigate(page, id); const screen = page.locator('#' + id);
       await expect(screen.locator('svg[role="img"]').first()).toBeVisible();

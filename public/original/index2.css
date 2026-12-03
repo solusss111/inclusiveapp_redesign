@@ -5,33 +5,14 @@
   box-sizing: border-box;
 }
 
+/* Page colour and type come from the «Видимый звук» theme (index.html, sound-theme.css). */
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: #eef4ff;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  color: #333;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
   position: relative;
   isolation: isolate;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--app-bg-image, url('assets/background.jpg')) no-repeat center center;
-  background-size: cover;
-  transform: translateZ(0);
-  will-change: transform;
-}
-
-body.theme-dark {
-  color: #eef4ff;
 }
 
 /* Glassmorphism: Remove solid white backgrounds */
@@ -132,43 +113,7 @@ body.theme-dark {
   color: #fff;
 }
 
-.profile-btn {
-  border: 0;
-  width: 55px;
-  height: 55px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #183153, #73C0FC);
-  padding: 3px;
-  cursor: pointer;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.profile-btn:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-}
-
-.profile-btn img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  background-color: #fff;
-}
-
 /* User Profile Modal Styles */
-.profile-modal-content {
-  background: linear-gradient(145deg, #1f2937, #111827);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 25px 30px;
-  width: 100%;
-  max-width: 360px;
-  position: relative;
-  font-family: inherit;
-  border-radius: 20px;
-}
 
 .profile-close-btn {
   position: absolute;
@@ -413,49 +358,6 @@ body.theme-dark {
   display: none;
 }
 
-.guest-login-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 12000;
-  width: min(420px, calc(100vw - 32px));
-  transform: translateX(-50%);
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: rgba(17, 24, 39, 0.94);
-  color: #f8fafc;
-  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.28);
-  font-size: 13px;
-  line-height: 1.3;
-}
-
-.guest-login-toast-btn,
-.guest-login-toast-close {
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  font-weight: 800;
-}
-
-.guest-login-toast-btn {
-  background: #22c55e;
-  color: #fff;
-  padding: 8px 12px;
-}
-
-.guest-login-toast-close {
-  width: 30px;
-  height: 30px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font-size: 20px;
-  line-height: 1;
-}
-
 .profile-action-row .switch {
   position: relative !important;
   top: auto !important;
@@ -568,45 +470,8 @@ button.profile-action-row {
   cursor: pointer;
   font-family: inherit;
 }
-.profile-modal-content [role="alert"] {
-  color: #fecaca;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
 
 /* Leaderboard */
-.leaderboard-list {
-  max-height: 350px;
-  overflow-y: auto;
-  margin-top: 20px;
-  border-radius: 12px;
-  padding-right: 5px;
-}
-
-.leaderboard-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.leaderboard-list::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.2);
-  border-radius: 10px;
-}
-
-.leaderboard-item {
-  display: flex;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.05);
-  margin-bottom: 10px;
-  padding: 12px 15px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: transform 0.2s, background 0.2s;
-}
-
-.leaderboard-item:hover {
-  transform: translateX(5px);
-  background: rgba(255, 255, 255, 0.1);
-}
 
 .lb-rank {
   font-size: 20px;
@@ -1306,7 +1171,6 @@ body.show-header .header {
   display: block;
 }
 
-
 /* Letter Circle Interface */
 .letter-circle-container {
   position: relative;
@@ -1676,10 +1540,6 @@ body.show-header .header {
   }
 }
 
-.mobile-bottom-nav {
-  display: none;
-}
-
 /* Mobile app layout: square choices instead of radial menus. */
 @media (max-width: 768px) {
   html,
@@ -1714,12 +1574,6 @@ body.show-header .header {
   .top-control-row {
     justify-self: end;
     gap: 8px;
-  }
-
-  .top-right-controls .profile-btn {
-    width: 48px;
-    height: 48px;
-    grid-column: 2;
   }
 
   .coins-display {
@@ -1969,48 +1823,6 @@ body.show-header .header {
     padding: 12px 16px;
     border-radius: 16px;
     font-size: 16px;
-  }
-
-  .mobile-bottom-nav {
-    position: fixed;
-    left: 50%;
-    bottom: 12px;
-    z-index: 10001;
-    width: calc(100% - 32px);
-    max-width: 430px;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-    padding: 8px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.72);
-    box-shadow: 0 12px 30px rgba(24, 49, 83, 0.18);
-    transform: translateX(-50%);
-  }
-
-  .mobile-bottom-nav button {
-    min-width: 48px;
-    min-height: 48px;
-    border: 0;
-    border-radius: 14px;
-    background: transparent;
-    color: #41516a;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    font-size: 10px;
-    line-height: 1;
-    font-weight: 900;
-    cursor: pointer;
-  }
-
-  .mobile-bottom-nav button.active,
-  .mobile-bottom-nav button:active {
-    background: #667eea;
-    color: #fff;
   }
 }
 

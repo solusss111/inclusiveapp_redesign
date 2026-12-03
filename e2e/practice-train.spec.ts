@@ -27,7 +27,7 @@ async function open(page: Page, locale = 'ru', theme = 'light', permission: 'nor
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(({ locale, theme, permission }) => {
     localStorage.setItem('locale', locale); localStorage.setItem('profileLang', locale); localStorage.setItem('theme', theme);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
     const app = window as TrainApp; app.trainTracks = []; app.trainContexts = []; app.trainRewards = 0;
     const obtain = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async constraints => {
@@ -45,8 +45,7 @@ async function open(page: Page, locale = 'ru', theme = 'light', permission: 'nor
       if (data.type === 'load') self.postMessage({id:data.id,ready:true});
       else { self.requestId = data.id; if (!self.hold) self.postMessage({id:data.id,segments:[{phone:self.phone,confidence:.99},{phone:self.phone,confidence:.99},{phone:self.phone,confidence:.99}]}); }
     };` }));
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => { const app = window as TrainApp; app.showReward = () => { app.trainRewards++; }; app.showScreen('g0Task2'); });
   const screen = page.locator('#g0Task2'); await expect(screen).toHaveClass(/active/);
   await expect(screen.locator('.train-practice')).toHaveAttribute('data-react-owned', 'true');

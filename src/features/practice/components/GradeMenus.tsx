@@ -8,10 +8,11 @@ import type { GradeRuntime } from '../runtime/grades';
 import { playPracticeClick } from '../runtime/bridge';
 import type { CurriculumStore } from '../curriculum/store';
 import type { Locale } from '../learning/content';
+import { JuniorMenu } from '../junior/JuniorMenu';
 
-function GradePicker({ store, locale, active, className }: { store: GradeStore; locale: Locale; active: boolean; className?: string }) {
+function GradePicker({ store, locale, active }: { store: GradeStore; locale: Locale; active: boolean }) {
   const { junior } = useSyncExternalStore(store.subscribe, store.getSnapshot);
-  return <label className={className} data-react-owned="true" data-i18n-managed="true">
+  return <label data-react-owned="true" data-i18n-managed="true">
     {locale === 'ru' ? 'Класс: ' : 'Сынып: '}
     <select aria-label={locale === 'ru' ? 'Класс' : 'Сынып'} value={junior} tabIndex={active ? 0 : -1}
       onChange={event => store.selectJunior(Number(event.target.value) as 0 | 1)}>
@@ -43,7 +44,6 @@ function GradeMenu({ definition, store, locale, active, open, initiallyExpanded 
     {hub ? (locale === 'ru' ? '⬅ Назад' : '⬅ Артқа') : (locale === 'ru' ? '⬅️ Назад' : '⬅️ Артқа')}
   </button>;
   return <>
-    {definition.id === 'grade0Menu' && <GradePicker store={store} locale={locale} active={active} className="junior-grade-picker" />}
     {hub && <div className="learning-hub-nav" data-react-owned="true" data-i18n-managed="true">
       {backButton}<GradePicker store={store} locale={locale} active={active} />
     </div>}
@@ -99,6 +99,8 @@ export function GradeMenus({ runtime, curriculum, locale, openSyllables }: { run
   };
   return <>{hosts.map(({ definition, host }) => {
     const reset = definition.id === 'grade0DauyspenmMenu' ? voiceEntry : 0;
+    if (definition.id === 'grade0Menu') return createPortal(<JuniorMenu definition={definition} store={runtime.store}
+      locale={locale} active={activeScreen === definition.id} open={open} />, host, definition.id);
     return createPortal(<GradeMenu key={`${definition.id}:${reset}`} definition={definition} store={runtime.store}
       locale={locale} active={activeScreen === definition.id} open={open} initiallyExpanded={reset === 0} />, host, definition.id);
   })}</>;

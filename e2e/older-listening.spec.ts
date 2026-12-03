@@ -4,12 +4,10 @@ async function openLesson(page: Page, grade: 3 | 4, language: 'ru' | 'kk') {
   await page.addInitScript(lang => {
     localStorage.setItem('profileLang', lang);
     localStorage.setItem('locale', lang);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   }, language);
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
-  await page.locator('#mainRadialMenu .radial-center-btn').click();
-  await page.locator(`#mainRadialMenu [data-destination="grade${grade}Menu"]`).click();
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator(`#gradePicker [data-destination="grade${grade}Menu"]`).click();
   await page.locator(`#grade${grade}Menu [data-destination="g${grade}Task2"]`).click();
   return page.locator(`#g${grade}Task2.active`);
 }
@@ -103,7 +101,7 @@ test('grade 2 isolates duration, loudness and number of actual recorded claps', 
   test.setTimeout(140_000);
   await page.addInitScript(() => {
     localStorage.setItem('profileLang', 'ru'); localStorage.setItem('locale', 'ru');
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   });
   let source = '';
   await page.exposeFunction('clapSource', (raw: string) => { source = decodeURI(raw); });
@@ -114,9 +112,8 @@ test('grade 2 isolates duration, loudness and number of actual recorded claps', 
       return play.call(this);
     };
   });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
-  await page.locator('#mainRadialMenu .radial-center-btn').click();
-  await page.locator('#mainRadialMenu [data-destination="grade2Menu"]').click();
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#gradePicker [data-destination="grade2Menu"]').click();
   await page.locator('#grade2Menu [data-destination="g2Task5"]').click();
   const lesson = page.locator('#g2Task5'), pick = lesson.locator('select');
   const answers = lesson.locator('section:visible [data-speech-answer]');
@@ -147,7 +144,7 @@ test('grade 2 isolates duration, loudness and number of actual recorded claps', 
 test('grade 4 recording gives teacher control over the result and revokes the sample on exit', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('profileLang', 'ru'); localStorage.setItem('locale', 'ru');
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
     let deny = true;
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => {
       if (deny) { deny = false; throw new Error('permission denied'); }
@@ -155,9 +152,8 @@ test('grade 4 recording gives teacher control over the result and revokes the sa
       oscillator.connect(output); oscillator.start(); await ctx.resume(); return output.stream;
     } });
   });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
-  await page.locator('#mainRadialMenu .radial-center-btn').click();
-  await page.locator('#mainRadialMenu [data-destination="grade4Menu"]').click();
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#gradePicker [data-destination="grade4Menu"]').click();
   await page.locator('#grade4Menu [data-destination="g4Task3"]').click();
   const lesson = page.locator('#g4Task3'), start = lesson.locator('#readBtn'), confirm = lesson.locator('#g4ReadingConfirmed');
   const preview = lesson.locator('#g4ReadingPreview');

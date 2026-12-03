@@ -11,9 +11,9 @@ async function prepare(page: Page, locale = 'ru', theme = 'light') {
   let apiCalls = 0; await page.route('**/api/tts', route => { apiCalls++; return route.abort(); });
   await page.addInitScript(({ locale, theme }) => {
     localStorage.setItem('locale', locale); localStorage.setItem('profileLang', locale); localStorage.setItem('theme', theme);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   }, { locale, theme });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     const app = window as App, Original = window.Audio; app.vowelMedia = [];
     window.Audio = class extends Original {
@@ -80,8 +80,9 @@ test('individual vowels use the three local MP3s and replace a playing chain', a
 
 for (const locale of ['kk', 'ru']) test(`nine picture rounds wait for audio and count each answer once in ${locale}`, async ({ page }) => {
   test.setTimeout(90_000);
-  const { errors, apiCalls } = await prepare(page, locale); const coins = await page.locator('#coinCount').textContent();
-  await navigate(page, 'g0DShakTapsyrma');
+  const { errors, apiCalls } = await prepare(page, locale);
+  // Coins are shown on exercise screens only; the home screen has no counter.
+  await navigate(page, 'g0DShakTapsyrma'); const coins = await page.locator('#coinCount').textContent();
   const choices = page.locator('.vowel-choice'), ids = ['baby', 'wolf', 'hurt'], files = ['А ', 'У', 'О'];
   for (let round = 0; round < 9; round++) {
     await expect(page.locator('#dshakTapRoundInfo')).toContainText(`${round + 1} / 9`);

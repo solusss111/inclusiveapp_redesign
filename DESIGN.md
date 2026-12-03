@@ -26,13 +26,13 @@ colors:
   consonant-blue: "#1565c0"
 typography:
   display:
-    fontFamily: "'Unbounded Variable', 'Unbounded', 'Segoe UI', system-ui, sans-serif"
+    fontFamily: "'Rubik Variable', 'Rubik', 'Segoe UI', system-ui, sans-serif"
     fontSize: "clamp(2.4rem, 5.2vw, 3.815rem)"
     fontWeight: 700
     lineHeight: 1.02
     letterSpacing: "-0.025em"
   headline:
-    fontFamily: "'Unbounded Variable', 'Unbounded', 'Segoe UI', system-ui, sans-serif"
+    fontFamily: "'Rubik Variable', 'Rubik', 'Segoe UI', system-ui, sans-serif"
     fontSize: "2.441rem"
     fontWeight: 650
     lineHeight: 1.12
@@ -58,7 +58,7 @@ typography:
     fontWeight: 700
     lineHeight: 1.2
   numeral:
-    fontFamily: "'Unbounded Variable', 'Unbounded', 'Segoe UI', system-ui, sans-serif"
+    fontFamily: "'Rubik Variable', 'Rubik', 'Segoe UI', system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1
@@ -137,7 +137,7 @@ components:
 
 A child who hears poorly has to *see* sound. The whole system grows from one image: concentric rings spreading out from a single source. On every screen that source is a sun-yellow disc, the one thing the child should press now. Everything around it is calm: an even, cool "paper" ground, deep blue-navy ink, and thin rings carrying the menu items, answers or site sections like stations on a ripple. When a recording plays, the source pulses, so the sound becomes visible motion.
 
-The same world covers the landing site (Unbounded headlines, the sound field with stations around the "Начать" source) and the practice app (radial menus, answer orbits, exercise panels). The practice theme changes only appearance, never geometry: element positions are test contracts. Controls feel like **pressable toys**. They are chunky pills and discs with a hard bottom shadow that sinks when tapped, and they stay physical without getting loud. The dark theme is a deep evening blue, not black, so panels still read as paper.
+The same world covers the whole platform, which opens at `/` on the home screen with the grade picker (radial menus, answer orbits, exercise panels). The practice theme changes only appearance, never geometry: element positions are test contracts. Controls feel like **pressable toys**. They are chunky pills and discs with a hard bottom shadow that sinks when tapped, and they stay physical without getting loud. The dark theme is a deep evening blue, not black, so panels still read as paper.
 
 The system replaced an earlier glassmorphism look (photo background, frosted panels, candy gradients, glows, sun rays), and that look is a confirmed anti-reference.
 
@@ -145,7 +145,7 @@ The system replaced an earlier glassmorphism look (photo background, frosted pan
 - One sun-yellow "press now" source per screen, with rings spreading from it.
 - Flat paper panels with a soft lift. Solid, never frosted.
 - Pill and disc controls with a hard, sinking press shadow.
-- Two faces: wide Unbounded for display and numbers, Andika (built for early readers) for everything a child reads.
+- Two faces: chunky Rubik for display and numbers, Andika (built for early readers) for everything a child reads.
 - Colour carries meaning: sun = act now, wave = listen or interact, mint = correct, berry = try again.
 - Motion only when it means something: one ripple on load, a pulse while sound plays.
 
@@ -154,7 +154,7 @@ The system replaced an earlier glassmorphism look (photo background, frosted pan
 A cool paper-and-ink palette with one warm sun. Colour here is a vocabulary the child learns, not decoration.
 
 ### Primary
-- **Sun Yellow** (`sun`): the one "press now" colour. Used for the centre of every radial menu, the landing "Начать" source, the "Далее/Келесі" button once an answer is right, and the "Слушай" cue in rhythm. Text on it is always ink (`#1b2559`), in both themes.
+- **Sun Yellow** (`sun`): the one "press now" colour. Used for the centre of every radial menu, the "Далее/Келесі" button once an answer is right, and the "Слушай" cue in rhythm. Text on it is always ink (`#1b2559`), in both themes.
 - **Sun Deep** (`sun-deep`): only the hard press shadow under sun elements.
 
 ### Secondary
@@ -169,7 +169,7 @@ A cool paper-and-ink palette with one warm sun. Colour here is a vocabulary the 
 - **Ink Navy** (`ink`): all text, outlines and the active language pill. **Ink Soft** (`ink-soft`, 7.2:1 on paper) for secondary text.
 - **Cool Paper** (`paper`): the page ground. **Surface White** (`surface`): panels and tiles. **Quiet Fill** (`surface-2`): hover and disabled fills.
 - **Ring Line** (`line`): borders and sound rings. **Pressable Line** (`line-strong`): borders of things you can press or drag.
-- **Evening Blue** (`evening-paper`, `evening-surface`, `evening-surface-2`, `evening-ink`): the dark theme. It is overridden on `body.theme-dark` and `.landing-theme.dark`, so modules never need their own dark colour rules.
+- **Evening Blue** (`evening-paper`, `evening-surface`, `evening-surface-2`, `evening-ink`): the dark theme. It is overridden on `body.theme-dark`, so modules never need their own dark colour rules.
 
 ### Pedagogical coding (fixed)
 - **Vowel Red** (`vowel-red`, dark `#ff9292`) and **Consonant Blue** (`consonant-blue`, dark `#8ec5ff`) in reading and frog exercises. They belong to the teaching method, not the brand, and must not be retuned to the palette.
@@ -181,30 +181,29 @@ A cool paper-and-ink palette with one warm sun. Colour here is a vocabulary the 
 
 ## Typography
 
-**Display Font:** Unbounded Variable (with Segoe UI, system-ui)
+**Display Font:** Rubik Variable (with Segoe UI, system-ui)
 **Body Font:** Andika (with Segoe UI, system-ui)
 
-**Character:** Unbounded is wide, round and confident. It gives the brand its voice in headlines, grade numbers and coins. Andika is SIL's typeface for early readers (single-storey а, clearly different б/д). It carries every letter a child actually reads. Both are bundled through `@fontsource` for offline native builds, and both cover Kazakh Cyrillic (Ә Ғ Қ Ң Ө Ұ Ү Һ І).
+**Character:** Rubik is chunky, softly rounded and confident. It gives the brand its voice in headlines, grade numbers and coins. Andika is SIL's typeface for early readers (single-storey а, clearly different б/д). It carries every letter a child actually reads. Both are bundled through `@fontsource` for offline native builds, and both cover Kazakh Cyrillic (Ә Ғ Қ Ң Ө Ұ Ү Һ І).
 
 ### Hierarchy
-- **Display** (Unbounded 700, `clamp(2.4rem, 5.2vw, 3.815rem)`, line-height 1.02, -0.025em): the landing home title only.
-- **Headline** (Unbounded 650, 2.441rem, 1.12, -0.01em, balanced): landing page and section headings (h1/h2), and the app's welcome header.
+- **Display** (Rubik 700, `clamp(2.4rem, 5.2vw, 3.815rem)`, line-height 1.02, -0.025em): reserved for large display titles.
+- **Headline** (Rubik 650, 2.441rem, 1.12, -0.01em, balanced): section headings (h1/h2) and the app's welcome header.
 - **Title** (Andika 700, ~1.563rem, 1.25): h3/h4 on the site, and *all* exercise headings in the app.
-- **Body** (Andika 400, 1.0625rem, 1.55, pretty wrapping): landing prose; lead text steps up to 1.25rem. In the app, body is 1rem at line-height **1.33**. That value is pinned because e2e tests measure where controls land on short screens.
+- **Body** (Andika 400, 1.0625rem, 1.55, pretty wrapping): long prose; lead text steps up to 1.25rem. In exercises, body is 1rem at line-height **1.33**. That value is pinned because e2e tests measure where controls land on short screens.
 - **Label** (Andika 700, 0.8125–0.875rem): nav links, orbit captions, language pills, chips.
-- **Numeral** (Unbounded 700): grade numbers on the class picker, coins, page counters.
+- **Numeral** (Rubik 700): grade numbers on the class picker, coins, page counters.
 
 The scale is a major third (~1.25): `--sv-step--1` 0.8rem through `--sv-step-5`.
 
 ### Named Rules
-**The Readers-Read-Andika Rule.** Anything inside an exercise (headings, centre-disc labels, answers, letters) is set in Andika. Unbounded is too wide: it wraps long Kazakh words and pushes the task below the fold on phones.
+**The Readers-Read-Andika Rule.** Anything inside an exercise (headings, centre-disc labels, answers, letters) is set in Andika. A display face set in exercises wraps long Kazakh words and pushes the task below the fold on phones.
 
 **The Whole-Word Rule.** Centre-disc and caption labels never break inside a word (`overflow-wrap: normal; word-break: normal`). Shrink the size with `cqw` instead.
 
 ## Layout
 
-- **Radial, centred.** The main spatial model is a circle: a centre source with items placed on concentric rings (radial menus, answer orbits, the landing sound field). The ring spacing scales with the container (`--sv-rings-gap: clamp(30px, 9cqw, 64px)`). The landing field is `min(640px, 50vw)` with stations at radius `field/2 − 64px`.
-- **Landing home:** a two-column grid (intro text | sound field), max width 1320px, with horizontal gutters of `clamp(16px, 4vw, 48px)`. Intro copy is capped at 30–34rem.
+- **Radial, centred.** The main spatial model is a circle: a centre source with items placed on concentric rings (radial menus, answer orbits). The ring spacing scales with the container (`--sv-rings-gap: clamp(30px, 9cqw, 64px)`).
 - **Site header:** sticky, 68px tall, translucent paper with a 10px blur. Full links appear only from 1440px wide; below that a menu button takes over. Under 380px the brand collapses to its mark.
 - **Practice app:** fixed control column at top right (theme switch, language, profile, coins), screen content centred, and actions in a row under the orbit. Geometry belongs to the legacy CSS and is a test contract, so the theme layer does not move it.
 - **Touch targets:** at least 44px; primary pills are 52px.
@@ -233,14 +232,14 @@ Round things are sound; panels are calm rectangles. Controls, sources, grade dis
 ### Buttons
 Pressable toys: chunky, rounded, physical, with calm colours.
 - **Shape:** full pill (999px), 52px tall for primary actions (44px small).
-- **Sun (start / next):** sun fill, ink text, Unbounded 600 on the landing site (Andika 700 in the app), sun-press shadow. Hover lifts 1px; active sinks 3px.
+- **Sun (start / next):** sun fill, ink text, Andika 700, sun-press shadow. Hover lifts 1px; active sinks 3px.
 - **Wave (`.btn`):** wave fill, white text, Andika 700, wave-press shadow.
 - **Quiet / secondary (back, restart):** transparent with a 2px `line` border and ink text. Hover turns the border wave (site) or ink-soft (app). No shadow, so it never competes with the task.
 - **Success:** mint fill with mint-press shadow (dark ink text in the dark theme).
 - **Disabled:** opacity 0.45, no shadow, no transform.
 
 ### Sound Source (signature)
-The sun disc at the centre of every radial menu and of the landing field.
+The sun disc at the centre of every radial menu.
 - Sun fill, ink Andika 700 label sized `clamp(14px, 3.9cqw, 25px)`, a 6px sun-deep press shadow and a 12px wave-soft halo ring.
 - Hover widens the halo to 18px; active presses the shadow to 2px.
 - **Playing** (`.highlight`, `[aria-busy="true"]`): pulses, with the halo expanding from 10px to 26px and fading over 1.4s. This is the visual sign that sound is playing.
@@ -248,7 +247,7 @@ The sun disc at the centre of every radial menu and of the landing field.
 
 ### Radial Items & Orbit Answers
 - Icon or picture sits on the ring with a white pill caption below it (1px line border, Andika 700). Hover turns the caption border and text wave.
-- Grade discs on the class picker are white circles with a 2px line border, the paper-lift shadow and an Unbounded numeral.
+- Grade discs on the class picker are white circles with a 2px line border, the paper-lift shadow and an Rubik numeral.
 - Selected answer (`aria-pressed`): caption takes the wave or mint fill.
 - Locked answers (before the recording has finished) show at opacity 0.55 with a default cursor.
 
@@ -271,7 +270,7 @@ The sun disc at the centre of every radial menu and of the landing field.
 - **Language toggle:** a pill track with a 2px line border. The active pill is solid ink with paper text (ҚАЗ / РУС).
 - **Icon buttons:** 44px circles with a 2px line border that turns wave on hover.
 - **Brand mark:** a 30px sun dot with two wave rings, the sound field in miniature.
-- **Coins:** a sun token with ink Unbounded numerals and a sun outline pill.
+- **Coins:** a sun token with ink Rubik numerals and a sun outline pill.
 
 ## Do's and Don'ts
 
@@ -280,7 +279,7 @@ The sun disc at the centre of every radial menu and of the landing field.
 - **Do** always put ink text (`#1b2559`) on sun, in both themes.
 - **Do** style new app UI through `var(--sv-*)` tokens. If an old ID selector wins over the theme, add the rule to `sound-theme.css` under `html body:not(#sv-a):not(#sv-b)` rather than raising specificity some other way.
 - **Do** show audio state visually: pulse the source while a recording plays, and dim answers to 0.55 until it finishes.
-- **Do** set everything a child reads in Andika, and keep Unbounded for headings, numerals and the brand.
+- **Do** set everything a child reads in Andika, and keep Rubik for headings, numerals and the brand.
 - **Do** keep the vowel-red / consonant-blue coding exactly as it is.
 - **Do** respect `prefers-reduced-motion`. The token file already collapses animations and transitions.
 - **Do** keep the app's line-height at 1.33 and change only appearance in the practice theme. Never change geometry that e2e tests measure.
@@ -290,6 +289,6 @@ The sun disc at the centre of every radial menu and of the landing field.
 - **Don't** use all-caps labels, neon glows or white text on light backgrounds.
 - **Don't** use pure black for the dark theme. It is evening blue (`#111a3d`).
 - **Don't** use berry as an alarm. A wrong answer is just another colour plus a free retry.
-- **Don't** animate for decoration. Allowed motion is one ring ripple when the landing page loads, the source pulse while sound plays, and button press feedback. Nothing orbits.
+- **Don't** animate for decoration. Allowed motion is one ring ripple when the home screen loads, the source pulse while sound plays, and button press feedback. Nothing orbits.
 - **Don't** load fonts from Google Fonts or any CDN. Everything ships bundled for offline use.
 - **Don't** break a Kazakh word across lines inside a disc or caption.

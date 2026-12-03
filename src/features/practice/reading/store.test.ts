@@ -10,12 +10,11 @@ function deferred<T>() {
 function setup(mode: ReadingRequest['mode'] = 'syllables') {
   let owner: ReadingIdentity = { learner: 'first', grade: 0, locale: 'kk' };
   const player = { play: vi.fn().mockResolvedValue(true), paths: vi.fn().mockResolvedValue('ended'), stop: vi.fn() } satisfies ReadingPlayback;
-  const generate = vi.fn().mockResolvedValue([['Бала'], ['Бала', 'ойнады']]);
   const save = vi.fn().mockReturnValue(true);
-  const store = createReadingStore({ player, generate, save, identity: () => owner });
+  const store = createReadingStore({ player, save, identity: () => owner });
   const request: ReadingRequest = { mode, host: 'reading', context: 'voice', returnScreen: 'voice' };
   store.start(request);
-  return { store, player, save, generate, request, setOwner(next: Partial<ReadingIdentity>) { owner = { ...owner, ...next }; store.syncIdentity(); } };
+  return { store, player, save, request, setOwner(next: Partial<ReadingIdentity>) { owner = { ...owner, ...next }; store.syncIdentity(); } };
 }
 afterEach(() => vi.useRealTimers());
 
@@ -84,32 +83,18 @@ describe('reading session ownership', () => {
   });
 });
 
-describe('sentence generation lifetime', () => {
-  it('does not request AI for a full sentence and supports spaces while typing', async () => {
-    const { store, generate } = setup('sentences');
+describe('sentence pyramid', () => {
+  it('grows a typed sentence word by word and supports spaces while typing', () => {
+    const { store } = setup('sentences');
     store.setInput('Бала '); expect(store.getSnapshot()?.input).toBe('Бала ');
-    store.setInput('Бала кітап оқыды'); await store.generate();
-    expect(generate).not.toHaveBeenCalled();
+    store.setInput('Бала кітап оқыды'); store.generate();
     expect(store.getSnapshot()?.rows).toEqual([['Бала'], ['Бала', 'кітап'], ['Бала', 'кітап', 'оқыды']]);
+    expect(store.getSnapshot()?.status).toBe('');
   });
-  it.each(['input', 'locale', 'grade', 'close'] as const)('aborts and ignores a late AI reply after %s changes', async change => {
-    const { store, generate, setOwner } = setup('sentences'); const pending = deferred<string[][]>(); generate.mockReturnValueOnce(pending.promise);
-    const loading = store.preset('Бала'); const signal = generate.mock.calls[0][2] as AbortSignal;
-    if (change === 'input') { store.setInput('Қыз кітап оқыды'); await store.generate(); }
-    else if (change === 'locale') setOwner({ locale: 'ru' });
-    else if (change === 'grade') setOwner({ grade: 1 });
-    else store.close();
-    const before = store.getSnapshot(); expect(signal.aborted).toBe(true);
-    pending.resolve([['Кешіккен', 'жауап']]); await loading;
-    expect(store.getSnapshot()).toEqual(before);
-  });
-  it('releases a request after timeout and allows retry without a stale reply overwriting it', async () => {
-    vi.useFakeTimers(); const { store, generate } = setup('sentences'); const late = deferred<string[][]>(); generate.mockReturnValueOnce(late.promise);
-    const loading = store.preset('Бала'); await vi.advanceTimersByTimeAsync(30_000);
-    expect(store.getSnapshot()).toMatchObject({ loading: false, status: 'generationError' });
-    expect((generate.mock.calls[0][2] as AbortSignal).aborted).toBe(true);
-    await store.generate(); const before = store.getSnapshot();
-    late.resolve([['Кешіккен']]); await loading;
-    expect(store.getSnapshot()).toEqual(before); expect(vi.getTimerCount()).toBe(0);
+  it('asks for a whole sentence when only one word is typed', () => {
+    const { store } = setup('sentences');
+    store.preset('Бала');
+    expect(store.getSnapshot()).toMatchObject({ rows: [['Бала']], status: 'needsSentence' });
+    store.setInput('Бала ойнады'); expect(store.getSnapshot()?.status).toBe('');
   });
 });

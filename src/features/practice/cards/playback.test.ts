@@ -18,19 +18,19 @@ function setup() {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-it('requests the original sentence voice and speed, waiting for playback to finish', async () => {
+it('requests bundled speech and waits for playback to finish', async () => {
   const { player, app, stopContent } = setup();
   expect(await player.speak('Мама ест суп', 'ru')).toBe('ended');
-  expect(app.appTts!.speakText).toHaveBeenCalledWith('Мама ест суп', 'ru-RU', { provider: 'yandex', speed: .85, timeoutMs: 6500, waitUntilEnd: true });
+  expect(app.appTts!.speakText).toHaveBeenCalledWith('Мама ест суп', 'ru-RU', { waitUntilEnd: true });
   expect(stopContent).toHaveBeenCalledOnce();
   vi.mocked(app.appTts!.speakText).mockResolvedValueOnce({ ok: false, reason: 'cancelled' });
   expect(await player.speak('Ана', 'kk')).toBe('interrupted');
 });
-it('preserves the verb module speech settings while still waiting for audio completion', async () => {
+it('preserves the verb module exact-match setting while still waiting for audio completion', async () => {
   const { app, stopContent } = setup();
-  const player = createCardPlayback(app, stopContent, { speed: .82, timeoutMs: 8000, exactMatch: true });
+  const player = createCardPlayback(app, stopContent, { exactMatch: true });
   await player.speak('Қол жуды', 'kk');
-  expect(app.appTts!.speakText).toHaveBeenCalledWith('Қол жуды', 'kk-KZ', { provider: 'yandex', speed: .82, timeoutMs: 8000, exactMatch: true, waitUntilEnd: true });
+  expect(app.appTts!.speakText).toHaveBeenCalledWith('Қол жуды', 'kk-KZ', { exactMatch: true, waitUntilEnd: true });
 });
 it('stops pending TTS when a spatial recording replaces it and ignores the late response', async () => {
   const { player, app, audios } = setup(); let resolve!: (value: never) => void;

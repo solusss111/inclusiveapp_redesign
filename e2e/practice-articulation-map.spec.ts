@@ -40,10 +40,9 @@ async function released(page: Page) {
 }
 test.beforeEach(async ({ page }) => {
   const messages: string[] = []; errors.set(page, messages); page.on('pageerror', error => messages.push(error.message));
-  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
-  await page.route('**/api/tts', route => route.fulfill({ status: 503, json: { error: 'test unavailable' } }));
+  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 });
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]); });
 
@@ -114,7 +113,8 @@ test.describe('browser microphone', () => {
       if (change === 'language') await language(page, 'kk');
       if (change === 'pagehide') await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
       if (change === 'close') await page.keyboard.press('Escape');
-      if (change === 'navigation') await navigate(page, 'grade0Menu');
+      // grade0Menu has no coin counter since the junior redesign; any screen with one will do.
+      if (change === 'navigation') await navigate(page, 'grade2Menu');
       await released(page); await expect(page.locator('#coinCount')).toHaveText(coins);
     }
   });

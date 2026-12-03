@@ -23,10 +23,9 @@ async function settleMenu(page: Page, id: string) {
 }
 
 async function enterVoiceMenu(page: Page) {
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
-  await accessibleClick(page.locator('#mainRadialMenu > .radial-center-btn'));
-  await settleMenu(page, 'mainRadialMenu');
-  await accessibleClick(page.locator('#mainRadialMenu > [data-destination="grade0Menu"]'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await settleMenu(page, 'levelsScreen');
+  await accessibleClick(page.locator('#gradePicker [data-destination="grade0Menu"]'));
   await settleMenu(page, 'grade0Menu');
   await accessibleClick(page.locator('#grade0Menu .radial-item[data-destination="grade0DauyspenmMenu"]'));
   await settleMenu(page, 'grade0DauyspenmMenu');
@@ -62,7 +61,7 @@ for (const viewport of sizes) for (const locale of ['kk', 'ru']) for (const them
       localStorage.setItem('locale', locale);
       localStorage.setItem('profileLang', locale);
       localStorage.setItem('theme', theme);
-      localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+     
     }, { locale, theme });
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -113,7 +112,6 @@ for (const viewport of sizes) for (const locale of ['kk', 'ru']) for (const them
 
 test('missing Қ adventure rejects wrong answer and completes only after three rounds', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'));
   await enterVoiceMenu(page);
   await page.evaluate(() => {
     const app = window as unknown as { appTts: { speakText: () => Promise<void>; stop: () => void }; showReward: () => void; __artRewards: number };
@@ -144,7 +142,7 @@ for (const [viewport, locale] of [[sizes[0], 'kk'], [sizes[2], 'ru']] as const) 
   test(`autumn story ${viewport.width}x${viewport.height} ${locale}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(locale => {
-      localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+     
       localStorage.setItem('profileLang', locale);
       localStorage.setItem('locale', locale);
     }, locale);
@@ -186,7 +184,6 @@ for (const [viewport, locale] of [[sizes[0], 'kk'], [sizes[2], 'ru']] as const) 
 
 test('pending autumn narration cannot affect a later screen or new game', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'));
   await enterVoiceMenu(page);
   await page.evaluate(() => {
     const app = window as unknown as {

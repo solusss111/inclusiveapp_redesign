@@ -20,7 +20,7 @@ for (const file of files) {
   if (hash('public/original/') !== hash('dist/original/')) throw new Error('Outdated production asset: ' + file);
 }
 // The HTML is now a Vite entry, so it is transformed rather than copied.
-const entry = fs.readFileSync('dist/original/index2.html', 'utf8');
+const entry = fs.readFileSync('dist/index.html', 'utf8');
 const shell = fs.readFileSync('src/features/practice/PracticeShell.tsx', 'utf8');
 if (/\son(?:click|change|input)=|<div[^>]+class="screen/.test(entry)) throw new Error('Static exercise UI remains in the entry');
 for (const file of ['script.js', 'ai-tools.js', 'grade234-functions.js', 'i18n-profile.js', 'js/extra-learning-ui.js', 'js/exercise-orbit-ui.js', 'js/radial-droplet-animation.js', 'js/exercise-accessibility.js']) {
@@ -28,12 +28,12 @@ for (const file of ['script.js', 'ai-tools.js', 'grade234-functions.js', 'i18n-p
 }
 const breathLink = fs.readFileSync('dist/original/tasks/bir_tinispen_oku.html', 'utf8');
 if (!shell.includes('data-one-breath-root') || /openEmbeddedTask|closeEmbeddedTask|embed-fullscreen/.test(entry)
-  || !breathLink.includes('../index2.html?exercise=one-breath') || /<script|renderPyr|renderChips/.test(breathLink)) {
+  || !breathLink.includes('"/?exercise=one-breath"') || /<script|renderPyr|renderChips/.test(breathLink)) {
   throw new Error('One-breath reading must use React, with only a compatibility link at its old URL');
 }
 const rhythmLink = fs.readFileSync('dist/original/tasks/povtori_ritm.html', 'utf8');
 if (!shell.includes('data-repeat-rhythm-root') || /closeEmbeddedTask\('g0TaskRepeatRhythm'/.test(entry)
-  || !rhythmLink.includes('../index2.html?exercise=repeat-rhythm') || /<script|function make\(|function tap\(/.test(rhythmLink)) {
+  || !rhythmLink.includes('"/?exercise=repeat-rhythm"') || /<script|function make\(|function tap\(/.test(rhythmLink)) {
   throw new Error('Repeat rhythm must use the React entry, with only a compatibility link at its old URL');
 }
 if (!shell.includes('data-frog-root') || /handleFrogAction|resetFrogGame|closeFrogGame/.test(entry)) {
@@ -41,17 +41,17 @@ if (!shell.includes('data-frog-root') || /handleFrogAction|resetFrogGame|closeFr
 }
 if (/var jatChains|function jatPlayAll|function dshakTapStart|function dshakTapRender/.test(entry)) throw new Error('Obsolete inline vowel exercises remain in production');
 if (/var dvCards|function dvPlayCard|function dvRenderAll|dauyspen-cards/.test(entry)) throw new Error('Obsolete inline voice mode exercises remain in production');
-const practiceBundle = entry.match(/src="(\/assets\/practice-[^"]+\.js)"/);
+const practiceBundle = entry.match(/src="(\/assets\/index-[^"]+\.js)"/);
 if (!entry.includes('id="practiceRoot"') || !practiceBundle || entry.includes('/src/features/practice/main.tsx')) {
   throw new Error('Missing compiled React practice entry');
 }
 if (!fs.existsSync(path.join('dist', practiceBundle[1].slice(1)))) throw new Error('Missing React practice bundle');
-const modelBundle = entry.match(/href="(\/assets\/modelRuntime-[^"]+\.js)"/);
-const landingEntry = fs.readFileSync('dist/index.html', 'utf8');
-if (!modelBundle || !landingEntry.includes(modelBundle[1]) || !fs.existsSync(path.join('dist', modelBundle[1].slice(1)))) {
-  throw new Error('Landing and practice must use the compiled shared model runtime');
+if (/\/original\/(?:js\/train-|train-model-preload\.css)/.test(entry)) throw new Error('Obsolete model preparation remains in the entry');
+const oldAddress = fs.readFileSync('dist/original/index2.html', 'utf8');
+if (!oldAddress.includes("location.replace('/' + location.search + location.hash)") || /practiceRoot|\/assets\//.test(oldAddress)) {
+  throw new Error('The old /original/index2.html address must only redirect to /');
 }
-if (/\/original\/(?:js\/train-|train-model-preload\.css)/.test(landingEntry)) throw new Error('Obsolete model preparation remains on the landing page');
+if (fs.existsSync('dist/original/assets/background.jpg') || fs.existsSync('dist/original/assets/night.jpg')) throw new Error('Old photo backgrounds remain');
 if (entry.includes('/original/articulation-circles.js') || fs.existsSync('dist/original/articulation-circles.js')) {
   throw new Error('Obsolete articulation map remains in the production build');
 }

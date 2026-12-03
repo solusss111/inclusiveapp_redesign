@@ -1,5 +1,5 @@
 import './data/runtime';
-import { installAssistant } from './runtime/assistant';
+import { initializeNativeUpdates } from '@/lib/native-updates';
 import { installRewards } from './rewards/runtime';
 import { installChoiceExercises } from './runtime/choiceExercises';
 import { installTextRecording } from './runtime/textRecording';
@@ -8,10 +8,6 @@ import { createRoot } from "react-dom/client";
 import { PracticeApp } from "./PracticeApp";
 import { installPracticeNavigation } from "./runtime/navigation";
 import { NavigationContext } from "./navigation/navigationContext";
-import { installPracticeLeaderboard } from './runtime/leaderboard';
-import { leaderboardDialog } from './profile/leaderboardDialog';
-import { installPracticeProfile } from './runtime/profile';
-import { profileDialog, profileStore } from './profile/profileRuntime';
 import { installPracticeAudio } from './audio/runtime';
 import type { AudioWindow } from './audio/types';
 import { stopPracticeInputStreams } from './runtime/audio';
@@ -36,8 +32,12 @@ import { PracticeShell } from './PracticeShell';
 import './shell.css';
 import './theme/sound-theme.css';
 import { installLocale } from './locale/store';
+import { installAccessibility } from './settings/accessibility';
+import './settings/accessibility.css';
 
+void initializeNativeUpdates();
 installLocale();
+installAccessibility();
 
 const container = document.getElementById('practiceRoot');
 if (!container) throw new Error('Practice root is missing');
@@ -47,7 +47,6 @@ flushSync(() => root.render(<PracticeShell />));
 // Register navigation before services attach their lifecycle hooks.
 const navigator = installPracticeNavigation(window, document);
 const audio = installPracticeAudio(window as AudioWindow, document, navigator, () => stopPracticeInputStreams(window as AudioWindow));
-const assistant = installAssistant(navigator);
 const grades = installPracticeGrades(navigator);
 const articulation = installPracticeArticulation(navigator, grades.store, audio);
 const articulationLessons = installArticulationLessons(navigator, grades.store, audio.stopContentPlayback);
@@ -66,33 +65,20 @@ const verbs = installPracticeVerbs(navigator, grades.store, audio.stopContentPla
 const learning = installPracticeLearning(navigator);
 const curriculum = installPracticeCurriculum(navigator);
 const releaseRewards = installRewards();
-const releaseProfile = installPracticeProfile();
-const releaseLeaderboard = installPracticeLeaderboard();
-const releaseLeaderboardNavigation = navigator.register({ name: 'react-leaderboard', leave: () => leaderboardDialog.close() });
-const releaseProfileNavigation = navigator.register({ name: 'react-profile', leave: () => profileDialog.close() });
 
 // The shell creates the portal hosts; all screen content shares this React root.
-const headerRoot = document.getElementById('practiceHeaderRoot');
-const mobileNavRoot = document.getElementById('practiceMobileNavRoot');
 const topControlsRoot = document.getElementById('practiceTopControlsRoot');
-const leaderboardRoot = document.getElementById('practiceLeaderboardRoot');
-const profileRoot = document.getElementById('practiceProfileRoot');
-if (!headerRoot || !mobileNavRoot || !topControlsRoot || !leaderboardRoot || !profileRoot) throw new Error('Practice shell roots are missing');
+if (!topControlsRoot) throw new Error('Practice shell roots are missing');
 flushSync(() => root.render(
   <><PracticeShell navigator={navigator} />
   <NavigationContext.Provider value={navigator}>
-    <PracticeApp headerRoot={headerRoot} mobileNavRoot={mobileNavRoot} topControlsRoot={topControlsRoot} leaderboardRoot={leaderboardRoot} profileRoot={profileRoot} learning={learning} curriculum={curriculum.store} grades={grades} reading={reading} cards={cards} verbs={verbs.store} articulation={articulation.store} articulationLessons={articulationLessons.store} vowels={vowels.store} voiceModes={voiceModes.store} voicePresence={voicePresence} train={train.store} frog={frog} repeatRhythm={repeatRhythm.store} oneBreath={oneBreath.store} textRecording={textRecording.store} choiceExercises={choiceExercises.store} assistant={assistant.store} />
+    <PracticeApp topControlsRoot={topControlsRoot} learning={learning} curriculum={curriculum.store} grades={grades} reading={reading} cards={cards} verbs={verbs.store} articulation={articulation.store} articulationLessons={articulationLessons.store} vowels={vowels.store} voiceModes={voiceModes.store} voicePresence={voicePresence} train={train.store} frog={frog} repeatRhythm={repeatRhythm.store} oneBreath={oneBreath.store} textRecording={textRecording.store} choiceExercises={choiceExercises.store} />
   </NavigationContext.Provider></>,
 ));
-void profileStore.refresh();
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     root.unmount();
-    releaseLeaderboardNavigation();
-    releaseProfileNavigation();
-    releaseLeaderboard();
-    releaseProfile();
     releaseRewards();
     articulation.dispose();
     articulationLessons.dispose();
@@ -105,7 +91,6 @@ if (import.meta.hot) {
     oneBreath.dispose();
     textRecording.dispose();
     choiceExercises.dispose();
-    assistant.dispose();
     grades.dispose();
     reading.dispose();
     cards.dispose();

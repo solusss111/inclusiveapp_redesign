@@ -19,10 +19,10 @@ async function speechHarness(page: Page) {
       return new Promise(resolve => { pending.push(resolve); });
     };
     app.appTts.stop = () => {};
-    app.finishVerbSpeech = (index, ok = true) => pending[index]?.(ok ? { ok: true, audioEl: new Audio() } : { ok: false, reason: 'request_failed' });
+    app.finishVerbSpeech = (index, ok = true) => pending[index]?.(ok ? { ok: true, audioEl: new Audio() } : { ok: false, reason: 'not_recorded' });
   });
 }
-const finish = (page: Page, index: number) => page.evaluate(index => (window as unknown as Harness).finishVerbSpeech(index), index);
+const finish = (page: Page, index: number, ok = true) => page.evaluate(([index, ok]) => (window as unknown as Harness).finishVerbSpeech(index, ok), [index, ok] as const);
 const calls = (page: Page) => page.evaluate(() => (window as unknown as Harness).verbCalls);
 async function target(page: Page, locale: string) {
   const first = (await page.locator('#g2VerbRoundBadge').innerText()).startsWith('1');
@@ -31,9 +31,8 @@ async function target(page: Page, locale: string) {
 }
 test.beforeEach(async ({ page }) => {
   const messages: string[] = []; errors.set(page, messages); page.on('pageerror', error => messages.push(error.message));
-  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
-  await page.route('**/api/tts', route => route.fulfill({ status: 503, json: { error: 'test unavailable' } }));
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 });
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]); });
 
@@ -81,24 +80,23 @@ test('real Kazakh sentence recording unlocks the bank only at the end and awards
 });
 
 test('failed narration stays locked, retries the same Russian prompt and checks its spoken word order', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1500 }); await language(page, 'ru'); await navigate(page);
+  await page.setViewportSize({ width: 1440, height: 1500 }); await speechHarness(page); await language(page, 'ru'); await navigate(page);
   await page.locator('#g2VerbTabDrag').click(); await page.locator('#g2VerbStartDragBtn').click();
+  await expect.poll(() => calls(page)).toHaveLength(1); await finish(page, 0, false);
   await expect(page.locator('#g2VerbDragStatus')).toContainText('Звук не загрузился'); await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
-  const round = await page.locator('#g2VerbRoundBadge').innerText(), requests: Record<string, unknown>[] = [];
-  await page.unroute('**/api/tts'); await page.route('**/api/tts', route => {
-    requests.push(route.request().postDataJSON());
-    return route.fulfill({ contentType: 'audio/mpeg', path: 'public/original/sounds/ru/spatial/hedgehog-on-stump.mp3' });
-  });
-  await page.locator('#g2VerbStartDragBtn').click(); await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
-  await expect(page.locator('.verb-bank-card').first()).toBeEnabled({ timeout: 12000 }); await expect(page.locator('#g2VerbRoundBadge')).toHaveText(round);
-  expect(requests).toEqual([{ text: round.startsWith('1') ? 'Мальчик пнул мяч' : 'Кошка пьет молоко', lang: 'ru-RU', speed: .82, provider: 'yandex' }]);
+  const round = await page.locator('#g2VerbRoundBadge').innerText(), prompt = round.startsWith('1') ? 'Мальчик пнул мяч' : 'Кошка пьет молоко';
+  await page.locator('#g2VerbStartDragBtn').click(); await expect.poll(() => calls(page)).toHaveLength(2);
+  await expect(page.locator('.verb-bank-card').first()).toBeDisabled(); await finish(page, 1);
+  await expect(page.locator('.verb-bank-card').first()).toBeEnabled(); await expect(page.locator('#g2VerbRoundBadge')).toHaveText(round);
+  expect((await calls(page)).map(call => [call.text, call.lang, call.options?.exactMatch])).toEqual([[prompt, 'ru-RU', true], [prompt, 'ru-RU', true]]);
   const incorrect = await target(page, 'kk');
   for (const [index, id] of incorrect.entries()) {
     await page.locator(`[data-verb-bank-id="${id}"]`).click(); await page.locator(`[data-slot-index="${index}"]`).click();
   }
   await expect(page.locator('#g2VerbDragStatus')).toContainText('Ошибка'); await expect(page.locator('.verb-drop-card')).toHaveCount(0);
   await expect(page.locator('#coinCount')).toHaveText('0'); await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
-  await page.locator('#g2VerbStartDragBtn').click(); await expect(page.locator('.verb-bank-card').first()).toBeEnabled({ timeout: 12000 });
+  await page.locator('#g2VerbStartDragBtn').click(); await expect.poll(() => calls(page)).toHaveLength(3); await finish(page, 2);
+  await expect(page.locator('.verb-bank-card').first()).toBeEnabled();
   for (const [index, id] of (await target(page, 'ru')).entries()) await page.locator(`[data-verb-bank-id="${id}"]`).dragTo(page.locator(`[data-slot-index="${index}"]`));
   await expect(page.locator('#rewardModal')).toHaveClass(/active/); await expect(page.locator('#coinCount')).toHaveText('10');
 });
@@ -106,7 +104,7 @@ test('failed narration stays locked, retries the same Russian prompt and checks 
 test('page narration is sequential and page changes or replacement cards cancel the old sequence', async ({ page }) => {
   await speechHarness(page); await navigate(page); await page.locator('#g2VerbPlayPageBtn').click();
   await expect.poll(() => calls(page)).toHaveLength(1); await expect(page.locator('[data-verb-card-id="wash-hands"]')).toHaveClass(/speaking/);
-  expect((await calls(page))[0]).toMatchObject({ text: 'Қол жуды', lang: 'kk-KZ', options: { speed: .82, timeoutMs: 8000, exactMatch: true, waitUntilEnd: true } });
+  expect((await calls(page))[0]).toMatchObject({ text: 'Қол жуды', lang: 'kk-KZ', options: { exactMatch: true, waitUntilEnd: true } });
   await finish(page, 0); await expect.poll(() => calls(page)).toHaveLength(2);
   expect((await calls(page))[1].text).toBe('Тамақ ішті'); await page.locator('#g2VerbNextPageBtn').click(); await finish(page, 1);
   await expect(page.locator('#g2VerbPageBadge')).toHaveText('2 / 2'); await expect(page.locator('.verb-picto-card.speaking')).toHaveCount(0);

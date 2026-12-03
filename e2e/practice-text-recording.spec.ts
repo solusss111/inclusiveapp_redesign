@@ -2,10 +2,10 @@
 test('text recording is React-owned, handles microphone denial, translates and exits', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => {
-    localStorage.setItem('profileLang', 'ru'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+    localStorage.setItem('profileLang', 'ru');
     navigator.mediaDevices.getUserMedia = async () => { throw new Error('denied'); };
   });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => (window as unknown as { showScreen(s: string): void }).showScreen('g4Task3'));
   const screen = page.locator('#g4Task3');
   await expect(screen).toHaveAttribute('data-react-owned', 'true');
@@ -23,7 +23,7 @@ test('text recording is React-owned, handles microphone denial, translates and e
 
 test('recording preview gates a single teacher reward and is removed on navigation', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
     const app = window as unknown as { MediaRecorder: unknown; recordingRewards: number; showReward(): void };
     navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [{ stop() {} }] }) as unknown as MediaStream;
     app.MediaRecorder = class {
@@ -43,7 +43,7 @@ test('recording preview gates a single teacher reward and is removed on navigati
       }
     };
   });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     const app = window as unknown as { showScreen(s: string): void; recordingRewards: number; showReward(): void };
     app.recordingRewards = 0; app.showReward = () => { app.recordingRewards++; }; app.showScreen('g4Task3');

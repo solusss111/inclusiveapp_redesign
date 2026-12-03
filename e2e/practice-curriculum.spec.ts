@@ -2,8 +2,8 @@ import { test, expect } from './fixtures';
 
 test('React owns curriculum screens, retains choices on translation and ignores a closed recording', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     type App = { CorexCurriculumUI: { open(grade: number, parent: string): void } };
     (window as unknown as App).CorexCurriculumUI.open(0, 'grade0Menu');
@@ -41,8 +41,8 @@ test('React owns curriculum screens, retains choices on translation and ignores 
 });
 
 test('a teacher control that does not apply to an audio lesson stays hidden during orbit animation', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     type Lesson = { steps: { kind: string; audio?: string; teacherModel?: boolean }[] };
     const app = window as unknown as { CorexCurriculumContent: { lessons: Lesson[] }; CorexCurriculumUI: { openLesson(lesson: Lesson): void } };

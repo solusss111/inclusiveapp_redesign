@@ -24,7 +24,7 @@ describe('model transport selection', () => {
     return { api: createModelTransport(root), port, sharedCalls, dedicatedCalls };
   }
 
-  it('uses the same shared URL on the landing page and requests navigation lifetime', () => {
+  it('uses one shared worker URL and requests navigation lifetime', () => {
     const { api, port, sharedCalls } = harness();
     const worker = api.create(); expect(worker.shared).toBe(true); expect(port.start).toHaveBeenCalledOnce();
     expect(sharedCalls[0]).toEqual({

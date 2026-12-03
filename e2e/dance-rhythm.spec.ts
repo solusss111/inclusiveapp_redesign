@@ -1,15 +1,13 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, selectJunior, test, type Page } from './fixtures';
 
 async function openDance(page: Page, grade: number) {
   await page.addInitScript(() => {
     localStorage.setItem('profileLang', 'ru'); localStorage.setItem('locale', 'ru');
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   });
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
-  await page.locator('#mainRadialMenu .radial-center-btn').click();
-  await page.locator('#mainRadialMenu .radial-item').first().click();
-  await page.locator('#grade0Menu select').selectOption(String(grade));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#gradePicker .grade-card').first().click();
+  await selectJunior(page, String(grade));
   await page.locator('#grade0Menu [data-destination="grade0SoundsMenu"]').click();
   await page.locator('#grade0SoundsMenu [data-destination="g0Task5"]').click();
   return page.locator('#g0Task5');

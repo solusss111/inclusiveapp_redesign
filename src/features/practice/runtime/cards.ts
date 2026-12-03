@@ -4,13 +4,12 @@ import { createSentenceStore } from '../cards/sentenceStore';
 import { createSpatialStore } from '../cards/spatialStore';
 import type { GradeStore } from '../menus/gradeStore';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
-import { profileStore } from '../profile/profileRuntime';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
 /** Navigation and identity are shared across the React exercises. */
 export function installPracticeCards(navigator: ScreenNavigator, grades: GradeStore, stopContent: () => void, app = window as AudioWindow) {
   const player = createCardPlayback(app, stopContent);
-  const identity = () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: profileStore.getSnapshot().userId });
+  const identity = () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null });
   const sentence = createSentenceStore(player, identity);
   const spatial = createSpatialStore(player, identity, result => {
     const audio = app.document.getElementById(result === 'complete' ? 'clapAudio' : result === 'correct' ? 'successSound' : 'errorSound');
@@ -25,12 +24,12 @@ export function installPracticeCards(navigator: ScreenNavigator, grades: GradeSt
     },
   });
   const sync = () => { sentence.syncIdentity(); spatial.syncIdentity(); };
-  const releaseLocale = subscribeToPracticeLocale(sync), releaseGrade = grades.subscribe(sync), releaseProfile = profileStore.subscribe(sync);
+  const releaseLocale = subscribeToPracticeLocale(sync), releaseGrade = grades.subscribe(sync);
   const stop = () => { sentence.stop(); spatial.stop(); };
   const hidden = () => { if (app.document.hidden) stop(); };
   app.addEventListener('pagehide', stop); app.document.addEventListener('visibilitychange', hidden);
   return { sentence, spatial, dispose() {
-    releaseNavigation(); releaseLocale(); releaseGrade(); releaseProfile();
+    releaseNavigation(); releaseLocale(); releaseGrade();
     app.removeEventListener('pagehide', stop); app.document.removeEventListener('visibilitychange', hidden);
     sentence.dispose(); spatial.dispose();
   } };

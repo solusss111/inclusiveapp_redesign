@@ -5,9 +5,8 @@ const navigate = (page: Page, id: string) => page.evaluate(id => (window as unkn
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(async ({ page }) => {
   const messages: string[] = []; errors.set(page, messages); page.on('pageerror', error => messages.push(error.message));
-  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 });
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]); });
 
@@ -52,21 +51,17 @@ test('bundled syllables play to completion and changing class invalidates the te
   await expect.poll(() => page.evaluate(() => (window as unknown as App)._activeAudios.filter(audio => !audio.paused && /syllable-reading/.test(audio.src)).length)).toBe(0);
 });
 
-test('AI generation is retryable and a late response cannot replace edited input', async ({ page }) => {
-  let release!: () => void; const pending = new Promise<void>(resolve => { release = resolve; });
-  let requested = false;
-  await page.route('**/api/ai-chat', async route => { requested = true; await pending; await route.fulfill({ json: { reply: '["Бала","Бала ойнады"]' } }).catch(() => {}); });
+test('sentence pyramid grows from a typed sentence and asks for more than one word', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) requests.push(request.url()); });
   await navigate(page, 'g0TynysByTask4');
   await page.locator('#tynsbyPresets4 button').first().click();
-  await expect.poll(() => requested).toBe(true); await expect(page.locator('#tynsbyBtn4')).toBeDisabled();
+  await expect(page.locator('.tynsby-sentence-row4')).toHaveCount(2); await expect(page.locator('#tynsbyBtn4')).toBeEnabled();
+  await page.locator('#tynsbyInput4').fill('Бала'); await page.locator('#tynsbyInput4').press('Enter');
+  await expect(page.locator('#tynsbyStatus4')).toContainText('толық сөйлем'); await expect(page.locator('.tynsby-sentence-row4')).toHaveCount(1);
   await page.locator('#tynsbyInput4').fill('Қыз кітап оқыды'); await page.locator('#tynsbyInput4').press('Enter');
-  release();
   await expect(page.locator('.tynsby-sentence-row4').last()).toHaveText('Қызкітапоқыды');
-  await page.unroute('**/api/ai-chat'); await page.route('**/api/ai-chat', route => route.fulfill({ status: 503, json: {} }));
-  await page.locator('#tynsbyPresets4 button').first().click();
-  await expect(page.locator('#tynsbyStatus4')).toContainText('ЖИ сөйлем құра алмады'); await expect(page.locator('#tynsbyBtn4')).toBeEnabled();
-  await page.unroute('**/api/ai-chat'); await page.route('**/api/ai-chat', route => route.fulfill({ json: { reply: '["Бала","Бала ойнады"]' } }));
-  await page.locator('#tynsbyBtn4').click(); await expect(page.locator('.tynsby-sentence-row4')).toHaveCount(2);
+  expect(requests).toEqual([]);
 });
 
 test('alphabet popup preserves words, keyboard focus and language without duplicate legacy renderers', async ({ page }) => {

@@ -34,10 +34,9 @@
 }
 .train-model-status button:focus-visible { outline: 2px solid #9f7500; outline-offset: 2px; }
 .train-model-status[hidden], .train-model-status [hidden] { display: none !important; }
-body.theme-dark .train-model-status,
-body:has(.landing-home-root[data-theme="dark"]) .train-model-status { color: #d1d7ec; background: rgba(36, 43, 70, .94); }
+body.theme-dark .train-model-status { color: #d1d7ec; background: rgba(36, 43, 70, .94); }
 @media (max-width: 768px) {
-  body:has(.mobile-bottom-nav, .landing-mobile-bottom-nav) .train-model-status {
+  body:has(.mobile-bottom-nav) .train-model-status {
     left: 8px;
     right: auto;
     bottom: 0;
@@ -47,6 +46,6 @@ body:has(.landing-home-root[data-theme="dark"]) .train-model-status { color: #d1
     font-size: 8px;
     line-height: 10px;
   }
-  body:has(.mobile-bottom-nav, .landing-mobile-bottom-nav) .train-model-status progress { height: 1px; }
-  body:has(.mobile-bottom-nav, .landing-mobile-bottom-nav) .train-model-status button { position: absolute; right: 0; bottom: 86px; }
+  body:has(.mobile-bottom-nav) .train-model-status progress { height: 1px; }
+  body:has(.mobile-bottom-nav) .train-model-status button { position: absolute; right: 0; bottom: 86px; }
 }

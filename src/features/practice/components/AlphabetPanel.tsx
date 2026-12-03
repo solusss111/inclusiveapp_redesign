@@ -63,7 +63,7 @@ export function AlphabetPanel({ locale, audio, wrapper }: { locale: Locale; audi
     data-react-owned="true" data-i18n-managed="true" data-reading-audio="true">
     <div className="alippe-header"><button type="button" ref={header} className="alippe-header-button" onClick={() => {
       setPopup(false); setFocus(true); play(entry.letter);
-    }}>{title}</button></div>
+    }}><span className="alippe-title">{title}</span></button></div>
     <div className="alippe-grid">{entries.map((item, position) => <button type="button" key={item.letter}
       className={`alippe-item${popup && position === index ? ' expanded' : ''}`} aria-label={`${item.letter} — ${item.word}`}
       onClick={() => { setIndex(position); setPopup(true); play(item.letter, locale === 'ru' ? item.word : undefined); }}>

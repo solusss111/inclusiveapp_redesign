@@ -2,74 +2,54 @@ import type { Locale } from '../learning/content';
 import { buildRows, normalizeInput, splitSentence, syllableAudio, type ReadingMode, type SplitItem } from './content';
 import type { ReadingPlayback } from './playback';
 
-export type ReadingStatus = '' | 'playing' | 'audioError' | 'generating' | 'generated' | 'generationError';
+export type ReadingStatus = '' | 'playing' | 'audioError' | 'needsSentence';
 export type ReadingProgress = '' | 'listenFirst' | 'heard' | 'confirmed' | 'unsaved';
 export interface ReadingRequest { host: string; mode: ReadingMode; returnScreen: string; context: 'voice' | 'breathing' | 'sounds' }
 export interface ReadingIdentity { locale: Locale; grade: number; learner: string | null }
 export interface ReadingSnapshot extends ReadingRequest, ReadingIdentity {
   input: string; rows: string[][]; split: SplitItem[]; playing: boolean; activeIndex: number | null;
-  loading: boolean; status: ReadingStatus; progress: ReadingProgress; lastSample: string; confirmed: boolean;
+  status: ReadingStatus; progress: ReadingProgress; lastSample: string; confirmed: boolean;
 }
 interface Dependencies {
   player: ReadingPlayback;
   identity(): ReadingIdentity;
-  generate(seed: string, locale: Locale, signal: AbortSignal): Promise<string[][]>;
   save(identity: ReadingIdentity, context: string, detail: Record<string, unknown>): boolean;
 }
 
-export function createReadingStore({ player, identity, generate: generateSentences, save }: Dependencies) {
+export function createReadingStore({ player, identity, save }: Dependencies) {
   let snapshot: ReadingSnapshot | null = null;
   const listeners = new Set<() => void>();
   const drafts = new Map<string, Pick<ReadingSnapshot, 'input' | 'rows' | 'split'>>();
   let draftLearner = identity().learner;
-  let audioVersion = 0, generationVersion = 0;
-  let delayCancel: (() => void) | undefined, request: AbortController | undefined;
-  let requestTimer: ReturnType<typeof setTimeout> | undefined;
+  let audioVersion = 0;
+  let delayCancel: (() => void) | undefined;
   function notify() { listeners.forEach(listener => listener()); }
   function update(changes: Partial<ReadingSnapshot>) { if (snapshot) { snapshot = { ...snapshot, ...changes }; notify(); } }
   function stop() {
     audioVersion++; delayCancel?.(); delayCancel = undefined; player.stop();
     update({ playing: false, activeIndex: null, ...(snapshot?.status === 'playing' ? { status: '' } : {}) });
   }
-  function cancelGeneration() {
-    generationVersion++; clearTimeout(requestTimer); requestTimer = undefined;
-    request?.abort(); request = undefined;
-  }
   function clearAttempt() {
-    stop(); cancelGeneration();
-    update({ loading: false, status: '', progress: '', lastSample: '', confirmed: false });
+    stop();
+    update({ status: '', progress: '', lastSample: '', confirmed: false });
   }
   function close() {
     if (snapshot) drafts.set(`${snapshot.locale}:${snapshot.mode}`, { input: snapshot.input, rows: snapshot.rows, split: snapshot.split });
-    stop(); cancelGeneration(); snapshot = null; notify();
+    stop(); snapshot = null; notify();
   }
   function setInput(value: string) {
     if (!snapshot) return;
     clearAttempt(); update({ input: normalizeInput(snapshot.mode, value), rows: [], split: [] });
   }
-  async function generate() {
+  /** Builds the reading rows from the typed text. A single word in sentence mode asks for a whole sentence. */
+  function generate() {
     if (!snapshot) return;
     clearAttempt();
     const input = normalizeInput(snapshot.mode, snapshot.input, true);
     update({ input, rows: [], split: [] });
     if (!input) return;
     if (snapshot.mode === 'split') { update({ split: splitSentence(input) }); return; }
-    if (snapshot.mode !== 'sentences' || input.includes(' ')) { update({ rows: buildRows(snapshot.mode, input) }); return; }
-    const token = generationVersion, controller = new AbortController(); request = controller;
-    update({ loading: true, status: 'generating' });
-    requestTimer = setTimeout(() => {
-      if (token !== generationVersion) return;
-      cancelGeneration(); update({ loading: false, status: 'generationError' });
-    }, 30_000);
-    try {
-      const rows = await generateSentences(input, snapshot.locale, controller.signal);
-      if (token === generationVersion) update({ rows, status: 'generated' });
-    } catch { if (token === generationVersion) update({ status: 'generationError' }); }
-    finally {
-      if (token === generationVersion) {
-        clearTimeout(requestTimer); requestTimer = undefined; request = undefined; update({ loading: false });
-      }
-    }
+    update({ rows: buildRows(snapshot.mode, input), ...(snapshot.mode === 'sentences' && !input.includes(' ') ? { status: 'needsSentence' } : {}) });
   }
   const delay = (ms: number) => new Promise<void>(resolve => {
     const timer = setTimeout(() => { delayCancel = undefined; resolve(); }, ms);
@@ -81,7 +61,7 @@ export function createReadingStore({ player, identity, generate: generateSentenc
     return current.rows.map((parts, index) => ({ text: parts.join(' '), index }));
   }
   async function play(index?: number) {
-    if (!snapshot || snapshot.loading) return;
+    if (!snapshot) return;
     const current = snapshot, selected = samples(current).filter(item => index === undefined || item.index === index);
     stop();
     if (!selected.length) return;
@@ -94,7 +74,6 @@ export function createReadingStore({ player, identity, generate: generateSentenc
       let ok = false;
       try { ok = await player.play(item.text, current.locale, {
         path: current.mode === 'syllables' ? syllableAudio(item.text) : undefined,
-        speed: current.mode === 'split' ? (index === undefined ? .65 : .7) : .78,
       }); } catch { /* Playback failures remain retryable. */ }
       if (token !== audioVersion || !snapshot) return;
       if (!ok) { update({ playing: false, activeIndex: null, status: 'audioError' }); return; }
@@ -113,7 +92,7 @@ export function createReadingStore({ player, identity, generate: generateSentenc
       close(); const owner = identity();
       if (owner.learner !== draftLearner) { drafts.clear(); draftLearner = owner.learner; }
       snapshot = { ...options, ...owner, input: '', rows: [], split: [], ...drafts.get(`${owner.locale}:${options.mode}`),
-        playing: false, activeIndex: null, loading: false, status: '', progress: '', lastSample: '', confirmed: false };
+        playing: false, activeIndex: null, status: '', progress: '', lastSample: '', confirmed: false };
       notify();
     },
     syncIdentity() {

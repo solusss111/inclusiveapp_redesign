@@ -6,7 +6,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.addInitScript(() => { Object.defineProperty(window, 'SharedWorker', { value: undefined, configurable: true }); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
   await page.route('**/js/phoneme-worker.js*', route => route.fulfill({ contentType: 'text/javascript', body: 'self.onmessage=({data})=>self.postMessage({id:data.id,ready:true});' }));
-  await page.goto('http://127.0.0.1:8322/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:8322/', { waitUntil: 'domcontentloaded' });
   const result = await page.evaluate(() => {
     const surfaces = [], screens = [...document.querySelectorAll('.screen')], initiallyActive = screens.filter(s => s.classList.contains('active'));
     screens.forEach(s => s.classList.remove('active'));

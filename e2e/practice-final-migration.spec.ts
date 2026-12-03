@@ -5,10 +5,9 @@ async function open(page: Page, locale = 'ru') {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(lang => {
-    localStorage.setItem('profileLang', lang); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+    localStorage.setItem('profileLang', lang);
   }, locale);
-  await page.route('**/api/tts', route => route.abort());
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   return errors;
 }
 const navigate = (page: Page, screen: string) => page.evaluate(id => (window as unknown as { showScreen(id: string): void }).showScreen(id), screen);
@@ -50,67 +49,17 @@ test('synthesized choices stop with global audio and recover without unlocking a
   await navigate(page, 'grade2Menu');
   expect(errors).toEqual([]);
 });
-test('React assistant sends chat, retries voice, closes and cancels a late reply', async ({ page }) => {
-  let calls = 0;
-  await page.route('**/api/ai-chat', async route => { calls++; await route.fulfill({ json: { reply: 'Потренируем чтение вместе.' } }); });
+test('the assistant widgets and their tabs are gone', async ({ page }) => {
   const errors = await open(page);
-  await page.locator('#aiChatToggle').click(); await page.locator('#aiChatInput').fill('Помоги с чтением');
-  await page.locator('#aiChatSend').click(); await expect(page.locator('#aiChatMessages')).toContainText('Потренируем чтение вместе.');
-  expect(calls).toBe(1); await expect(page.locator('#aiChatReplay')).toBeEnabled();
-  await page.locator('#aiChatReplay').click(); await expect(page.locator('#aiChatStatus')).toContainText('Озвучка недоступна');
-  let release!: () => void;
-  await page.route('**/api/ai-chat', async route => { await new Promise<void>(done => { release = done; }); await route.fulfill({ json: { reply: 'Поздний ответ' } }).catch(() => {}); });
-  await page.locator('#aiChatInput').fill('Второй вопрос'); await page.locator('#aiChatSend').click();
-  await expect.poll(() => Boolean(release)).toBe(true); await page.keyboard.press('Escape'); release();
-  await expect(page.locator('#aiChatWindow')).toBeHidden();
-  await page.locator('#aiChatToggle').click(); await expect(page.locator('#aiChatMessages')).not.toContainText('Поздний ответ');
+  await expect(page.locator('.ai-floating-btn, #aiChatWindow, #aiSpeechWindow, #aiContactWindow, .mobile-bottom-nav')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
-test('contact submission uses the existing endpoint and displays the message as text', async ({ page }) => {
-  let sent = '';
-  await page.route('**/rest/v1/contact_messages', async route => { sent = route.request().postDataJSON().message; await route.fulfill({ status: 201, body: '' }); });
-  const errors = await open(page); await page.locator('#aiChatToggle').click(); await page.locator('#aiChatContactToggle').click();
-  await page.locator('#aiContactMessage').fill('<img src=x onerror=alert(1)>'); await page.locator('#aiContactSubmit').click();
-  await expect(page.locator('#aiContactThreadMessages')).toContainText('<img src=x onerror=alert(1)>');
-  expect(sent).toBe('<img src=x onerror=alert(1)>'); await expect(page.locator('#aiContactThreadMessages img')).toHaveCount(0);
-  await expect(page.locator('#aiContactMessage')).toBeEmpty(); expect(errors).toEqual([]);
-});
-test('speech widget evaluates recognized text and resets for the next word', async ({ page }) => {
-  await page.addInitScript(() => {
-    class Recognition {
-      onresult?: (event: unknown) => void;
-      onend?: () => void;
-      start() { queueMicrotask(() => { this.onresult?.({ results: [{ 0: { transcript: 'Рыба' }, isFinal: true }] }); this.onend?.(); }); }
-      abort() {}
-    }
-    Object.assign(window, { SpeechRecognition: Recognition });
-  });
-  let target = '';
-  await page.route('**/api/ai-evaluate', async route => {
-    target = route.request().postDataJSON().target;
-    await route.fulfill({ json: { score: 95, feedback: 'Слова совпадают.' } });
-  });
-  const errors = await open(page);
-  await page.locator('#aiSpeechToggle').click();
-  const word = await page.locator('#aiSpeechTargetWord').innerText();
-  await page.locator('#aiSpeechMicBtn').click();
-  await expect(page.locator('#aiSpeechScore')).toContainText('95%');
-  expect(target).toBe(word);
-  await page.locator('#aiSpeechNextBtn').click();
-  await expect(page.locator('#aiSpeechTargetWord')).not.toHaveText(word);
-  await expect(page.locator('#aiSpeechResult')).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#aiSpeechToggle')).toBeFocused();
-  expect(errors).toEqual([]);
-});
-for (const width of [320, 844, 1440]) test(`new React exercises and assistant fit ${width}px`, async ({ page }) => {
+for (const width of [320, 844, 1440]) test(`new React exercises fit ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: width === 844 ? 390 : 900 }); const errors = await open(page);
   for (const id of ['g0Task1', 'g0TaskSyllables', 'g2Task5', 'g4Task2', 'g4Task3']) {
     await navigate(page, id); await expect(page.locator(`#${id}`)).toHaveClass(/active/);
     expect(await page.locator(`#${id}`).evaluate(element => element.scrollWidth <= innerWidth)).toBe(true);
   }
   await navigate(page, 'g2Task4'); await page.screenshot({ path: test.info().outputPath(`choice-${width}.png`), fullPage: true });
-  await page.locator('#aiChatToggle').click(); await expect(page.locator('#aiChatWindow')).toBeVisible();
-  expect(await page.locator('#aiChatWindow').evaluate(el => { const b = el.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; })).toBe(true);
-  await page.screenshot({ path: test.info().outputPath(`assistant-${width}.png`), fullPage: true }); expect(errors).toEqual([]);
+  expect(errors).toEqual([]);
 });

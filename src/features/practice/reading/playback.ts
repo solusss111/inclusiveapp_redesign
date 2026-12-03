@@ -3,7 +3,7 @@ import type { Locale } from '../learning/content';
 import { createCurriculumPlayback, type PlaybackResult } from '../curriculum/playback';
 
 export interface ReadingPlayback {
-  play(text: string, locale: Locale, options?: { path?: string; speed?: number }): Promise<boolean>;
+  play(text: string, locale: Locale, options?: { path?: string }): Promise<boolean>;
   paths(paths: string[]): Promise<PlaybackResult>;
   stop(): void;
 }
@@ -33,7 +33,7 @@ export function createReadingPlayback(app: AudioWindow): ReadingPlayback {
       speaking = true;
       try {
         const result = await app.appTts?.speakText(text, locale === 'ru' ? 'ru-RU' : 'kk-KZ', {
-          provider: 'yandex', speed: options.speed ?? .78, waitUntilEnd: true,
+          waitUntilEnd: true,
         });
         return token === version && Boolean(result?.ok);
       } finally { if (token === version) speaking = false; }

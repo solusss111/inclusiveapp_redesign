@@ -4,8 +4,8 @@ import { createTtsClient } from './ttsClient';
 import type { AudioWindow, StopAudioOptions } from './types';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 
-const voiceoverSelector = 'button, [role="button"], .profile-action-row, .profile-logout-btn, .profile-close-btn';
-const voiceoverSkip = '.profile-lang-btn, .theme-toggle, .center-circle, #voiceCenterBtn, .chatbot-message-voice, .ai-message-audio-btn, [data-reading-audio], [data-card-audio], .voice-btn, .verb-picto-card, .spatial-audio-trigger, .rhythm-practice';
+const voiceoverSelector = 'button, [role="button"]';
+const voiceoverSkip = '.profile-lang-btn, .theme-toggle, .center-circle, #voiceCenterBtn, [data-reading-audio], [data-card-audio], .voice-btn, .verb-picto-card, .spatial-audio-trigger, .rhythm-practice';
 function attempt(action: () => unknown) { try { action(); } catch { /* One source failure must not prevent other audio from stopping. */ } }
 
 export function installPracticeAudio(app: AudioWindow, root: Document, navigator: ScreenNavigator, stopInputs: () => void) {
@@ -13,26 +13,21 @@ export function installPracticeAudio(app: AudioWindow, root: Document, navigator
   const tts = createTtsClient(app);
   let voiceover: HTMLAudioElement | null = null;
   let disposed = false;
-  function cancelSpeech(stopRecognition = true, clearPendingReply = true) {
-    attempt(() => app.speechSynthesis?.cancel());
-    if (clearPendingReply) attempt(() => app.chatbotControls?.clearPendingReply?.());
-    if (stopRecognition) attempt(() => app.chatbotControls?.stopRecognition?.());
-  }
+  function cancelSpeech() { attempt(() => app.speechSynthesis?.cancel()); }
   const media = createMediaCoordinator(app, root, {
     prepare(audio) { if (audio.currentSrc || audio.src) preloader.schedule(audio.currentSrc || audio.src, 0); },
     contentStarted(audio) {
       if (!tts.ownsAudio(audio)) tts.stop();
-      if (!app.chatbotTTS?.ownsAudio?.(audio)) attempt(() => app.chatbotTTS?.stop());
       attempt(() => app.stopChoiceSynthesis?.());
-      attempt(() => app.stopVoicePresence?.()); attempt(() => app.stopTrainCapture?.()); attempt(() => app.stopRepeatRhythm?.()); cancelSpeech(false, false);
+      attempt(() => app.stopVoicePresence?.()); attempt(() => app.stopTrainCapture?.()); attempt(() => app.stopRepeatRhythm?.()); cancelSpeech();
     },
   });
-  function stopRemote() { tts.stop(); attempt(() => app.chatbotTTS?.stop()); }
-  function stopAllAppAudio({ includeEffects = true, stopRecognition = true }: StopAudioOptions = {}) {
-    stopRemote(); media.stop({ includeEffects }); cancelSpeech(stopRecognition); attempt(stopInputs); voiceover = null;
+  function stopRemote() { tts.stop(); }
+  function stopAllAppAudio({ includeEffects = true }: StopAudioOptions = {}) {
+    stopRemote(); media.stop({ includeEffects }); cancelSpeech(); attempt(stopInputs); voiceover = null;
   }
-  function stopContentPlayback() { stopRemote(); media.stop({ includeEffects: false }); cancelSpeech(false, false); attempt(() => app.stopRepeatRhythm?.()); attempt(() => app.stopChoiceSynthesis?.()); voiceover = null; }
-  function stopAllAudio() { stopRemote(); media.stop(); cancelSpeech(false, false); attempt(() => app.stopRepeatRhythm?.()); attempt(() => app.stopChoiceSynthesis?.()); voiceover = null; }
+  function stopContentPlayback() { stopRemote(); media.stop({ includeEffects: false }); cancelSpeech(); attempt(() => app.stopRepeatRhythm?.()); attempt(() => app.stopChoiceSynthesis?.()); voiceover = null; }
+  function stopAllAudio() { stopRemote(); media.stop(); cancelSpeech(); attempt(() => app.stopRepeatRhythm?.()); attempt(() => app.stopChoiceSynthesis?.()); voiceover = null; }
   function playEffect(id: string) {
     const audio = root.getElementById(id);
     if (audio instanceof app.HTMLAudioElement) void audio.play().catch(() => {});

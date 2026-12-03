@@ -1,0 +1,768 @@
+/*
+ * «Дайындық және 1-сынып» (#grade0Menu): alphabet column, top bar and the
+ * seven sections round one sun-yellow source.
+ *
+ * The screen is one fixed, full-viewport layer like the home screen. Wide
+ * screens get two columns (alphabet | class map) and never scroll; narrow or
+ * short screens stack bar, map and alphabet and scroll inside the layer.
+ *
+ * Legacy rules style `.radial-menu-container`, `.radial-item`, `.alippe-*`
+ * and `.btn` with `!important`; every rule here sits under
+ * `html body:not(#sv-a):not(#sv-b) #grade0Menu`, so where a legacy rule is
+ * important this one is too and still wins on specificity.
+ */
+
+html:has(#grade0Menu.active) { overflow: hidden; }
+
+html body:not(#sv-a):not(#sv-b) {
+  &:has(#grade0Menu.active) { overflow: hidden; }
+
+  /* The legacy .screen is a containment box with a slide-in animation; both
+     would turn the fixed layer into a box inside the page. */
+  & #grade0Menu {
+    contain: none !important;
+    content-visibility: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    animation: none;
+  }
+
+  /* ---------- the layer and its grid ---------- */
+  & #grade0Menu > .junior-layout {
+    --gutter: clamp(14px, 2vw, 32px);
+    --bar-h: clamp(56px, 8.4vh, 76px);
+    --panel-w: clamp(300px, 27vw, 440px);
+    --tone-blue-a: #e4edff; --tone-blue-b: #c3d6ff; --tone-blue: #2f5bea;
+    --tone-purple-a: #f0e9ff; --tone-purple-b: #d9caff; --tone-purple: #7a52e0;
+    --tone-pink-a: #ffe9f1; --tone-pink-b: #ffcadb; --tone-pink: #d2457a;
+    --tone-coral-a: #ffece6; --tone-coral-b: #ffcfc0; --tone-coral: #d4533a;
+    --tone-green-a: #e3f6dc; --tone-green-b: #c3e8b6; --tone-green: #3f8f2d;
+    --tone-orange-a: #fff0d9; --tone-orange-b: #ffd9a3; --tone-orange: #c87400;
+    --tone-teal-a: #ddf5f3; --tone-teal-b: #b5e7e2; --tone-teal: #138a80;
+    --blob-1: #dde5ff; --blob-2: #d3f1e6; --blob-3: #fff1cf;
+    --hill-a: #c4dbff; --hill-b: #8db6ff;
+
+    position: fixed !important;
+    inset: 0;
+    z-index: 1;
+    display: grid !important;
+    grid-template-columns: var(--panel-w) minmax(0, 1fr);
+    grid-template-rows: var(--bar-h) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "panel bar"
+      "panel stage"
+      "back stage";
+    column-gap: clamp(16px, 2.4vw, 40px);
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding: var(--gutter) !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: var(--sv-paper);
+    color: var(--sv-ink);
+    font-family: var(--sv-font-text);
+    line-height: 1.25;
+    isolation: isolate;
+  }
+
+  &.theme-dark #grade0Menu > .junior-layout {
+    --tone-blue-a: #263d87; --tone-blue-b: #1c2e6a; --tone-blue: #8aa8ff;
+    --tone-purple-a: #3b2f80; --tone-purple-b: #2d2466; --tone-purple: #b9a4ff;
+    --tone-pink-a: #5a2441; --tone-pink-b: #451a32; --tone-pink: #ff9cc0;
+    --tone-coral-a: #5a2e24; --tone-coral-b: #45221b; --tone-coral: #ffab94;
+    --tone-green-a: #1f4a35; --tone-green-b: #163a2a; --tone-green: #7fdc8f;
+    --tone-orange-a: #5a4020; --tone-orange-b: #453018; --tone-orange: #ffc670;
+    --tone-teal-a: #154a4a; --tone-teal-b: #103a3a; --tone-teal: #6fe0d4;
+    --blob-1: #1d2a63; --blob-2: #143a4a; --blob-3: #3a3420;
+    --hill-a: #22357a; --hill-b: #2c45a0;
+  }
+
+  /* The menu root only groups the React portal; its children are grid items. */
+  & #grade0Menu .junior-content {
+    display: contents !important;
+  }
+
+  /* ---------- backdrop ---------- */
+  & #grade0Menu .junior-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  & #grade0Menu :is(.junior-blob, .junior-hill) { position: absolute; border-radius: 50%; }
+  & #grade0Menu .junior-blob-1 { width: 46vw; height: 56vh; left: -16vw; top: -24vh; background: radial-gradient(closest-side, var(--blob-1), transparent); }
+  & #grade0Menu .junior-blob-2 { width: 64vw; height: 64vh; left: 20vw; bottom: -36vh; background: radial-gradient(closest-side, var(--blob-2), transparent); }
+  & #grade0Menu .junior-blob-3 { width: 40vw; height: 50vh; right: -12vw; top: -18vh; background: radial-gradient(closest-side, var(--blob-3), transparent); }
+
+  & #grade0Menu .junior-hill {
+    width: 56vw;
+    height: 40vh;
+    right: -14vw;
+    bottom: -28vh;
+    background: linear-gradient(165deg, var(--hill-a), var(--hill-b));
+    opacity: .6;
+  }
+
+  & #grade0Menu .junior-leaves {
+    position: absolute;
+    right: 1.5vw;
+    bottom: 1vh;
+    width: clamp(70px, 8vw, 130px);
+    transform-origin: 50% 100%;
+    animation: junior-sway 7s ease-in-out infinite;
+  }
+
+  & #grade0Menu .junior-leaf { fill: url(#juniorLeafGradient); }
+  &.theme-dark #grade0Menu .junior-leaves { opacity: .5; }
+
+  /* ---------- top bar ---------- */
+  & #grade0Menu .junior-bar {
+    grid-area: bar;
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  & #grade0Menu .junior-actions {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1vw, 14px);
+  }
+
+  /* ---------- alphabet panel ---------- */
+  & #grade0Menu .alippe-panel:not(.alippe-focus-mode) {
+    grid-area: panel;
+    position: relative !important;
+    inset: auto !important;
+    z-index: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: none !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid var(--sv-line) !important;
+    border-radius: 30px !important;
+    background: var(--sv-surface) !important;
+    box-shadow: var(--sv-shadow) !important;
+    backdrop-filter: none !important;
+    transition: none !important;
+  }
+
+  & #grade0Menu .alippe-panel:not(.alippe-focus-mode) .alippe-header {
+    flex: none;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 12px 12px 10px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--sv-line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--sv-ink) !important;
+    text-shadow: none !important;
+    text-align: left;
+  }
+
+  & #grade0Menu .alippe-header-button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 64px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    color: var(--sv-ink);
+    text-align: left;
+    text-shadow: none;
+    transition: background-color .2s ease;
+  }
+
+  & #grade0Menu .alippe-header-button:hover { background: var(--sv-surface-2); }
+
+  & #grade0Menu .alippe-header-button:focus-visible {
+    outline: 3px solid var(--sv-wave);
+    outline-offset: 2px;
+  }
+
+  & #grade0Menu .alippe-title {
+    font-family: var(--sv-font-display);
+    font-weight: 700;
+    font-size: clamp(1.3rem, 1.9vw, 1.75rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+
+  & #grade0Menu .alippe-panel:not(.alippe-focus-mode) .alippe-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto;
+    align-content: start;
+    gap: clamp(8px, .8vw, 12px) !important;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    margin: 0 !important;
+    padding: clamp(12px, 1.2vw, 18px) !important;
+    overflow-y: auto !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sv-line-strong) transparent;
+  }
+
+  & #grade0Menu .alippe-panel .alippe-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: clamp(68px, 5.3vw, 86px);
+    min-height: 0;
+    padding: 4px;
+    border: 1px solid var(--sv-line) !important;
+    border-radius: 20px;
+    background: var(--sv-paper) !important;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--sv-line) 70%, transparent) !important;
+    color: var(--sv-ink);
+    backdrop-filter: none;
+    transition: transform .2s cubic-bezier(.3, 1.4, .5, 1), border-color .2s ease, background-color .2s ease;
+  }
+
+  & #grade0Menu .alippe-panel .alippe-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--sv-wave) !important;
+    background: var(--sv-surface) !important;
+  }
+
+  & #grade0Menu .alippe-panel .alippe-item:active { transform: scale(.96); }
+  & #grade0Menu .alippe-panel .alippe-item.expanded { border-color: var(--sv-wave) !important; background: var(--sv-wave-soft) !important; }
+
+  & #grade0Menu .alippe-panel .alippe-item-icon {
+    font-size: clamp(24px, 2.3vw, 34px);
+    line-height: 1.1;
+  }
+
+  & #grade0Menu .alippe-panel .alippe-item-letter {
+    font-size: clamp(1rem, 1.35vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  & #grade0Menu .alippe-panel .alippe-item .alippe-word { display: none; }
+
+  /* Letter-by-letter view: the panel keeps its place in the column. */
+  & #grade0Menu .alippe-panel.alippe-focus-mode {
+    grid-area: panel;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border-radius: 30px !important;
+  }
+
+  & #grade0Menu .alippe-focus-card { border-radius: 22px; }
+
+  & #grade0Menu .alippe-audio-error { padding: 0 14px 12px; }
+
+  /* The word card covers the class map, not the alphabet. */
+  & #grade0Menu #alippeWordDisplay {
+    grid-area: stage;
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    margin: 0;
+    border: 1px solid var(--sv-line);
+    border-radius: 30px;
+    background: var(--sv-surface);
+    box-shadow: var(--sv-shadow);
+  }
+
+  /* ---------- back: where the reference had a stats pill ---------- */
+  & #grade0Menu .junior-back {
+    grid-area: back;
+    position: relative !important;
+    inset: auto !important;
+    z-index: 2;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: clamp(10px, 1.6vh, 16px) 0 0 !important;
+    padding: 8px 20px 8px 8px !important;
+    border: 1px solid var(--sv-line) !important;
+    border-radius: var(--sv-radius-control) !important;
+    background: var(--sv-surface) !important;
+    box-shadow: var(--sv-shadow) !important;
+    color: var(--sv-ink) !important;
+    font: inherit !important;
+    text-align: left;
+    transform: none;
+    transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), border-color .2s ease !important;
+  }
+
+  & #grade0Menu .junior-back:hover { border-color: var(--sv-wave) !important; transform: translateY(-2px); }
+  & #grade0Menu .junior-back:active { transform: scale(.98); }
+
+  & #grade0Menu .junior-back:focus-visible {
+    outline: 3px solid var(--sv-wave) !important;
+    outline-offset: 3px;
+  }
+
+  & #grade0Menu .junior-back-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--tone-blue-a), var(--tone-blue-b));
+    color: var(--tone-blue);
+  }
+
+  & #grade0Menu :is(.junior-back-icon, .junior-card-arrow) svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & #grade0Menu .junior-back-text { display: flex; flex-direction: column; min-width: 0; }
+  & #grade0Menu .junior-back-text b { font-size: 1.12rem; line-height: 1.15; }
+  & #grade0Menu .junior-back-text small { color: var(--sv-ink-soft); font-size: .88rem; font-weight: 700; }
+
+  /* ---------- class map ---------- */
+  & #grade0Menu .junior-stage {
+    --card-w: clamp(180px, 27cqw, 310px);
+    --card-h: clamp(66px, 11.5cqh, 92px);
+    --orb: clamp(150px, min(32cqw, 40cqh), 290px);
+    --rx: calc(50cqw - var(--card-w) / 2 - 4px);
+    --ry: calc(50cqh - var(--card-h) / 2 - 4px);
+    grid-area: stage;
+    position: relative !important;
+    container: junior-stage / size;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    transform: none !important;
+  }
+
+  & #grade0Menu .junior-links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  & #grade0Menu .junior-links path {
+    --tone: var(--tone-blue);
+    fill: none;
+    stroke: color-mix(in srgb, var(--tone) 38%, transparent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    transition: stroke .2s ease;
+  }
+
+  & #grade0Menu .junior-links path[data-tone="purple"] { --tone: var(--tone-purple); }
+  & #grade0Menu .junior-links path[data-tone="pink"] { --tone: var(--tone-pink); }
+  & #grade0Menu .junior-links path[data-tone="coral"] { --tone: var(--tone-coral); }
+  & #grade0Menu .junior-links path[data-tone="green"] { --tone: var(--tone-green); }
+  & #grade0Menu .junior-links path[data-tone="orange"] { --tone: var(--tone-orange); }
+  & #grade0Menu .junior-links path[data-tone="teal"] { --tone: var(--tone-teal); }
+
+  & #grade0Menu .junior-links path.is-active {
+    stroke: var(--tone);
+    stroke-width: 3.5;
+    stroke-dasharray: 9 9;
+    animation: junior-flow 1s linear infinite;
+  }
+
+  /* The source: a sun disc in the middle of the map. */
+  & #grade0Menu .junior-orb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: var(--orb);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  & #grade0Menu .junior-orb::before {
+    content: "";
+    position: absolute;
+    inset: -28%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--sv-sun) 42%, transparent), transparent);
+  }
+
+  & #grade0Menu .junior-orb-ripple {
+    position: absolute;
+    inset: 0;
+    border: 3px solid color-mix(in srgb, var(--sv-sun) 60%, transparent);
+    border-radius: 50%;
+    animation: junior-ripple 3.6s ease-out infinite;
+  }
+
+  & #grade0Menu .junior-orb-ripple-late { animation-delay: 1.8s; }
+
+  & #grade0Menu .junior-orb-disc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--orb) * .035);
+    width: 100%;
+    height: 100%;
+    padding: 0 12%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 28%, #fffbea 0%, #ffeaa6 36%, #ffd65f 68%, var(--sv-sun) 100%);
+    box-shadow:
+      0 0 0 calc(var(--orb) * .04) rgba(255, 215, 112, .5),
+      0 0 0 calc(var(--orb) * .048) color-mix(in srgb, var(--sv-surface) 80%, transparent),
+      0 calc(var(--orb) * .08) calc(var(--orb) * .2) calc(var(--orb) * -.04) rgba(233, 164, 0, .45),
+      inset 0 -20px 40px rgba(255, 165, 20, .3),
+      inset 0 12px 30px rgba(255, 255, 255, .85);
+    text-align: center;
+    transition: transform .3s cubic-bezier(.3, 1.4, .5, 1);
+  }
+
+  & #grade0Menu .junior-orb:hover .junior-orb-disc { transform: scale(1.03); }
+  & #grade0Menu .junior-orb:active .junior-orb-disc { transform: scale(.97); }
+
+  & #grade0Menu .junior-orb-title {
+    margin: 0;
+    color: #1b2559;
+    font-family: var(--sv-font-display);
+    font-weight: 700;
+    /* Long names (Дайындық, Подготовка) shrink to stay inside the disc. */
+    font-size: max(16px, min(calc(var(--orb) * .135), calc(var(--orb) * 1.02 / var(--chars, 7))));
+    line-height: 1.05;
+    letter-spacing: -.025em;
+    overflow-wrap: normal;
+    word-break: normal;
+    white-space: nowrap;
+  }
+
+  & #grade0Menu .junior-orb-lead {
+    margin: 0;
+    color: #3a4577;
+    font-weight: 700;
+    font-size: max(11px, calc(var(--orb) * .058));
+    line-height: 1.25;
+    text-wrap: balance;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  & #grade0Menu .junior-orb-star {
+    font-size: calc(var(--orb) * .1);
+    line-height: 1;
+  }
+
+  & #grade0Menu .junior-stage.is-nudging > .junior-card { animation: junior-nudge .6s ease; }
+
+  /* Sections: tinted pills like the class cards on the home screen.
+     Every geometric property is reset here: legacy radial rules place
+     items with transforms and hide them until the menu is "open". */
+  & #grade0Menu .junior-stage > .radial-item.junior-card {
+    --tone-a: var(--tone-blue-a); --tone-b: var(--tone-blue-b); --tone: var(--tone-blue);
+    position: absolute !important;
+    inset: auto !important;
+    left: calc(50% + var(--rx) * cos(var(--angle))) !important;
+    top: calc(50% + var(--ry) * sin(var(--angle))) !important;
+    z-index: 2 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: clamp(8px, 1.2cqw, 14px) !important;
+    width: var(--card-w) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: var(--card-h) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 6px clamp(10px, 1.4cqw, 16px) 6px 6px !important;
+    border: 2px solid color-mix(in srgb, var(--tone) 22%, var(--sv-surface)) !important;
+    border-radius: var(--sv-radius-control) !important;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--tone-a) 35%, var(--sv-surface)) 20%, var(--tone-a)) !important;
+    box-shadow: var(--sv-shadow) !important;
+    color: var(--sv-ink) !important;
+    font: inherit !important;
+    text-align: left !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    cursor: pointer;
+    backdrop-filter: none !important;
+    transform: translate(-50%, -50%) !important;
+    transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), border-color .2s ease !important;
+    animation: junior-card-in .55s var(--sv-ease) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  & #grade0Menu .junior-stage > .junior-card::before,
+  & #grade0Menu .junior-stage > .junior-card::after { content: none !important; display: none !important; }
+
+  & #grade0Menu .junior-stage > .radial-item.junior-card[data-tone="purple"] { --tone-a: var(--tone-purple-a); --tone-b: var(--tone-purple-b); --tone: var(--tone-purple); }
+  & #grade0Menu .junior-stage > .radial-item.junior-card[data-tone="pink"] { --tone-a: var(--tone-pink-a); --tone-b: var(--tone-pink-b); --tone: var(--tone-pink); }
+  & #grade0Menu .junior-stage > .radial-item.junior-card[data-tone="coral"] { --tone-a: var(--tone-coral-a); --tone-b: var(--tone-coral-b); --tone: var(--tone-coral); }
+  & #grade0Menu .junior-stage > .radial-item.junior-card[data-tone="green"] { --tone-a: var(--tone-green-a); --tone-b: var(--tone-green-b); --tone: var(--tone-green); }
+  & #grade0Menu .junior-stage > .radial-item.junior-card[data-tone="orange"] { --tone-a: var(--tone-orange-a); --tone-b: var(--tone-orange-b); --tone: var(--tone-orange); }
+  & #grade0Menu .junior-stage > .radial-item.junior-card[data-tone="teal"] { --tone-a: var(--tone-teal-a); --tone-b: var(--tone-teal-b); --tone: var(--tone-teal); }
+
+  & #grade0Menu .junior-stage > .junior-card:hover {
+    transform: translate(-50%, -50%) translateY(-3px) scale(1.03) !important;
+    border-color: var(--tone) !important;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--tone-a) 35%, var(--sv-surface)) 20%, var(--tone-a)) !important;
+    box-shadow: var(--sv-shadow) !important;
+  }
+
+  & #grade0Menu .junior-stage > .junior-card:active { transform: translate(-50%, -50%) scale(.97) !important; }
+
+  & #grade0Menu .junior-stage > .junior-card:focus-visible {
+    outline: 3px solid var(--sv-wave) !important;
+    outline-offset: 3px !important;
+    border-color: var(--tone) !important;
+    box-shadow: var(--sv-shadow) !important;
+  }
+
+  & #grade0Menu .junior-card-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    height: min(calc(var(--card-h) - 16px), 56px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--tone-a), var(--tone-b));
+    box-shadow: inset 0 -5px 12px rgba(0, 0, 0, .05), inset 0 5px 10px rgba(255, 255, 255, .55);
+    font-size: min(calc(var(--card-h) * .36), 28px);
+    line-height: 1;
+    transition: transform .3s var(--sv-ease);
+  }
+
+  /* Many emoji are dark glyphs: on the evening theme their badge stays light. */
+  &.theme-dark #grade0Menu .junior-card-icon {
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tone) 22%, #fff), color-mix(in srgb, var(--tone) 48%, #fff));
+    box-shadow: inset 0 -5px 12px rgba(0, 0, 0, .12), inset 0 5px 10px rgba(255, 255, 255, .4);
+  }
+
+  & #grade0Menu .junior-card:hover .junior-card-icon { transform: rotate(-8deg) scale(1.08); }
+
+  & #grade0Menu .junior-card-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--sv-ink);
+    font-weight: 700;
+    font-size: clamp(.9rem, min(1.6cqw, 2.4cqh), 1.08rem);
+    line-height: 1.18;
+    text-wrap: balance;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  & #grade0Menu .junior-card-arrow {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--sv-surface);
+    box-shadow: 0 2px 8px rgba(27, 37, 89, .12);
+    color: var(--tone);
+    transition: transform .25s var(--sv-ease);
+  }
+
+  & #grade0Menu .junior-card-arrow svg { width: 18px; height: 18px; }
+  & #grade0Menu .junior-card:hover .junior-card-arrow { transform: translateX(3px); }
+
+  @container junior-stage (max-width: 860px) {
+    & #grade0Menu .junior-card-arrow { display: none; }
+  }
+
+  /* ---------- narrow or short screens: one scrolling column ---------- */
+  @media (max-width: 999px), (max-height: 599px) {
+    & #grade0Menu > .junior-layout {
+      --bar-h: auto;
+      grid-template-columns: auto minmax(0, 1fr);
+      /* max-content: auto rows would shrink to the screen height and overlap. */
+      grid-template-rows: repeat(3, max-content);
+      grid-template-areas:
+        "back actions"
+        "stage stage"
+        "panel panel";
+      row-gap: clamp(12px, 2.4vh, 22px);
+      align-content: start;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+    }
+
+    & #grade0Menu .junior-bar { display: contents; }
+    & #grade0Menu .junior-actions { grid-area: actions; justify-self: end; }
+
+    & #grade0Menu .junior-back {
+      width: auto !important;
+      margin: 0 !important;
+      padding: 4px 18px 4px 4px !important;
+      gap: 10px;
+      box-shadow: none !important;
+      border-width: 2px !important;
+    }
+
+    & #grade0Menu .junior-back-icon { width: 40px; height: 40px; }
+    & #grade0Menu .junior-back-text small { display: none; }
+    & #grade0Menu .junior-back-text b { font-size: 1rem; }
+
+    /* Source on its own row, sections three to a row below it. */
+    & #grade0Menu .junior-stage {
+      container-type: inline-size;
+      display: grid !important;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    & #grade0Menu .junior-links { display: none; }
+
+    & #grade0Menu .junior-orb {
+      --orb: clamp(120px, min(38vw, 30vh), 210px);
+      position: relative;
+      left: auto;
+      top: auto;
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: var(--orb);
+      margin: 10px 0 18px;
+      transform: none;
+    }
+
+    & #grade0Menu .junior-stage > .radial-item.junior-card {
+      --card-h: 76px;
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      grid-column: span 2;
+      width: auto !important;
+      transform: none !important;
+    }
+
+    /* A last section alone on its row sits in the middle (children: links, source, cards). */
+    & #grade0Menu .junior-stage > .radial-item.junior-card:last-child:nth-child(3n) { grid-column: 3 / span 2; }
+
+    & #grade0Menu .junior-stage > .junior-card:hover { transform: translateY(-2px) !important; }
+    & #grade0Menu .junior-stage > .junior-card:active { transform: scale(.97) !important; }
+    & #grade0Menu .junior-card-arrow { display: none; }
+    & #grade0Menu .junior-card-label { font-size: clamp(.9rem, 2.2vw, 1.05rem); }
+
+    & #grade0Menu .alippe-panel:not(.alippe-focus-mode) { min-height: auto !important; }
+    & #grade0Menu .alippe-panel:not(.alippe-focus-mode) .alippe-grid {
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important;
+      overflow: visible !important;
+    }
+
+    /* Letter-by-letter view and the word card take the whole screen. */
+    & #grade0Menu .alippe-panel.alippe-focus-mode {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 50 !important;
+      border-radius: 0 !important;
+      background: var(--sv-paper) !important;
+    }
+
+    & #grade0Menu #alippeWordDisplay {
+      position: fixed;
+      inset: 12px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+  }
+
+  @media (max-width: 640px) {
+    & #grade0Menu .junior-stage > .radial-item.junior-card {
+      --card-h: auto;
+      flex-direction: column !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      height: auto !important;
+      min-height: 112px !important;
+      padding: 10px 8px !important;
+      border-radius: 26px !important;
+      text-align: center !important;
+    }
+
+    & #grade0Menu .junior-stage { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    & #grade0Menu .junior-stage > .radial-item.junior-card:last-child:nth-child(3n) { grid-column: span 2; }
+    & #grade0Menu .junior-stage > .radial-item.junior-card:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+    & #grade0Menu .junior-card-icon { height: 52px; font-size: 26px; }
+    & #grade0Menu .junior-card-label { flex: none; font-size: clamp(.86rem, 3.9vw, 1rem); }
+  }
+
+  @media (max-width: 420px) {
+    & #grade0Menu > .junior-layout { --gutter: 12px; }
+    & #grade0Menu .junior-actions { gap: 6px; }
+    /* px on purpose: «Крупный текст» must not push the bar past a 320px screen. */
+    & #grade0Menu .home-lang button { min-width: 40px; min-height: 36px; padding: 0 6px; font-size: 13px; }
+    & #grade0Menu .home-settings-button { width: 44px; min-height: 44px; }
+    & #grade0Menu .junior-back { padding-right: 12px !important; }
+  }
+
+  /* Labels on the settings button only fit when the bar has room. */
+  @media (max-width: 1279px) {
+    & #grade0Menu .home-settings-label { display: none; }
+    & #grade0Menu .home-settings-button { width: 48px; padding: 0; justify-content: center; }
+  }
+}
+
+@keyframes junior-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes junior-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.36); opacity: 0; } }
+@keyframes junior-flow { to { stroke-dashoffset: -18; } }
+/* translate/scale, not transform: the held end state must not cancel hover. */
+/* filter, not opacity: the legacy radial rules pin opacity with !important. */
+@keyframes junior-card-in { from { filter: opacity(0); translate: 0 12px; scale: .92; } to { filter: opacity(1); translate: 0 0; scale: 1; } }
+@keyframes junior-nudge { 0%, 100% { translate: 0; } 25% { translate: -6px; } 75% { translate: 6px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html body:not(#sv-a):not(#sv-b) #grade0Menu * {
+    animation: none !important;
+  }
+}

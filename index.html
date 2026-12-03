@@ -1,24 +1,30 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <title>Курс развития слуха и произношения | Дыбыстардың айтылуын қалыптастыру</title>
-    
-    <meta name="description" content="Образовательный сайт курса по развитию слухового восприятия и формированию правильного произношения для преподавателей, обучающихся и родителей" />
-    <meta name="keywords" content="образование, слух, произношение, казахский язык, обучение" />
-    
-    <meta name="author" content="Inclusive Education" />
-
-    <meta property="og:title" content="Курс развития слуха и произношения | Дыбыстардың айтылуын қалыптастыру" />
-    <meta property="og:description" content="Образовательный сайт курса по развитию слухового восприятия и формированию правильного произношения" />
-    <meta property="og:type" content="website" />
-    
-  </head>
-
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Learning content names images and audio relative to public/original/ (e.g. "assets/…", "sounds/…"). -->
+  <base href="/original/">
+  <title>🎧 Сиқырлы Дыбыстар Әлемі</title>
+  <meta name="description" content="Edu CoreX — интерактивная платформа для детей с нарушениями слуха и речи: слушание, артикуляция, чтение и голос. Предшкольная группа и 1–4 классы.">
+  <!-- First frame in «Видимый звук» colours, before the stylesheets and React load. -->
+  <style>
+    html, body { margin: 0; background: #f3f6ff; color: #1b2559; }
+    html.sv-dark, html.sv-dark body { background: #111a3d; color: #eef2ff; }
+  </style>
+  <script>
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('sv-dark'); } catch (error) { /* Storage may be unavailable. */ }
+  </script>
+  <link rel="stylesheet" href="/original/index2.css?v=2029">
+  <link rel="stylesheet" href="/original/alippe.css?v=2028">
+  <link rel="stylesheet" href="/original/exercise-responsive.css?v=13">
+  <link rel="stylesheet" href="/original/learning-work.css?v=3">
+  <link rel="stylesheet" href="/original/curriculum.css?v=5">
+  <link rel="stylesheet" href="/original/exercise-orbit.css?v=4">
+  <link rel="stylesheet" href="/original/exercise-surfaces.css?v=2">
+</head>
+<body>
+<div id="practiceRoot"></div>
+<script type="module" src="/src/features/practice/main.tsx"></script>
+</body>
 </html>

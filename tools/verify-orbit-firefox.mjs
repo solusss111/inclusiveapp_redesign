@@ -7,7 +7,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => { Object.defineProperty(window, 'SharedWorker', { value: undefined, configurable: true }); localStorage.setItem('profileLang', 'kk'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
   await page.route('**/js/phoneme-worker.js*', route => route.fulfill({ contentType: 'text/javascript', body: 'self.onmessage=({data})=>self.postMessage({id:data.id,ready:true});' }));
-  await page.goto('http://127.0.0.1:8322/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:8322/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => window.showScreen('learningHubScreen'));
   await expect(page.locator('#learningHubScreen select')).toHaveCount(0);
   await page.locator('#learningHubScreen .radial-item').filter({ hasText: 'Санды тап' }).click();

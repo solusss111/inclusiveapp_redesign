@@ -8,7 +8,7 @@ export interface CardPlayback {
   stop(): void;
 }
 
-export function createCardPlayback(app: AudioWindow, stopContent: () => void, speech: Pick<TtsOptions, 'speed' | 'timeoutMs' | 'exactMatch'> = { speed: .85, timeoutMs: 6500 }): CardPlayback {
+export function createCardPlayback(app: AudioWindow, stopContent: () => void, speech: Pick<TtsOptions, 'exactMatch'> = {}): CardPlayback {
   const media = createCurriculumPlayback(app);
   let version = 0, speaking = false;
   function stop() {
@@ -22,7 +22,7 @@ export function createCardPlayback(app: AudioWindow, stopContent: () => void, sp
       stop(); stopContent(); const token = version; speaking = true;
       try {
         const result = await app.appTts?.speakText(text, locale === 'ru' ? 'ru-RU' : 'kk-KZ', {
-          provider: 'yandex', ...speech, waitUntilEnd: true,
+          ...speech, waitUntilEnd: true,
         });
         if (token !== version) return 'cancelled';
         if (result?.ok) return 'ended';

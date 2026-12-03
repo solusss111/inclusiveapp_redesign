@@ -1,8 +1,8 @@
 import { test, expect } from './fixtures';
 
 test('search grade 1 pairs, hear both samples and separately record oral practice', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true'); });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     type App = { CorexCurriculumContent: { lessons: { grade: number; id: string }[] }; CorexCurriculumUI: { openLesson(item: unknown, menu: string): void } };
     const app = window as unknown as App;

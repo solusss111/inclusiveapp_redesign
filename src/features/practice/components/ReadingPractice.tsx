@@ -12,8 +12,7 @@ import '../reading/layout.css';
 
 const statuses: Record<ReadingStatus, [string, string]> = {
   '': ['', ''], playing: ['Тыңдаңыз…', 'Слушайте…'], audioError: ['Дыбыс жүктелмеді. Қайталап көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.'],
-  generating: ['ЖИ сөйлемдер құрап жатыр…', 'ИИ составляет предложения…'], generated: ['ЖИ дайын. Сөйлем пирамидасы құрастырылды.', 'Пирамида предложений готова.'],
-  generationError: ['ЖИ сөйлем құра алмады. Толық сөйлемді өзіңіз енгізіп көріңіз.', 'Не удалось составить предложение. Попробуйте ввести полное предложение.'],
+  needsSentence: ['Пирамида өсуі үшін толық сөйлем жазыңыз.', 'Чтобы пирамида выросла, введите целое предложение.'],
 };
 const progress: Record<ReadingProgress, [string, string]> = {
   '': ['', ''], listenFirst: ['Алдымен үлгіні тыңдаңыз.', 'Сначала прослушайте образец.'], heard: ['✓ Үлгі тыңдалды. Енді қайталаңыз.', '✓ Образец прослушан. Теперь повторите.'],
@@ -30,32 +29,32 @@ function SyllableContext({ snapshot, store, grades }: { snapshot: ReadingSnapsho
       <option value="0">0</option><option value="1">1</option>
     </select></label>
     <button type="button" className="btn btn-secondary" onClick={store.stop}>{text('⏹ Тоқтату', '⏹ Остановить')}</button>
-    <button type="button" className="btn btn-secondary" onClick={() => void store.generate()}>{text('Қайта бастау', 'Начать заново')}</button>
+    <button type="button" className="btn btn-secondary" onClick={() => store.generate()}>{text('Қайта бастау', 'Начать заново')}</button>
     <button type="button" className="btn btn-secondary" disabled={snapshot.playing || snapshot.confirmed} onClick={store.confirm}>{text('Педагог: қайталады', 'Педагог: повторил')}</button>
     <p className="learning-context-progress" role="status">{progress[snapshot.progress][snapshot.locale === 'ru' ? 1 : 0]}</p>
   </div>;
 }
 function ReadingScreen({ runtime, grades, snapshot }: { runtime: ReadingRuntime; grades: GradeStore; snapshot: ReadingSnapshot }) {
   const { store, alphabet } = runtime;
-  const { mode, locale, input, rows, split, playing, activeIndex, loading, status } = snapshot;
+  const { mode, locale, input, rows, split, playing, activeIndex, status } = snapshot;
   const [wrapper, setWrapper] = useState<HTMLDivElement | null>(null);
   const navigator = useNavigator();
   const text = (kk: string, ru: string) => locale === 'ru' ? ru : kk;
   const suffix = { split: '', syllables: '2', words: '3', sentences: '4' }[mode];
   const placeholder = mode === 'split' ? text('Сөз немесе сөйлем енгізіңіз…', 'Введите слово или предложение…')
-    : mode === 'syllables' ? text('БУЫН', 'СЛОГ') : mode === 'words' ? text('СӨЗ', 'СЛОВО') : text('СӨЗ НЕМЕСЕ СӨЙЛЕМ', 'СЛОВО ИЛИ ПРЕДЛОЖЕНИЕ');
+    : mode === 'syllables' ? text('БУЫН', 'СЛОГ') : mode === 'words' ? text('СӨЗ', 'СЛОВО') : text('СӨЙЛЕМ', 'ПРЕДЛОЖЕНИЕ');
   const listen = <button type="button" id={mode === 'split' ? 'tynsbyPlayAll' : `tynsbyListenBtn${suffix}`}
     style={{ display: (rows.length || split.length) ? (mode === 'split' ? 'inline-block' : 'block') : 'none' }}
     onClick={() => { if (playing) store.stop(); else void store.play(); }}>
     {playing ? text('⏹ Тоқтату', '⏹ Остановить') : mode === 'split' ? text('🔊 Барлығын тыңда', '🔊 Слушать всё') : text('🎧 Тыңдау', '🎧 Слушать')}
   </button>;
   const presetButtons = <div id={`tynsbyPresets${suffix}`}>{presets[mode][locale].map(value => <button type="button" key={value} className={`tynsby-preset-btn${suffix}`}
-    onClick={() => void store.preset(value)}>{mode === 'split' ? splitWord(value).join('-') : value}</button>)}</div>;
-  const inputRow = <form id={`tynsbyInputRow${suffix}`} onSubmit={event => { event.preventDefault(); void store.generate(); }}>
+    onClick={() => store.preset(value)}>{mode === 'split' ? splitWord(value).join('-') : value}</button>)}</div>;
+  const inputRow = <form id={`tynsbyInputRow${suffix}`} onSubmit={event => { event.preventDefault(); store.generate(); }}>
     <input id={`tynsbyInput${suffix}`} type="text" value={input} placeholder={placeholder} aria-label={placeholder}
       maxLength={mode === 'syllables' ? 2 : mode === 'words' ? 24 : mode === 'sentences' ? 64 : undefined} onChange={event => store.setInput(event.target.value)} />
-    <button type="submit" id={`tynsbyBtn${suffix}`} disabled={loading}>{mode === 'split' ? text('✂️ Буындарға бөл', '✂️ Разделить на слоги')
-      : mode === 'sentences' ? (loading ? text('⏳ ЖИ құрап жатыр…', '⏳ ИИ составляет…') : text('✨ Құрастыру', '✨ Составить')) : text('👁️ Көрсету', '👁️ Показать')}</button>
+    <button type="submit" id={`tynsbyBtn${suffix}`}>{mode === 'split' ? text('✂️ Буындарға бөл', '✂️ Разделить на слоги')
+      : mode === 'sentences' ? text('✨ Құрастыру', '✨ Составить') : text('👁️ Көрсету', '👁️ Показать')}</button>
   </form>;
   return <div className="task-flex-container reading-screen" data-react-owned="true" data-i18n-managed="true" data-reading-audio="true">
     <AlphabetPanel key={locale} locale={locale} audio={alphabet} wrapper={wrapper} />
@@ -66,7 +65,7 @@ function ReadingScreen({ runtime, grades, snapshot }: { runtime: ReadingRuntime;
         {mode !== 'syllables' && <div id={`tynsbySubtitle${suffix}`}>
           {mode === 'split' ? text('Сөзді буындарға бөліп оқыңыз!', 'Разделите слово на слоги и прочитайте!')
             : mode === 'words' ? text('Сөзді буынға бөліп, пирамиданы өсіреміз: әуелі бірінші буын, содан кейін буындар тізбегі толық сөзге дейін.', 'Разделяем слово на слоги и растим пирамиду: сначала первый слог, затем цепочку слогов до целого слова.')
-              : text('Бірнеше сөз жазсаңыз, пирамида сол сөздермен өседі. Егер тек бір сөз жазсаңыз, ЖИ сол сөзден қарапайым сөйлемдер құрап, пирамиданы өзі жасайды.', 'Введите несколько слов, чтобы построить пирамиду. Если ввести одно слово, ИИ составит из него простые предложения.')}
+              : text('Сөйлем жазыңыз: пирамида бірінші сөзден басталып, толық сөйлемге дейін өседі.', 'Введите предложение: пирамида начнётся с первого слова и вырастет до целого предложения.')}
         </div>}
         {mode === 'split' ? <>{inputRow}{presetButtons}</> : <>{presetButtons}{inputRow}</>}
         {mode !== 'split' && listen}

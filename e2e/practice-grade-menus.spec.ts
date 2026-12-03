@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, selectJunior, test, type Page } from './fixtures';
 
 type App = { showScreen(id: string): void; CorexGrades: { current: number; parent: string } };
 const navigate = (page: Page, id: string) => page.evaluate(id => (window as unknown as App).showScreen(id), id);
@@ -6,9 +6,9 @@ const navigate = (page: Page, id: string) => page.evaluate(id => (window as unkn
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('profileLang', 'kk');
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   });
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 });
 
 test('React owns eleven menus and preserves grade, page and lesson routes through translation', async ({ page }) => {
@@ -18,7 +18,7 @@ test('React owns eleven menus and preserves grade, page and lesson routes throug
   await expect(page.locator('script[src*="/js/grade-menu.js"]')).toHaveCount(0);
   await expect(page.locator('[data-curriculum-id]')).toHaveCount(115);
   await navigate(page, 'grade0Menu');
-  await page.locator('#grade0Menu select').selectOption('1');
+  await selectJunior(page, '1');
   await page.locator('#grade0Menu [data-destination="learningHubScreen"]').click();
   const hub = page.locator('#learningHubScreen');
   await expect(hub.locator('select')).toHaveValue('1');
@@ -47,7 +47,7 @@ test('React owns eleven menus and preserves grade, page and lesson routes throug
   await page.locator('#grade0SoundsMenu > .task-flex-container > .task-content-wrapper > button').click();
   await expect(page.locator('#grade3Menu')).toHaveClass(/active/);
   await navigate(page, 'grade0Menu');
-  await expect(page.locator('#grade0Menu select')).toHaveValue('1');
+  await expect(page.locator('#juniorMenuTitle')).toHaveText('1 класс');
   expect(await page.evaluate(() => (window as unknown as App).CorexGrades.current)).toBe(1);
   expect(errors).toEqual([]);
 });

@@ -1,18 +1,19 @@
 /*
  * Edu CoreX — «Видимый звук» / «Көзге көрінетін дыбыс».
- * Shared design tokens for the landing site and the practice app.
+ * Shared «Видимый звук» design tokens for the platform.
  *
  * The idea: children who hear poorly need to SEE sound. Concentric rings
  * spreading from a source are the one recurring motif. Everything else
  * stays quiet: flat surfaces, clear ink, one warm colour for "do this now".
  *
  * Fonts are bundled (no Google Fonts) so Android/iOS/Electron work offline.
- * Both families cover Kazakh Cyrillic (Ә Ғ Қ Ң Ө Ұ Ү Һ І).
- *   Unbounded — display: headings, big centre buttons, numbers.
+ * Both families cover Kazakh Cyrillic (Ә Ғ Қ Ң Ө Ұ Ү Һ І). Unbounded was dropped
+ * because it has none of these letters (they fell back to Segoe UI).
+ *   Rubik     — display: headings, big centre buttons, numbers.
  *   Andika    — text and letters; SIL designed it for early readers
  *               (single-storey а, clear б/д, no ambiguous shapes).
  */
-@import '@fontsource-variable/unbounded/wght.css';
+@import '@fontsource-variable/rubik/wght.css';
 @import '@fontsource/andika/400.css';
 @import '@fontsource/andika/700.css';
 
@@ -36,7 +37,7 @@
   --sv-ring: rgba(61, 107, 255, .16);
 
   /* type */
-  --sv-font-display: 'Unbounded Variable', 'Unbounded', 'Segoe UI', system-ui, sans-serif;
+  --sv-font-display: 'Rubik Variable', 'Rubik', 'Segoe UI', system-ui, sans-serif;
   --sv-font-text: 'Andika', 'Segoe UI', system-ui, sans-serif;
   /* scale ~1.25 (major third) */
   --sv-step--1: .8rem;
@@ -60,7 +61,7 @@
 /* Dark: a deep evening blue rather than black, so panels still read as paper. */
 .theme-dark,
 body.theme-dark,
-.landing-theme.dark,
+html.sv-dark,
 [data-theme="dark"] {
   --sv-ink: #eef2ff;
   --sv-ink-soft: #b4bde6;

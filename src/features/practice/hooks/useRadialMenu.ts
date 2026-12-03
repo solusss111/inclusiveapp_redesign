@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { prefersCalmMotion } from '../settings/accessibility';
 
 const motionOptions: KeyframeAnimationOptions = {
   duration: 650,
@@ -61,7 +62,7 @@ export function useRadialMenu(active: boolean, initiallyExpanded = false, conten
     animations.current = [];
     const center = menu.querySelector<HTMLElement>(':scope > .radial-center-btn');
     const items = Array.from(menu.querySelectorAll<HTMLElement>(':scope > .radial-item:not([hidden])'));
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = prefersCalmMotion();
     if (reduced || !center || !items.length || typeof items[0].animate !== 'function') {
       setView({ expanded: open, geometryOpen: open, animating: false, morphing: false });
       return;

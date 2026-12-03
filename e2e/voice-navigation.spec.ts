@@ -57,12 +57,11 @@ async function openHub(page: Page, locale: string) {
   await page.addInitScript(locale => {
     localStorage.setItem('locale', locale);
     localStorage.setItem('profileLang', locale);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
   }, locale);
-  await page.goto('/original/index2.html', { waitUntil: 'domcontentloaded' });
-  await click(page.locator('#mainRadialMenu > .radial-center-btn'));
-  await settled(page, 'mainRadialMenu');
-  await click(destination(page, 'mainRadialMenu', 'grade0Menu'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await settled(page, 'levelsScreen');
+  await click(page.locator('#gradePicker [data-destination="grade0Menu"]'));
   await settled(page, 'grade0Menu');
   await expect(page.locator('#grade0Menu .radial-item')).toHaveCount(7); // Existing six plus listening practice.
   await expect(destination(page, 'grade0Menu', 'grade0VoiceMenu')).toHaveCount(0);

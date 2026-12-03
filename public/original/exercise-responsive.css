@@ -354,8 +354,6 @@ button:is(.radial-center-btn, .radial-item) {
   }
 }
 
-
-
 /* The train controller hides its selector while the recording is active. */
 #voiceGameContainer[style*="display: none"],
 #voiceGameContainer[hidden] {
@@ -515,12 +513,12 @@ button:is(.radial-center-btn, .radial-item) {
   max-width: 100%;
 }
 
-/* Leave room for the fixed bottom navigation when scrolling exercise controls. */
+/* Keep exercise controls clear of the device's bottom edge when scrolling. */
 :is(#g0Task3, #g0TaskSyllables).active {
-  padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
 }
 :is(#syllableReplay, #instrumentReplay) {
-  scroll-margin-bottom: 120px;
+  scroll-margin-bottom: 24px;
   min-height: 48px;
 }
 body.theme-dark :is(#g0Task3, #g0TaskSyllables) .instruction,
@@ -596,20 +594,6 @@ body:has(#levelsScreen.active) .container {
 #levelsScreen #mainRadialMenu {
   max-width: min(700px, max(220px, calc(100dvh - 340px)));
 }
-.guest-login-toast {
-  display: none;
-  position: relative;
-  left: auto;
-  bottom: auto;
-  transform: none;
-  margin: 0 auto 16px;
-  width: min(420px, 100%);
-  z-index: auto;
-  text-shadow: none;
-}
-body:has(#levelsScreen.active) .guest-login-toast {
-  display: grid;
-}
 #g0ArticulationMap .artic-reset-btn {
   top: 84px;
 }
@@ -627,15 +611,6 @@ body:has(#levelsScreen.active) .guest-login-toast {
   }
 }
 @media (max-width: 480px) {
-  .guest-login-toast {
-    grid-template-columns: 1fr auto;
-  }
-  .guest-login-toast > span {
-    grid-column: 1 / -1;
-  }
-  .guest-login-toast-btn {
-    justify-self: start;
-  }
   :is(#grade2Menu, #grade3Menu, #grade4Menu) .task-content-wrapper > .btn-secondary {
     margin-top: -16px !important;
   }

@@ -278,14 +278,6 @@
     overscroll-behavior: none;
   }
 
-  body.alippe-focus-active .ai-floating-btn,
-  body.alippe-focus-active .ai-chat-window,
-  body.alippe-focus-active .ai-contact-window,
-  body.alippe-focus-active .ai-speech-window,
-  body.alippe-focus-active .mobile-bottom-nav {
-    display: none !important;
-  }
-
   .alippe-panel.alippe-focus-mode {
     position: fixed !important;
     inset: 0 !important;

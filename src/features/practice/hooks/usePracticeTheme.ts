@@ -13,9 +13,8 @@ export function usePracticeTheme() {
 
   useLayoutEffect(() => {
     document.body.classList.toggle('theme-dark', dark);
-    // The photo backgrounds were retired with the «Видимый звук» redesign:
-    // the page is a flat paper colour and menus draw their own sound rings.
-    document.body.style.setProperty('--app-bg-image', 'none');
+    // index.html paints the first frame from this class, before React runs.
+    document.documentElement.classList.toggle('sv-dark', dark);
   }, [dark]);
 
   return { dark, changeTheme };

@@ -1,7 +1,0 @@
-.hidden { display: none !important; }
-.ai-chat-window, .ai-contact-window, .ai-speech-window { max-width: calc(100vw - 24px); max-height: calc(100dvh - 90px); }
-.ai-chat-window textarea, .ai-contact-window textarea { min-width: 0; }
-.ai-chat-header-actions { flex-wrap: wrap; }
-@media (prefers-reduced-motion: reduce) {
-  .ai-floating-btn, .ai-chat-window, .ai-contact-window, .ai-speech-window { animation: none !important; transition: none !important; }
-}

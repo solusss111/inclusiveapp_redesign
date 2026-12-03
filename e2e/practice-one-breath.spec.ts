@@ -11,12 +11,12 @@ async function open(page: Page, locale = 'ru', theme = 'light', standalone = fal
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(({ locale, theme }) => {
     localStorage.setItem('locale', locale); localStorage.setItem('profileLang', locale); localStorage.setItem('theme', theme);
-    localStorage.setItem('eduCorexGuestLoginNoticeShown', 'true');
+   
     const app = window as BreathApp; app.breathCalls = { microphone: 0, speech: 0, reward: 0 };
     navigator.mediaDevices.getUserMedia = async () => { app.breathCalls.microphone++; throw new Error('No microphone in one-breath reading'); };
   }, { locale, theme });
-  await page.goto(standalone ? '/original/tasks/bir_tinispen_oku.html' : '/original/index2.html', { waitUntil: 'domcontentloaded' });
-  if (standalone) await page.waitForURL('**/index2.html?exercise=one-breath');
+  await page.goto(standalone ? '/original/tasks/bir_tinispen_oku.html' : '/', { waitUntil: 'domcontentloaded' });
+  if (standalone) await page.waitForURL(url => url.pathname === '/' && url.searchParams.get('exercise') === 'one-breath');
   else await page.evaluate(() => (window as BreathApp).showScreen('g0TynysByOneBreath'));
   const screen = page.locator('#g0TynysByOneBreath'), exercise = screen.locator('.breath-practice');
   await expect(exercise).toHaveAttribute('data-step', '0'); await expect(screen.locator('iframe')).toHaveCount(0);
