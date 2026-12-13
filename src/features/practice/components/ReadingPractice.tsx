@@ -2,8 +2,8 @@ import { useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReadingRuntime } from '../runtime/reading';
 import type { GradeStore } from '../menus/gradeStore';
+import { classContext } from '../learning/content';
 import { useNavigator } from '../navigation/navigationContext';
-import { playPracticeClick } from '../runtime/bridge';
 import { presets, splitWord, titles } from '../reading/content';
 import type { ReadingProgress, ReadingSnapshot, ReadingStatus, ReadingStore } from '../reading/store';
 import { AlphabetPanel } from './AlphabetPanel';
@@ -12,7 +12,7 @@ import '../reading/layout.css';
 
 const statuses: Record<ReadingStatus, [string, string]> = {
   '': ['', ''], playing: ['Тыңдаңыз…', 'Слушайте…'], audioError: ['Дыбыс жүктелмеді. Қайталап көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.'],
-  needsSentence: ['Пирамида өсуі үшін толық сөйлем жазыңыз.', 'Чтобы пирамида выросла, введите целое предложение.'],
+  notRecorded: ['Бұл мәтіннің жазбасы жоқ. Педагогпен бірге оқыңыз.', 'Для этого текста нет записи. Прочитайте его с педагогом.'],
 };
 const progress: Record<ReadingProgress, [string, string]> = {
   '': ['', ''], listenFirst: ['Алдымен үлгіні тыңдаңыз.', 'Сначала прослушайте образец.'], heard: ['✓ Үлгі тыңдалды. Енді қайталаңыз.', '✓ Образец прослушан. Теперь повторите.'],
@@ -25,9 +25,7 @@ function SyllableContext({ snapshot, store, grades }: { snapshot: ReadingSnapsho
     <p>{snapshot.context === 'voice' ? text('Үлгіні тыңдаңыз. Буындарды анық дауыспен қайталаңыз.', 'Послушайте образец. Повторите слоги отчётливым голосом.')
       : snapshot.context === 'sounds' ? text('Буындарды тыңдап, дыбыстарды анық қайталаңыз.', 'Послушайте слоги и отчётливо повторите звуки.')
         : text('Буындарды бір деммен айтыңыз. Қиналсаңыз, тоқтап, демалыңыз.', 'Произнесите слоги на одном выдохе. Если трудно, остановитесь и отдохните.')}</p>
-    <label>{text('Сынып: ', 'Класс: ')}<select aria-label={text('Сынып', 'Класс')} value={junior} onChange={event => grades.selectJunior(Number(event.target.value) as 0 | 1)}>
-      <option value="0">0</option><option value="1">1</option>
-    </select></label>
+    <p>{classContext(junior, snapshot.locale)}</p>
     <button type="button" className="btn btn-secondary" onClick={store.stop}>{text('⏹ Тоқтату', '⏹ Остановить')}</button>
     <button type="button" className="btn btn-secondary" onClick={() => store.generate()}>{text('Қайта бастау', 'Начать заново')}</button>
     <button type="button" className="btn btn-secondary" disabled={snapshot.playing || snapshot.confirmed} onClick={store.confirm}>{text('Педагог: қайталады', 'Педагог: повторил')}</button>
@@ -65,11 +63,11 @@ function ReadingScreen({ runtime, grades, snapshot }: { runtime: ReadingRuntime;
         {mode !== 'syllables' && <div id={`tynsbySubtitle${suffix}`}>
           {mode === 'split' ? text('Сөзді буындарға бөліп оқыңыз!', 'Разделите слово на слоги и прочитайте!')
             : mode === 'words' ? text('Сөзді буынға бөліп, пирамиданы өсіреміз: әуелі бірінші буын, содан кейін буындар тізбегі толық сөзге дейін.', 'Разделяем слово на слоги и растим пирамиду: сначала первый слог, затем цепочку слогов до целого слова.')
-              : text('Сөйлем жазыңыз: пирамида бірінші сөзден басталып, толық сөйлемге дейін өседі.', 'Введите предложение: пирамида начнётся с первого слова и вырастет до целого предложения.')}
+              : text('Сөз немесе қысқа сөйлем жазыңыз. Пирамида енгізілген сөздерден құралады.', 'Введите слово или короткое предложение. Пирамида составляется из введённых слов.')}
         </div>}
         {mode === 'split' ? <>{inputRow}{presetButtons}</> : <>{presetButtons}{inputRow}</>}
         {mode !== 'split' && listen}
-        <div id={`tynsbyStatus${suffix}`} role="status" style={{ color: status.endsWith('Error') ? '#fecaca' : undefined }}>{statuses[status][locale === 'ru' ? 1 : 0]}</div>
+        <div id={`tynsbyStatus${suffix}`} role="status" style={{ color: status === 'audioError' || status === 'notRecorded' ? '#fecaca' : undefined }}>{statuses[status][locale === 'ru' ? 1 : 0]}</div>
         {mode === 'split' ? <div id="tynsbyDisplay">
           {!split.length && <span className="reading-empty">{text('Буындар осында пайда болады…', 'Слоги появятся здесь…')}</span>}
           {split.map((part, index) => {
@@ -92,7 +90,7 @@ function ReadingScreen({ runtime, grades, snapshot }: { runtime: ReadingRuntime;
         </div>}
         {mode === 'split' && <>{listen}<div id="tynsbyHint">{text('👆 Буынды басу арқылы оны тыңдаңыз!', '👆 Нажмите на слог, чтобы его послушать!')}</div></>}
       </div>
-      <button type="button" className="btn btn-secondary reading-back" onClick={() => { playPracticeClick(); navigator.navigate(snapshot.returnScreen); }}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
+      <button type="button" className="btn btn-secondary reading-back" onClick={() => navigator.navigate(snapshot.returnScreen)}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
     </div>
   </div>;
 }

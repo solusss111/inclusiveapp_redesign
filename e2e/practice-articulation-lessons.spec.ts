@@ -1,4 +1,4 @@
-import { expect, test, toggleHomeTheme, type Page } from './fixtures';
+import { acceptPraise, expect, test, toggleHomeTheme, type Page } from './fixtures';
 
 type App = Window & typeof globalThis & {
   showScreen(id: string): void; setLangProfile(locale: string): void; CorexGrades: { selectJunior(grade: number): void };
@@ -41,7 +41,7 @@ test('language, grade and page visibility cancel pending speech without corrupti
   await page.evaluate(() => (window as App).setLangProfile('kk')); await expect(listen).toBeEnabled();
   await expect(page.locator('.asg-sentence')).toHaveText('Күз келді.');
   await page.evaluate(() => (window as App).lessonResolve?.({ ok: false })); await expect(page.locator('.asg-status')).toHaveText('');
-  await page.locator('[data-choice="autumn"]').click(); await page.locator('#artAutumnGame [data-action="next"]').click();
+  await page.locator('[data-choice="autumn"]').click(); await acceptPraise(page);
   await expect(page.locator('.asg-counter')).toContainText('2 / 3');
   await listen.click(); await page.evaluate(() => (window as App).CorexGrades.selectJunior(1));
   await expect(page.locator('.asg-counter')).toContainText('1 / 3'); await expect(listen).toBeEnabled();

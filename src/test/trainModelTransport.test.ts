@@ -28,8 +28,8 @@ describe('model transport selection', () => {
     const { api, port, sharedCalls } = harness();
     const worker = api.create(); expect(worker.shared).toBe(true); expect(port.start).toHaveBeenCalledOnce();
     expect(sharedCalls[0]).toEqual({
-      url: 'https://edu-corex.kz/original/js/phoneme-shared-worker.js?v=2',
-      options: { type: 'module', name: 'corex-phoneme-v8', extendedLifetime: true },
+      url: 'https://edu-corex.kz/original/js/phoneme-shared-worker.js?v=3',
+      options: { type: 'module', name: 'corex-phoneme-v9', extendedLifetime: true },
     });
     worker.terminate(); expect(port.messages).toEqual([{ type: 'disconnect' }]); expect(port.close).toHaveBeenCalledOnce();
   });
@@ -38,7 +38,7 @@ describe('model transport selection', () => {
     const { api, dedicatedCalls, sharedCalls } = harness(true);
     api.create(); api.create();
     expect(sharedCalls).toHaveLength(1);
-    expect(dedicatedCalls).toEqual(Array(2).fill('https://edu-corex.kz/original/js/phoneme-worker.js?v=8'));
+    expect(dedicatedCalls).toEqual(Array(2).fill('https://edu-corex.kz/original/js/phoneme-worker.js?v=9'));
   });
 });
 
@@ -48,7 +48,7 @@ describe('shared model message isolation', () => {
     const calls: Message[] = [];
     const loadModule = vi.fn(async () => { scope.onmessage = handler || (async ({ data }) => { calls.push(data); }); });
     const source = readFileSync('public/original/js/phoneme-shared-worker.js', 'utf8')
-      .replace("import('./phoneme-worker.js?v=8')", 'loadModule()');
+      .replace("import('./phoneme-worker.js?v=9')", 'loadModule()');
     new Function('self', 'loadModule', source)(scope, loadModule);
     const first = new Port(), second = new Port();
     scope.onconnect!({ ports: [first] }); scope.onconnect!({ ports: [second] });

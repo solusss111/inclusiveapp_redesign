@@ -5,6 +5,7 @@ import type { AudioWindow, StopAudioOptions } from './types';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 
 const voiceoverSelector = 'button, [role="button"]';
+const interactive = 'button, a[href], summary, input:not([type="hidden"]), select, [role="button"], [role="tab"], .sb-card, .verb-drop-slot';
 const voiceoverSkip = '.profile-lang-btn, .theme-toggle, .center-circle, #voiceCenterBtn, [data-reading-audio], [data-card-audio], .voice-btn, .verb-picto-card, .spatial-audio-trigger, .rhythm-practice';
 function attempt(action: () => unknown) { try { action(); } catch { /* One source failure must not prevent other audio from stopping. */ } }
 
@@ -30,7 +31,8 @@ export function installPracticeAudio(app: AudioWindow, root: Document, navigator
   function stopAllAudio() { stopRemote(); media.stop(); cancelSpeech(); attempt(() => app.stopRepeatRhythm?.()); attempt(() => app.stopChoiceSynthesis?.()); voiceover = null; }
   function playEffect(id: string) {
     const audio = root.getElementById(id);
-    if (audio instanceof app.HTMLAudioElement) void audio.play().catch(() => {});
+    if (!(audio instanceof app.HTMLAudioElement)) return;
+    attempt(() => { audio.currentTime = 0; }); void audio.play().catch(() => {});
   }
   function playVoiceover(event: MouseEvent) {
     let ru = false;
@@ -45,12 +47,18 @@ export function installPracticeAudio(app: AudioWindow, root: Document, navigator
     if (voiceover) attempt(() => { voiceover!.pause(); voiceover!.currentTime = 0; });
     voiceover = new app.Audio(path); voiceover.preload = 'auto'; void voiceover.play().catch(() => {});
   }
-  const click = playVoiceover;
+  /** One delegated effect for every control, so exercises never play their own click. */
+  function playInteraction(event: MouseEvent) {
+    const target = event.target instanceof app.Element ? event.target.closest(interactive) : null;
+    if (!target || target.matches(':disabled') || target.closest('[aria-disabled="true"], [inert], .rhythm-pad') || !target.getClientRects().length) return;
+    playEffect('clickSound');
+  }
+  const click = (event: MouseEvent) => { playInteraction(event); playVoiceover(event); };
   const hidden = () => { if (root.hidden) stopAllAppAudio(); };
   const leaving = () => stopAllAppAudio();
   root.addEventListener('click', click, true); root.addEventListener('visibilitychange', hidden);
   app.addEventListener('pagehide', leaving); app.addEventListener('beforeunload', leaving);
-  const releaseNavigation = navigator.register({ name: 'app-audio', leave: leaving });
+  const releaseNavigation = navigator.register({ name: 'app-audio', leave: () => stopAllAppAudio({ includeEffects: false }) });
   const globals: Record<string, unknown> = {
     appTts: tts, appAudioPreloader: preloader, trackAudio: media.track, stopAllAudio, stopAllAppAudio, stopContentPlayback,
     playClick: () => playEffect('clickSound'), playSuccess: () => playEffect('successSound'), playError: () => playEffect('errorSound'),

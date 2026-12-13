@@ -5,47 +5,40 @@ import { useRadialMenu } from '../hooks/useRadialMenu';
 import { gradeParent, type GradeStore } from '../menus/gradeStore';
 import type { GradeMenuDefinition, MenuAction } from '../menus/definitions';
 import type { GradeRuntime } from '../runtime/grades';
-import { playPracticeClick } from '../runtime/bridge';
 import type { CurriculumStore } from '../curriculum/store';
-import type { Locale } from '../learning/content';
+import { classContext, type Locale } from '../learning/content';
 import { JuniorMenu } from '../junior/JuniorMenu';
 
-function GradePicker({ store, locale, active }: { store: GradeStore; locale: Locale; active: boolean }) {
-  const { junior } = useSyncExternalStore(store.subscribe, store.getSnapshot);
-  return <label data-react-owned="true" data-i18n-managed="true">
-    {locale === 'ru' ? 'Класс: ' : 'Сынып: '}
-    <select aria-label={locale === 'ru' ? 'Класс' : 'Сынып'} value={junior} tabIndex={active ? 0 : -1}
-      onChange={event => store.selectJunior(Number(event.target.value) as 0 | 1)}>
-      <option value="0">0</option><option value="1">1</option>
-    </select>
-  </label>;
+function ClassContext({ store, locale }: { store: GradeStore; locale: Locale }) {
+  const { current } = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  return <span className="junior-grade-picker" data-react-owned="true" data-i18n-managed="true">{classContext(current, locale)}</span>;
 }
 
-function GradeMenu({ definition, store, locale, active, open, initiallyExpanded }: {
+function GradeMenu({ definition, store, locale, active, open }: {
   definition: GradeMenuDefinition; store: GradeStore; locale: Locale; active: boolean;
-  open(action: MenuAction, from: string): void; initiallyExpanded: boolean;
+  open(action: MenuAction, from: string): void;
 }) {
   const navigator = useNavigator();
   const { current } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const grade = definition.grade ?? current;
   const [pages, setPages] = useState<Record<number, number>>({});
-  const entries = definition.entries.filter(entry => (!entry.junior || grade < 2) && (entry.grade === undefined || entry.grade === grade));
+  const entries = definition.entries.filter(entry => !entry.junior || grade < 2);
   const pageCount = definition.paged ? Math.max(1, Math.ceil(entries.length / 5)) : 1;
   const page = Math.min(pages[grade] ?? 0, pageCount - 1);
   const shown = definition.paged ? entries.slice(page * 5, page * 5 + 5) : entries;
-  const radial = useRadialMenu(active, initiallyExpanded, `${grade}:${page}`);
+  const radial = useRadialMenu(active, true, `${grade}:${page}`);
   const language = locale === 'ru' ? 1 : 0;
   const back = definition.id === 'grade0SoundsMenu' ? gradeParent(current) : definition.back;
   const hub = definition.id === 'learningHubScreen';
   const backButton = <button type="button" className="btn btn-secondary" data-destination={back}
     data-react-owned="true" data-i18n-managed="true" tabIndex={active ? 0 : -1}
     style={!definition.paged ? { position: 'absolute', bottom: 20, left: 20, zIndex: 100 } : undefined}
-    onClick={() => { if (active) { playPracticeClick(); navigator.navigate(back); } }}>
+    onClick={() => { if (active) navigator.navigate(back); }}>
     {hub ? (locale === 'ru' ? '⬅ Назад' : '⬅ Артқа') : (locale === 'ru' ? '⬅️ Назад' : '⬅️ Артқа')}
   </button>;
   return <>
     {hub && <div className="learning-hub-nav" data-react-owned="true" data-i18n-managed="true">
-      {backButton}<GradePicker store={store} locale={locale} active={active} />
+      {backButton}<ClassContext store={store} locale={locale} />
     </div>}
     <div ref={radial.menuRef} data-react-owned="true" data-i18n-managed="true"
       className={`radial-menu-container${definition.paged ? ' paged-grade-menu' : ''}${radial.geometryOpen ? ' active' : ''}${radial.morphing ? ' radial-droplet-morph' : ''}`}
@@ -58,11 +51,10 @@ function GradeMenu({ definition, store, locale, active, open, initiallyExpanded 
       {definition.entries.map(entry => {
         const position = shown.indexOf(entry), visible = position !== -1;
         const interactive = radial.interactive && visible;
-        const lesson = entry.action.kind === 'lesson' ? entry.action.lesson : null;
         const voiceBubble = definition.id === 'grade0VoiceMenu' && ['g0Task2', 'g0TaskFrog'].includes(entry.id);
         return <button key={entry.id} type="button" className="radial-item" hidden={!visible} tabIndex={interactive ? 0 : -1}
-          aria-hidden={!interactive} aria-label={entry.labels[language]} lang={lesson ? 'kk' : undefined}
-          data-grade={entry.grade} data-curriculum-id={lesson?.id} data-sound-category={entry.soundCategory}
+          aria-hidden={!interactive} aria-label={entry.labels[language]}
+          data-curriculum-module={entry.action.kind === 'module' ? entry.action.module : undefined} data-sound-category={entry.soundCategory}
           data-junior={entry.junior || undefined}
           data-destination={entry.action.kind === 'screen' ? entry.action.screen : undefined}
           style={{ '--angle': `${position * 360 / shown.length - 90}deg`, '--dist': '220px', ...(definition.paged && { '--orbit': '34cqw' }) } as CSSProperties}
@@ -84,24 +76,25 @@ function GradeMenu({ definition, store, locale, active, open, initiallyExpanded 
   </>;
 }
 
-export function GradeMenus({ runtime, curriculum, locale, openSyllables }: { runtime: GradeRuntime; curriculum: CurriculumStore; locale: Locale; openSyllables(): void }) {
+export function GradeMenus({ runtime, curriculum, locale, openSyllables }: { runtime: GradeRuntime; curriculum: CurriculumStore; locale: Locale; openSyllables(from: string): void }) {
   const activeScreen = useActiveScreen();
-  const { voiceEntry } = useSyncExternalStore(runtime.store.subscribe, runtime.store.getSnapshot);
   const [hosts] = useState(() => runtime.menus.map(definition => {
     const host = document.querySelector<HTMLElement>(`#${definition.id} [data-grade-menu-root]`);
     if (!host) throw new Error(`Missing grade menu host: ${definition.id}`);
     return { definition, host };
   }));
   const open = (action: MenuAction, from: string) => {
-    if (action.kind === 'lesson') curriculum.openLesson(action.lesson, from);
-    else if (action.kind === 'syllables') openSyllables();
+    if (action.kind === 'module') {
+      const grade = Number(/^grade(\d)Menu$/.exec(from)![1]);
+      curriculum.openCatalog(grade || runtime.store.getSnapshot().junior, from, action.module);
+    } else if (action.kind === 'lesson') curriculum.openLesson(action.lesson, from);
+    else if (action.kind === 'syllables') openSyllables(from);
     else runtime.openExercise(action, from);
   };
   return <>{hosts.map(({ definition, host }) => {
-    const reset = definition.id === 'grade0DauyspenmMenu' ? voiceEntry : 0;
-    if (definition.id === 'grade0Menu') return createPortal(<JuniorMenu definition={definition} store={runtime.store}
+    if (definition.id === 'grade0Menu') return createPortal(<JuniorMenu definition={definition}
       locale={locale} active={activeScreen === definition.id} open={open} />, host, definition.id);
-    return createPortal(<GradeMenu key={`${definition.id}:${reset}`} definition={definition} store={runtime.store}
-      locale={locale} active={activeScreen === definition.id} open={open} initiallyExpanded={reset === 0} />, host, definition.id);
+    return createPortal(<GradeMenu definition={definition} store={runtime.store}
+      locale={locale} active={activeScreen === definition.id} open={open} />, host, definition.id);
   })}</>;
 }

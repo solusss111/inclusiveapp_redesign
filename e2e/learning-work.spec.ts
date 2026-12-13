@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { acceptMistake, acceptPraise, expect, openEntry, test } from './fixtures';
 const pageErrors = new WeakMap<import('@playwright/test').Page, string[]>();
 test.afterEach(async ({ page }) => { expect(pageErrors.get(page) || []).toEqual([]); });
 
@@ -12,8 +12,7 @@ async function enter(page: import('@playwright/test').Page, locale = 'kk') {
 for (const locale of ['kk', 'ru']) test(`ten numbers play real bundled audio, preserve the question on retry and finish once in ${locale}`, async ({ page }) => {
   test.setTimeout(120000);
   await enter(page, locale);
-  await page.locator('#grade0Menu .radial-item').filter({ hasText: locale === 'kk' ? 'Тыңдап үйрен' : 'Слушай и учись' }).click();
-  await page.locator('#learningHubScreen .radial-item').filter({ hasText: locale === 'kk' ? 'Санды тап' : 'Найди число' }).click();
+  await openEntry(page, 'numbers', 'math');
   const heard = new Set<number>();
   for (let round = 0; round < 10; round++) {
     const source = await expect.poll(async () => page.evaluate(() => {
@@ -27,12 +26,12 @@ for (const locale of ['kk', 'ru']) test(`ten numbers play real bundled audio, pr
     const before = await page.locator('#learningPracticeScreen > div > p').first().textContent();
     if (round === 0) {
       await page.locator('.learning-number-grid button').filter({ hasText: new RegExp('^' + (answer === 1 ? 2 : 1) + '$') }).click();
-      await expect(page.locator('#learningPracticeScreen .learning-feedback')).toContainText(locale === 'kk' ? 'Қайта көр' : 'Попробуйте');
+      await acceptMistake(page);
       await expect(page.locator('#learningPracticeScreen > div > p').first()).toHaveText(before!);
       await page.waitForTimeout(400);
     }
     await page.locator('.learning-number-grid button').filter({ hasText: new RegExp('^' + answer + '$') }).click();
-    await page.locator('#learningPracticeScreen').getByRole('button', { name: locale === 'kk' ? 'Келесі' : 'Далее', exact: true }).click();
+    await acceptPraise(page);
   }
   expect(heard.size).toBe(10);
   await expect(page.locator('.learning-summary')).toContainText(locale === 'kk' ? 'Орындалды: 10. Әрекет саны: 11.' : 'Выполнено: 10. Попыток: 11.');
@@ -60,14 +59,13 @@ for (const locale of ['kk', 'ru']) {
 
 test('replaying an acoustic question retains the target and navigating away stops audio', async ({ page }) => {
   await enter(page);
-  await page.locator('#grade0Menu .radial-item').filter({ hasText: 'Тыңдап үйрен' }).click();
-  await page.locator('#learningHubScreen .radial-item').filter({ hasText: 'Неше рет' }).click();
+  await openEntry(page, 'count', 'math');
   await expect(page.locator('#learningPracticeScreen .learning-sound-options button').first()).toBeEnabled();
   const counter = await page.locator('#learningPracticeScreen > div > p').first().textContent();
   await page.locator('#learningPracticeScreen').getByRole('button', { name: 'Қайта тыңдау' }).click();
   await expect(page.locator('#learningPracticeScreen > div > p').first()).toHaveText(counter!);
   await page.locator('#learningPracticeScreen').getByRole('button', { name: 'Артқа' }).click();
-  await expect(page.locator('#learningHubScreen')).toHaveClass(/active/);
+  await expect(page.locator('#curriculumCatalog [data-activity="count"]')).toBeVisible();
 });
 
 test('syllable playback and teacher confirmation are separate and work with remote TTS blocked', async ({ page }) => {
@@ -89,7 +87,7 @@ test('syllable playback and teacher confirmation are separate and work with remo
 for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
   test(`new radial hub fits ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport); await enter(page);
-    await page.locator('#grade0Menu .radial-item').filter({ hasText: 'Тыңдап үйрен' }).click();
+    await page.evaluate(() => (window as unknown as { showScreen(id: string): void }).showScreen('learningHubScreen'));
     await expect(page.locator('#learningHubScreen')).toHaveClass(/active/);
     await expect.poll(() => page.locator('#learningHubScreen').evaluate(element => element.getAnimations({ subtree: true })
       .some(animation => animation.playState === 'running' && animation.effect?.getTiming().iterations !== Infinity))).toBe(false);
@@ -134,9 +132,7 @@ for (const locale of ['kk', 'ru']) for (const mode of ['count', 'rhythm', 'tempo
       Object.defineProperty(window, 'AudioContext', { value: ObservedAudioContext, configurable: true });
     });
     await enter(page, locale);
-    await page.locator('#grade0Menu .radial-item').filter({ hasText: locale === 'kk' ? 'Тыңдап үйрен' : 'Слушай и учись' }).click();
-    const position = ['count', 'rhythm', 'tempo', 'pitch'].indexOf(mode) + 1;
-    await page.locator('#learningHubScreen .radial-item').nth(position).click();
+    await openEntry(page, mode, mode === 'count' ? 'math' : 'listening');
     const answers = page.locator('#learningPracticeScreen [data-answer]'); await expect(answers.first()).toBeEnabled();
     const events = await page.evaluate(() => (window as unknown as { __learningAudioClips: { frequency: number; start: number }[][] }).__learningAudioClips.at(-1)!);
     expect(events.length).toBeGreaterThan(0);
@@ -146,14 +142,14 @@ for (const locale of ['kk', 'ru']) for (const mode of ['count', 'rhythm', 'tempo
     const correct = page.locator(`[data-answer="${target}"]`);
     const other = await answers.evaluateAll((nodes, value) => nodes.find(n => n.getAttribute('data-answer') !== value)!.getAttribute('data-answer')!, target);
     const counter = page.locator('#learningPracticeScreen > div > p').first(), before = await counter.textContent();
-    await page.locator(`[data-answer="${other}"]`).click(); await expect(page.locator('#learningPracticeScreen .learning-feedback')).toContainText(locale === 'kk' ? 'Қайта көр' : 'Попробуйте');
+    await page.locator(`[data-answer="${other}"]`).click(); await acceptMistake(page);
     await expect(counter).toHaveText(before!); await page.waitForTimeout(400);
     if (mode === 'rhythm') {
       await expect(page.locator('.learning-rhythm-samples button')).toHaveCount(2);
       await page.locator('.learning-rhythm-samples button').first().click(); await expect(correct).toBeEnabled(); await expect(counter).toHaveText(before!);
     }
-    await correct.click(); await expect(page.locator('#learningPracticeScreen .learning-feedback')).toContainText(locale === 'kk' ? 'Дұрыс' : 'Правильно');
-    await page.locator('#learningPracticeScreen').getByRole('button', { name: locale === 'kk' ? 'Келесі' : 'Далее', exact: true }).click();
+    await correct.click();
+    await acceptPraise(page);
     await expect(counter).not.toHaveText(before!);
     await page.locator('#learningPracticeScreen').getByRole('button', { name: locale === 'kk' ? 'Артқа' : 'Назад' }).click();
     // The app keeps an empty shared warm-up context alive across screens.

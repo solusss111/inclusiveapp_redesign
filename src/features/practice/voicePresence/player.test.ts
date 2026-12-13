@@ -17,7 +17,7 @@ function setup() {
   class Context {
     state = 'running'; destination = {}; sampleRate = 48000;
     source = { connect: vi.fn(), disconnect: vi.fn() };
-    analyser = { fftSize: 2048, connect: vi.fn(), disconnect: vi.fn(), getByteTimeDomainData: (samples: Uint8Array) => samples.fill(signal ? 136 : 128) };
+    analyser = { fftSize: 2048, connect: vi.fn(), disconnect: vi.fn(), getByteTimeDomainData: (samples: Uint8Array) => samples.fill(signal ? 136 : 130).fill(signal ? 120 : 130, 0, 8) };
     gain = { gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() };
     resume = resumed; close = vi.fn(async () => { this.state = 'closed'; });
     createMediaElementSource = vi.fn(() => this.source); createAnalyser = () => this.analyser; createGain = () => this.gain;
@@ -78,7 +78,7 @@ it('rejects audio-only metadata, loading errors and stalled metadata and clears 
   const h = setup(); const audioOnly = h.player.load(h.source); h.video.readyState = 1; h.video.dispatchEvent(new Event('loadedmetadata'));
   expect(await audioOnly).toBe('noVideo');
   const broken = h.player.load(h.source); h.video.error = {} as MediaError; h.video.dispatchEvent(new Event('error')); expect(await broken).toBe('unsupported');
-  h.video.error = null; const stalled = h.player.load(h.source); await vi.advanceTimersByTimeAsync(15000); expect(await stalled).toBe('unsupported');
+  h.video.error = null; const stalled = h.player.load(h.source); await vi.advanceTimersByTimeAsync(8000); expect(await stalled).toBe('unsupported');
   h.detach(); expect(vi.getTimerCount()).toBe(0);
 });
 it('settles cancelled loading and cannot resurrect an unmounted source', async () => {
@@ -107,7 +107,7 @@ it.each(['pause', 'error', 'stall', 'reject'] as const)('settles %s without succ
   const pending = h.player.play(true, true); await Promise.resolve();
   if (action === 'pause') h.video.pause();
   if (action === 'error') h.video.dispatchEvent(new Event('error'));
-  if (action === 'stall') await vi.advanceTimersByTimeAsync(34000);
+  if (action === 'stall') await vi.advanceTimersByTimeAsync(10000);
   expect(await pending).toEqual({ kind: action === 'pause' ? 'interrupted' : 'failed' });
   h.detach(); expect(vi.getTimerCount()).toBe(0); expect(h.frames.size).toBe(0);
 });

@@ -151,10 +151,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
       return boxes.some((a, index) => boxes.slice(index + 1).some(b =>
         Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) < (a.width + b.width) / 2 - .5));
     })).toBe(false);
-    if (viewport.width < 769) {
-      const alphabet = await screen.locator('.alippe-panel').boundingBox(), title = await screen.getByRole('heading').boundingBox();
-      expect(title!.y).toBeGreaterThanOrEqual(alphabet!.y + alphabet!.height);
-    }
+    // The exercise itself is the alphabet of vowels, so it has no alphabet panel.
+    await expect(screen.locator('.alippe-panel')).toHaveCount(0);
     await page.screenshot({ path: info.outputPath('train-menu.png') });
     await page.locator('#voiceCenterBtn').click(); await select(page); await page.locator('#voiceCenterBtn').click();
     await expect(page.locator('#trainVoiceStop')).toBeVisible(); await page.locator('#trainVoiceStop').scrollIntoViewIfNeeded();

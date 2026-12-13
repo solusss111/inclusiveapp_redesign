@@ -2,16 +2,18 @@ import { create, shuffle, type Answer, type LearningState } from './session';
 import { numbers, soundItems, type ListeningItem, type ListeningMode, type Locale } from './content';
 import type { ListeningPlayback } from './playback';
 
-export interface SoundProfile { category: string; stage: string; items: ListeningItem[] }
+export interface SoundProfile { grade: number; category: string; stage: string; items: ListeningItem[] }
 export interface SoundLibrary {
   categories: Record<string, { labels: [string, string]; icon: string; screen: string }>;
   stages(grade: number, category: string): string[];
+  practiceStages(grade: number, category: string): string[];
+  releasedGrade(grade: number): number; choiceCount(profile: SoundProfile): number;
   profile(grade: number, category: string, stage?: string): SoundProfile;
-  options(items: ListeningItem[], target: ListeningItem): ListeningItem[];
+  options(items: ListeningItem[], target: ListeningItem, count?: number): ListeningItem[];
 }
 export interface ListeningRequest { host: string; mode: ListeningMode; grade: number; category?: string; stage?: string }
 export interface ListeningChoice { value: Answer; kk: string; ru: string; icon?: string; angle: number; orbit: number; tilt: number }
-export type Feedback = 'prompt' | 'listening' | 'choose' | 'correct' | 'wrong' | 'error' | 'sample' | 'compare' | 'sampleError';
+export type Feedback = 'prompt' | 'listening' | 'choose' | 'silent' | 'correct' | 'wrong' | 'error' | 'sample' | 'compare' | 'sampleError';
 export interface ListeningSnapshot {
   request: ListeningRequest; profile: SoundProfile | null; locale: Locale; learner: string | null;
   state: LearningState; choices: ListeningChoice[]; target: Answer | null; round: number;
@@ -20,7 +22,10 @@ export interface ListeningSnapshot {
 interface Dependencies {
   player: ListeningPlayback; sounds: SoundLibrary; getLocale(): Locale; getLearner(): string | null;
   save(learner: string | null, grade: number, context: string, objective: string, result: Record<string, unknown>): boolean;
-  reward(): void;
+  /** Praises one answer; `next` runs when the learner closes the dialog. */
+  reward(next: () => void): void;
+  /** False when the shared error dialog is unavailable and the text must say it. */
+  wrong(): boolean;
 }
 
 export function createListeningStore(deps: Dependencies) {
@@ -42,7 +47,7 @@ export function createListeningStore(deps: Dependencies) {
     if (!session?.current) return [];
     const { request: { mode }, profile } = snapshot!;
     const same = (value: Answer, label: string, icon?: string) => ({ value, kk: label, ru: label, icon });
-    const available = profile ? deps.sounds.options(profile.items, session.current).map(item => ({ value: item.id, kk: item.kk!, ru: item.ru!, icon: item.icon }))
+    const available = profile ? deps.sounds.options(profile.items, session.current, deps.sounds.choiceCount(profile)).map(item => ({ value: item.id, kk: item.kk!, ru: item.ru!, icon: item.icon }))
       : mode === 'numbers' ? numbers.map(item => same(item.answer, String(item.answer)))
       : mode === 'dance' ? soundItems('dance').map(item => same(item.answer, item.label!, item.icon))
       : mode === 'count' ? [1, 2, 3].map(value => same(value, String(value), '👏'))
@@ -61,7 +66,6 @@ export function createListeningStore(deps: Dependencies) {
     snapshot.choices = choices();
     if (snapshot.state.complete) {
       snapshot.persisted = save();
-      if (!snapshot.profile) deps.reward();
     }
     publish();
   }
@@ -79,7 +83,7 @@ export function createListeningStore(deps: Dependencies) {
     }
   }
   function start(request: ListeningRequest) {
-    const profile = request.mode === 'recognition' ? deps.sounds.profile(request.grade, request.category!, request.stage) : null;
+    const profile = request.mode === 'recognition' ? deps.sounds.profile(deps.sounds.releasedGrade(request.grade), request.category!, request.stage) : null;
     const items = profile?.items || (request.mode === 'numbers' ? numbers : soundItems(request.mode as Exclude<ListeningMode, 'numbers' | 'recognition'>));
     cancel(); session = create<ListeningItem>(items);
     snapshot = { request: { ...request }, profile, learner: deps.getLearner(), locale: deps.getLocale(), state: session.state,
@@ -90,9 +94,12 @@ export function createListeningStore(deps: Dependencies) {
     if (!snapshot?.ready || snapshot.playing || !session || !snapshot.choices.some(choice => choice.value === value)) return;
     const verdict = session.answer(value, now);
     if (!verdict.accepted) return;
-    patch({ state: session.state, feedback: verdict.correct ? 'correct' : 'wrong' });
-    if (verdict.correct && snapshot.profile) { patch({ persisted: save() }); deps.reward(); }
+    if (!verdict.correct) { patch({ state: session.state, feedback: deps.wrong() ? 'silent' : 'wrong' }); return; }
+    patch({ state: session.state, feedback: 'correct' });
+    if (snapshot.profile) patch({ persisted: save() });
+    deps.reward(next);
   }
+  function next() { if (session?.next()) { prepareRound(); if (session.current) void listen(); } }
   async function compare(value: Answer) {
     if (!snapshot?.ready || snapshot.playing || snapshot.state.answered || snapshot.request.mode !== 'rhythm') return;
     const item = soundItems('rhythm').find(item => item.answer === value);
@@ -108,7 +115,7 @@ export function createListeningStore(deps: Dependencies) {
     start, listen, answer, compare, stop, close,
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    next() { if (session?.next()) { prepareRound(); if (session.current) void listen(); } },
+    next,
     restart() { if (session) { session.restart(); patch({ persisted: true }); prepareRound(); void listen(); } },
     setLocale(locale: Locale) { if (snapshot && snapshot.locale !== locale) { stop(); patch({ locale }); } },
     setStage(stage: string) { if (snapshot?.profile) start({ ...snapshot.request, stage }); },

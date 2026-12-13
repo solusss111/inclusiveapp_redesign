@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { acceptPraise, expect, test, type Page } from './fixtures';
 import type { TtsOptions, TtsResult } from '../src/features/practice/audio/types';
 
 type App = { showScreen(id: string): void; setLangProfile(locale: string): void; _activeAudios: HTMLAudioElement[] };
@@ -58,7 +58,7 @@ for (const locale of ['kk', 'ru']) test(`verb module retains both pictogram page
   expect(await page.evaluate(() => ['g2VerbState', 'g2VerbInit', 'g2VerbStopPlayback'].filter(name => name in window))).toEqual([]);
 });
 
-test('real Kazakh sentence recording unlocks the bank only at the end and awards ten coins once', async ({ page }) => {
+test('real Kazakh sentence recording unlocks the bank only at the end and is praised once', async ({ page }) => {
   await navigate(page); await page.locator('#g2VerbTabDrag').click(); await page.locator('#g2VerbStartDragBtn').click();
   await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
   await expect.poll(() => page.evaluate(() => (window as unknown as App)._activeAudios.some(audio => audio.src.includes('/sounds/kk-human/') && !audio.paused && audio.currentTime > 0))).toBe(true);
@@ -68,10 +68,9 @@ test('real Kazakh sentence recording unlocks the bank only at the end and awards
     await page.locator(`[data-verb-bank-id="${id}"]`).focus(); await page.keyboard.press('Enter');
     await page.locator(`[data-slot-index="${index}"]`).focus(); await page.keyboard.press('Space');
   }
-  await expect(page.locator('#rewardModal')).toHaveClass(/active/); await expect(page.locator('#coinCount')).toHaveText('10');
-  await page.locator('#rewardModal button').click(); await language(page, 'ru');
-  await expect(page.locator('#g2VerbDragStatus')).toContainText('Правильно'); await expect(page.locator('#coinCount')).toHaveText('10');
-  await navigate(page, 'sentenceModuleScreen'); await navigate(page); await expect(page.locator('#coinCount')).toHaveText('10');
+  await acceptPraise(page); await language(page, 'ru');
+  await expect(page.locator('#g2VerbDragStatus')).toContainText('Правильно'); await expect(page.locator('#rewardModal')).toBeHidden();
+  await navigate(page, 'sentenceModuleScreen'); await navigate(page); await expect(page.locator('#rewardModal')).toBeHidden();
   await expect(page.locator('#g2VerbStartDragBtn')).toHaveText('Далее'); await language(page, 'kk');
   await page.locator('#g2VerbStartDragBtn').click(); await expect(page.locator('#g2VerbRoundBadge')).not.toHaveText(round);
   await navigate(page, 'sentenceModuleScreen');
@@ -94,11 +93,11 @@ test('failed narration stays locked, retries the same Russian prompt and checks 
     await page.locator(`[data-verb-bank-id="${id}"]`).click(); await page.locator(`[data-slot-index="${index}"]`).click();
   }
   await expect(page.locator('#g2VerbDragStatus')).toContainText('Ошибка'); await expect(page.locator('.verb-drop-card')).toHaveCount(0);
-  await expect(page.locator('#coinCount')).toHaveText('0'); await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
+  await expect(page.locator('#rewardModal')).toBeHidden(); await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
   await page.locator('#g2VerbStartDragBtn').click(); await expect.poll(() => calls(page)).toHaveLength(3); await finish(page, 2);
   await expect(page.locator('.verb-bank-card').first()).toBeEnabled();
   for (const [index, id] of (await target(page, 'ru')).entries()) await page.locator(`[data-verb-bank-id="${id}"]`).dragTo(page.locator(`[data-slot-index="${index}"]`));
-  await expect(page.locator('#rewardModal')).toHaveClass(/active/); await expect(page.locator('#coinCount')).toHaveText('10');
+  await acceptPraise(page);
 });
 
 test('page narration is sequential and page changes or replacement cards cancel the old sequence', async ({ page }) => {
@@ -123,7 +122,7 @@ test('late sentence audio cannot unlock answers after language, tab, pagehide or
     if (change === 'pagehide') await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     if (change === 'navigation') { await navigate(page, 'sentenceModuleScreen'); await navigate(page); }
     await finish(page, index); await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
-    await expect(page.locator('#g2VerbDragStatus')).toContainText('Дослушайте'); await expect(page.locator('#coinCount')).toHaveText('0');
+    await expect(page.locator('#g2VerbDragStatus')).toContainText('Дослушайте');
   }
   await expect(page.locator('#rewardModal')).not.toHaveClass(/active/);
 });

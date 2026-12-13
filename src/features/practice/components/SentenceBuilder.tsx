@@ -14,15 +14,16 @@ export function SentenceBuilder({ snapshot, store }: { snapshot: SentenceSnapsho
     root.current?.querySelector<HTMLButtonElement>(`#sb-card-${focusCard.current}`)?.focus({ preventScroll: true });
     focusCard.current = null;
   }, [available, sentence]);
-  function move(id: number, toSentence: boolean) {
+  /** A press already has its sound; only a dropped card needs one here. */
+  function move(id: number, toSentence: boolean, dropped = false) {
     focusCard.current = id;
-    if (store.move(id, toSentence)) playPracticeClick(); else focusCard.current = null;
+    if (!store.move(id, toSentence)) focusCard.current = null; else if (dropped) playPracticeClick();
     setDragged(null);
   }
   function drop(event: DragEvent, toSentence: boolean) {
     event.preventDefault();
     const match = /^sb-card-(\d+)$/.exec(event.dataTransfer.getData('text/plain'));
-    if (match) move(Number(match[1]), toSentence);
+    if (match) move(Number(match[1]), toSentence, true);
     setDragged(null);
   }
   function card(id: number, inserted: boolean) {
@@ -59,10 +60,10 @@ export function SentenceBuilder({ snapshot, store }: { snapshot: SentenceSnapsho
             onClick={() => { if (status === 'playing') store.stop(); else void store.play(); }}>
             {status === 'playing' ? text('⏹ Тоқтату', '⏹ Остановить') : text('🔊 Оқу', '🔊 Читать')}
           </button>
-          <button type="button" id="sbReset" className="btn btn-secondary" onClick={() => { store.reset(); setDragged(null); playPracticeClick(); }}>{text('🔄 Қайталау', '🔄 Повторить')}</button>
+          <button type="button" id="sbReset" className="btn btn-secondary" onClick={() => { store.reset(); setDragged(null); }}>{text('🔄 Қайталау', '🔄 Повторить')}</button>
         </div>
       </div>
-      <button type="button" className="btn btn-secondary card-exercise-back" onClick={() => { playPracticeClick(); navigator.navigate('sentenceModuleScreen'); }}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
+      <button type="button" className="btn btn-secondary card-exercise-back" onClick={() => navigator.navigate('sentenceModuleScreen')}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
     </div>
   </div>;
 }

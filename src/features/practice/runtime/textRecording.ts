@@ -21,9 +21,9 @@ export function installTextRecording(navigator: ScreenNavigator, grades: GradeSt
   };
   const releaseGrade = grades.subscribe(sync);
   const hidden = () => { if (app.document.hidden) store.reset(); };
-  app.document.addEventListener('visibilitychange', hidden); app.addEventListener('pagehide', store.reset);
+  app.document.addEventListener('visibilitychange', hidden); app.addEventListener('pagehide', store.forget);
   return { store, dispose() {
     releaseNavigation(); releaseGrade(); store.close(); app.stopReading = previous;
-    app.document.removeEventListener('visibilitychange', hidden); app.removeEventListener('pagehide', store.reset);
+    app.document.removeEventListener('visibilitychange', hidden); app.removeEventListener('pagehide', store.forget);
   } };
 }

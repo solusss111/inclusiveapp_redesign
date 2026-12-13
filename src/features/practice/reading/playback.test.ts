@@ -37,6 +37,6 @@ it('cancels pending TTS when an alphabet recording starts and requests full play
   const letter = player.paths(['letter.mp3']);
   expect(app.appTts!.stop).toHaveBeenCalled();
   expect(app.appTts!.speakText).toHaveBeenCalledWith('Мама читает', 'ru-RU', expect.objectContaining({ waitUntilEnd: true }));
-  resolve({ ok: true }); expect(await spoken).toBe(false);
+  resolve({ ok: true }); expect(await spoken).toBe('error');
   expect(audios[0].pause).not.toHaveBeenCalled(); player.stop(); expect(await letter).toBe('cancelled');
 });

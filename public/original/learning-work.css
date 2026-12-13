@@ -52,3 +52,9 @@ body.theme-dark .learning-wrap { color:#eef4ff; background:rgba(29,44,61,.94); }
 .learning-stages button[aria-pressed="true"] { outline:3px solid #3568a6; }
 .recognition-screen .learning-wrap { margin:auto; padding:12px 8px 96px; }
 .recognition-screen .learning-wrap h2 { overflow-wrap:anywhere; }
+
+/* The live audio control anchors the answer wheel. */
+.screen .learning-wrap .exercise-orbit > .learning-orbit-listen > span { font-size:clamp(28px,10cqw,60px); line-height:1; }
+/* A finished series keeps the same central control, without the empty wheel. */
+.screen .learning-wrap .learning-complete-orbit { width:132px !important; height:132px !important; min-height:0 !important; padding:0 !important; aspect-ratio:1; }
+.screen .learning-wrap .learning-complete-orbit.radial-menu-container > .radial-center-btn { width:120px !important; height:120px !important; font-size:56px !important; }

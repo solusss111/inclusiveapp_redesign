@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createReadingStore, type ReadingIdentity, type ReadingRequest } from './store';
-import type { ReadingPlayback } from './playback';
+import type { ReadingPlayback, ReadingResult } from './playback';
 
 function deferred<T>() {
   let resolve!: (value: T) => void, reject!: (error: Error) => void;
@@ -9,7 +9,7 @@ function deferred<T>() {
 }
 function setup(mode: ReadingRequest['mode'] = 'syllables') {
   let owner: ReadingIdentity = { learner: 'first', grade: 0, locale: 'kk' };
-  const player = { play: vi.fn().mockResolvedValue(true), paths: vi.fn().mockResolvedValue('ended'), stop: vi.fn() } satisfies ReadingPlayback;
+  const player = { play: vi.fn().mockResolvedValue('ended'), paths: vi.fn().mockResolvedValue('ended'), stop: vi.fn() } satisfies ReadingPlayback;
   const save = vi.fn().mockReturnValue(true);
   const store = createReadingStore({ player, save, identity: () => owner });
   const request: ReadingRequest = { mode, host: 'reading', context: 'voice', returnScreen: 'voice' };
@@ -23,10 +23,10 @@ describe('reading session ownership', () => {
     const { store, player, save } = setup();
     await store.preset('ТА'); store.confirm();
     expect(store.getSnapshot()?.progress).toBe('listenFirst'); expect(save).not.toHaveBeenCalled();
-    const ended = deferred<boolean>(); player.play.mockReturnValueOnce(ended.promise);
+    const ended = deferred<ReadingResult>(); player.play.mockReturnValueOnce(ended.promise);
     const playing = store.play(0); store.confirm();
     expect(save).not.toHaveBeenCalled();
-    ended.resolve(true); await playing;
+    ended.resolve('ended'); await playing;
     expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ grade: 0, learner: 'first' }), 'voice', { listened: true, repeatedWithTeacher: false, sample: 'та' });
     store.confirm(); store.confirm();
     expect(save).toHaveBeenCalledTimes(2);
@@ -37,14 +37,14 @@ describe('reading session ownership', () => {
 
   it.each(['input', 'grade', 'locale', 'learner', 'close', 'stop'] as const)('ignores playback that finishes after %s changes', async change => {
     const { store, player, save, setOwner } = setup();
-    await store.preset('ТА'); const ended = deferred<boolean>(); player.play.mockReturnValueOnce(ended.promise);
+    await store.preset('ТА'); const ended = deferred<ReadingResult>(); player.play.mockReturnValueOnce(ended.promise);
     const playing = store.play(0);
     if (change === 'input') store.setInput('МА');
     else if (change === 'grade') setOwner({ grade: 1 });
     else if (change === 'locale') setOwner({ locale: 'ru' });
     else if (change === 'learner') setOwner({ learner: 'second' });
     else store[change]();
-    ended.resolve(true); await playing;
+    ended.resolve('ended'); await playing;
     expect(save).not.toHaveBeenCalled();
     expect(store.getSnapshot()?.playing).not.toBe(true);
     expect(store.getSnapshot()?.lastSample || '').toBe('');
@@ -91,10 +91,12 @@ describe('sentence pyramid', () => {
     expect(store.getSnapshot()?.rows).toEqual([['Бала'], ['Бала', 'кітап'], ['Бала', 'кітап', 'оқыды']]);
     expect(store.getSnapshot()?.status).toBe('');
   });
-  it('asks for a whole sentence when only one word is typed', () => {
-    const { store } = setup('sentences');
+  it('builds one row from a single word and says when a text has no recording', async () => {
+    const { store, player } = setup('sentences'); player.play.mockResolvedValueOnce('missing').mockResolvedValueOnce('error');
     store.preset('Бала');
-    expect(store.getSnapshot()).toMatchObject({ rows: [['Бала']], status: 'needsSentence' });
+    expect(store.getSnapshot()).toMatchObject({ rows: [['Бала']], status: '' });
+    await store.play(); expect(store.getSnapshot()).toMatchObject({ status: 'notRecorded', playing: false });
+    await store.play(); expect(store.getSnapshot()?.status).toBe('audioError');
     store.setInput('Бала ойнады'); expect(store.getSnapshot()?.status).toBe('');
   });
 });

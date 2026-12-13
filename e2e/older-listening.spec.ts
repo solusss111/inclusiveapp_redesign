@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { acceptPraise, expect, openEntry, test, type Page } from './fixtures';
 
 async function openLesson(page: Page, grade: 3 | 4, language: 'ru' | 'kk') {
   await page.addInitScript(lang => {
@@ -8,7 +8,7 @@ async function openLesson(page: Page, grade: 3 | 4, language: 'ru' | 'kk') {
   }, language);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator(`#gradePicker [data-destination="grade${grade}Menu"]`).click();
-  await page.locator(`#grade${grade}Menu [data-destination="g${grade}Task2"]`).click();
+  await openEntry(page, `g${grade}Task2`, grade === 3 ? 'speech' : 'comprehension', `grade${grade}Menu`);
   return page.locator(`#g${grade}Task2.active`);
 }
 
@@ -45,7 +45,7 @@ test('grade 3 intonations unlock only after their own completed recording and re
     heard.add(id);
     if (ix === 0) {
       await lesson.locator('[data-speech-answer]:not([data-speech-answer="' + id + '"])').first().click();
-      await expect(lesson.getByRole('status')).toContainText('ещё раз');
+      await expect(lesson.getByRole('status')).toContainText('Ошибка');
       await listen.click();
       await expect(answers.first()).toBeEnabled({ timeout: 20_000 });
       expect(played.at(-1)).toBe(source);
@@ -54,9 +54,7 @@ test('grade 3 intonations unlock only after their own completed recording and re
     await lesson.locator('[data-speech-answer="' + id + '"]').click();
     await expect(lesson.getByRole('status')).toContainText('Правильно');
     await expect(answers.first()).toBeDisabled();
-    const modal = page.locator('#rewardModal.active button').first();
-    if (await modal.isVisible()) await modal.click();
-    await lesson.locator('[data-speech-next]').click();
+    await acceptPraise(page);
     await expect(answers.first()).toBeDisabled();
   }
   expect(heard.size).toBe(3);
@@ -92,7 +90,7 @@ test('grade 4 classroom dialogue validates three local files and permits answers
   await expect(answers.first()).toBeEnabled();
   await page.screenshot({ path: info.outputPath('grade-4-dialogue-1280.png') });
   await lesson.getByRole('button', { name: /Артқа/ }).click();
-  await page.locator('#grade4Menu [data-destination="g4Task2"]').click();
+  await page.locator('[data-activity="g4Task2"]').click();
   await expect(listen).toBeEnabled();
   await expect(answers.first()).toBeDisabled();
 });
@@ -113,8 +111,8 @@ test('grade 2 isolates duration, loudness and number of actual recorded claps', 
     };
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('#gradePicker [data-destination="grade2Menu"]').click();
-  await page.locator('#grade2Menu [data-destination="g2Task5"]').click();
+  // The class 2 menu repeats the shared 0–1 programme; this lesson has no entry there.
+  await page.evaluate(() => (window as unknown as { showScreen(id: string): void }).showScreen('g2Task5'));
   const lesson = page.locator('#g2Task5'), pick = lesson.locator('select');
   const answers = lesson.locator('section:visible [data-speech-answer]');
   const listen = lesson.locator('section:visible [data-speech-play]');
@@ -132,9 +130,7 @@ test('grade 2 isolates duration, loudness and number of actual recorded claps', 
     const count = source.split('/').pop()![0]; counts.add(count);
     await lesson.locator('[data-mode="claps"] [data-speech-answer="' + count + '"]').click();
     await expect(lesson.locator('#g2Feedback-claps')).toContainText('Правильно');
-    const modal = page.locator('#rewardModal.active button').first();
-    if (await modal.isVisible()) await modal.click();
-    await lesson.locator('[data-mode="claps"] [data-speech-next]').click();
+    await acceptPraise(page);
   }
   expect([...counts].sort()).toEqual(['5','6','7']);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eduCorex.learning.v1:guest') || '{}'));
@@ -154,7 +150,7 @@ test('grade 4 recording gives teacher control over the result and revokes the sa
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('#gradePicker [data-destination="grade4Menu"]').click();
-  await page.locator('#grade4Menu [data-destination="g4Task3"]').click();
+  await openEntry(page, 'g4Task3', 'comprehension', 'grade4Menu');
   const lesson = page.locator('#g4Task3'), start = lesson.locator('#readBtn'), confirm = lesson.locator('#g4ReadingConfirmed');
   const preview = lesson.locator('#g4ReadingPreview');
   await start.click();
@@ -174,8 +170,7 @@ test('grade 4 recording gives teacher control over the result and revokes the sa
   await confirm.click();
   await expect(lesson.getByRole('status')).toContainText('Педагог подтвердил');
   await expect(confirm).toBeDisabled();
-  const modal = page.locator('#rewardModal.active button').first();
-  if (await modal.isVisible()) await modal.click();
+  await acceptPraise(page);
   await lesson.getByRole('button', { name: /Назад/ }).click();
   await expect(preview).toHaveCount(0);
 });

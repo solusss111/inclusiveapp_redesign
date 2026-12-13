@@ -6,10 +6,10 @@ import type { GradeStore } from '../menus/gradeStore';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
-export function installVowelPractice(navigator: ScreenNavigator, grades: GradeStore, stopContent: () => void, app = window as AudioWindow) {
+export function installVowelPractice(navigator: ScreenNavigator, grades: GradeStore, stopContent: () => void, app = window as AudioWindow & { playError?(): void }) {
   const store = createVowelStore({
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
-    player: createCardPlayback(app, stopContent),
+    player: createCardPlayback(app, stopContent), error: () => app.playError?.(),
   });
   const previousStop = app.stopVowelPractice;
   app.stopVowelPractice = store.stop;

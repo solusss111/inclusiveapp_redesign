@@ -1,11 +1,10 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { TopControls } from './TopControls';
-import { coinStore } from '../rewards/runtime';
 import { usePracticeTheme } from '../hooks/usePracticeTheme';
 
 afterEach(() => {
-  cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers();
+  cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   localStorage.clear(); document.body.innerHTML = ''; document.body.className = '';
 });
 
@@ -29,36 +28,6 @@ it('restores theme and synchronizes both React switches', () => {
   expect(topToggle).toBeChecked();
   expect(document.body).toHaveClass('theme-dark');
   expect(localStorage.getItem('theme')).toBe('dark');
-});
-
-it('renders coin snapshots, restarts reward feedback and cleans up timers', () => {
-  vi.useFakeTimers();
-  const snapshot = vi.spyOn(coinStore, 'getSnapshot').mockReturnValue({ total: 7, version: 0 });
-  let notify = () => {};
-  const unsubscribe = vi.fn();
-  vi.spyOn(coinStore, 'subscribe').mockImplementation(listener => { notify = listener; return unsubscribe; });
-  const { container, unmount } = render(<TopControls locale="kk" />);
-  const coins = container.querySelector('#coinCount')!;
-  expect(coins).toHaveTextContent('7');
-  function reward(amount: number) {
-    act(() => {
-      snapshot.mockReturnValue({ total: amount, version: amount });
-      notify();
-    });
-  }
-  reward(17);
-  expect(coins).toHaveTextContent('17');
-  expect(coins).toHaveStyle({ transform: 'scale(1.5)' });
-  act(() => vi.advanceTimersByTime(200));
-  reward(27);
-  act(() => vi.advanceTimersByTime(100));
-  expect(coins).toHaveStyle({ transform: 'scale(1.5)' });
-  act(() => vi.advanceTimersByTime(200));
-  expect(coins).toHaveStyle({ transform: 'scale(1)' });
-  reward(37);
-  unmount();
-  expect(vi.getTimerCount()).toBe(0);
-  expect(unsubscribe).toHaveBeenCalledOnce();
 });
 
 it('changes language and has no profile button', () => {

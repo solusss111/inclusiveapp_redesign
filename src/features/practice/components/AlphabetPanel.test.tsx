@@ -23,6 +23,12 @@ describe('React alphabet', () => {
     expect(document.body).not.toHaveClass('alippe-focus-active'); expect(header).toHaveFocus();
     await click(header); view.cleanup(); expect(document.body).not.toHaveClass('alippe-focus-active'); expect(view.audio.stop).toHaveBeenCalled();
   });
+  it('folds into a strip and remembers the choice', async () => {
+    const first = setup(); await click(screen.getByRole('button', { name: 'Әліппені жасыру' }));
+    expect(screen.getByRole('button', { name: 'Әліппені көрсету' })).toHaveAttribute('aria-expanded', 'false'); first.cleanup();
+    const second = setup('ru'); expect(screen.getByRole('complementary')).toHaveClass('alippe-collapsed');
+    await click(screen.getByRole('button', { name: 'Показать азбуку' })); expect(screen.getByRole('complementary')).not.toHaveClass('alippe-collapsed'); second.cleanup();
+  });
   it('opens Russian word examples with keyboard dismissal, focus trapping and audio cancellation', async () => {
     const view = setup('ru');
     const letter = screen.getByRole('button', { name: 'А — Арбуз' }); letter.focus(); await click(letter);

@@ -1,0 +1,92 @@
+/*
+ * Desktop and laptop fit. The container keeps 20px above and below every screen,
+ * so a screen sized as the whole viewport always scrolled by 40px.
+ */
+@media (min-width: 769px) {
+  :root { --fit-height: calc(100dvh - 40px); }
+
+  .screen > .task-flex-container[style*="100vh"],
+  .reading-screen { height: var(--fit-height) !important; }
+
+  .alippe-panel,
+  .alippe-panel.alippe-focus-mode { height: calc(var(--fit-height) - 20px) !important; }
+
+  /* A fixed 680px alphabet left about half of a laptop screen for the task. */
+  .alippe-panel:not(.alippe-collapsed):not(.alippe-focus-mode) {
+    flex: 0 0 clamp(260px, 30vw, 600px);
+    width: auto !important;
+    max-width: 40%;
+  }
+
+  :is(#g0TaskRepeatRhythm, #g0TynysByOneBreath).screen,
+  .voice-mode-layout,
+  .vowel-practice-layout { min-height: var(--fit-height); }
+
+  .curriculum-screen {
+    min-height: var(--fit-height);
+    padding-block: 24px;
+  }
+  .curriculum-panel .curriculum-actions { margin-block: 12px; }
+  .curriculum-panel :is(.curriculum-pair-tools, .curriculum-support, .curriculum-feedback) { margin-block: 8px; }
+
+  /* These paddings clear the phone bar, which is hidden here. */
+  .learning-wrap,
+  .recognition-screen .learning-wrap { padding-bottom: 12px; }
+  .learning-wrap .learning-actions { margin-block: 10px; }
+  .art-module-wrap { padding-block: 24px; }
+
+  /* Orbits take the height that is left, not a fixed square. */
+  .screen .exercise-orbit.radial-menu-container {
+    max-width: min(540px, max(300px, calc(100dvh - 320px)));
+    margin: 12px auto !important;
+  }
+  .learning-wrap:has(> .learning-stages) > .exercise-orbit.radial-menu-container {
+    max-width: min(540px, max(300px, calc(100dvh - 395px)));
+  }
+  #voiceGameContainer {
+    max-width: min(600px, max(300px, calc(100dvh - 370px)));
+    margin: 12px auto !important;
+  }
+  #g0Task2 #voiceFeedback { margin-block: 8px; }
+  #g0TaskSyllables .task-content-wrapper { padding-block: 12px !important; }
+  #g0TaskSyllables .task-box { margin-block: 0 !important; }
+  #g0TaskSyllables .letter-circle-container {
+    max-width: min(650px, max(300px, calc(100dvh - 345px))) !important;
+    margin: 12px auto !important;
+  }
+}
+
+/* Short laptop screens: pictures follow the height of the window. */
+@media (min-width: 769px) and (max-height: 1100px) {
+  .art-module-header { margin-bottom: 12px; }
+  .art-module-header h2 { font-size: clamp(24px, 3vw, 34px); margin: 2px 0 4px; }
+  .art-module-tabs { margin-bottom: 12px; }
+  .art-module-stage { aspect-ratio: auto; height: clamp(200px, calc(100dvh - 500px), 460px); }
+  .art-module-guide { contain: size; overflow-y: auto; padding: 16px 20px; }
+  .art-module-guide h3 { margin: 8px 0 4px; font-size: 23px; }
+  .art-module-controls { margin-top: 12px; padding: 8px 14px; }
+}
+
+/* Picture games on short, wide screens: the picture beside the question. */
+@media (min-width: 1000px) and (max-height: 1100px) {
+  .qsa-root .qsa-shell:has(> .qsa-scene),
+  .asg-root .asg-panel:has(> .asg-scene) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: repeat(9, auto) 1fr;
+    column-gap: 24px;
+    align-items: start;
+    padding-block: 16px;
+  }
+  .qsa-shell:has(> .qsa-scene) > *,
+  .asg-panel:has(> .asg-scene) > * { grid-column: 2; }
+  .qsa-shell > .qsa-scene,
+  .asg-panel > .asg-scene { grid-column: 1; grid-row: 1 / span 10; align-self: center; max-height: none; }
+}
+
+/* The way back follows the answer controls and never covers «Қайта бастау». */
+#sentenceBuilderScreen .task-content-wrapper > .btn-secondary {
+  position: static !important;
+  align-self: flex-start;
+  margin-top: 16px;
+}

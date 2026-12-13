@@ -34,8 +34,8 @@ test('math requires full real playback and rewards one answer', async ({ page })
   await page.locator(`#g2Task4 [data-speech-answer="${answer}"]`).click();
   await expect(page.locator('#rewardModal')).toBeVisible();
   await page.locator('#rewardModal button').click();
+  // Closing the praise opens the next question.
   await expect(page.locator('#g2Task4 [data-speech-answer]').first()).toBeDisabled();
-  await page.locator('#g2Task4 [data-speech-next]').click();
   await expect(page.locator('#g2Task4 [data-speech-play]')).toBeEnabled(); expect(errors).toEqual([]);
 });
 test('synthesized choices stop with global audio and recover without unlocking an unheard answer', async ({ page }) => {

@@ -8,7 +8,7 @@ export interface ListeningPlayback {
 }
 
 /** Each attempt owns its media, timer and cancellation, including a pending play/resume. */
-export function createListeningPlayback(app: AudioWindow): ListeningPlayback {
+export function createListeningPlayback(app: AudioWindow, stallMs = 60_000): ListeningPlayback {
   let cancel: (() => void) | null = null;
   function stop() { cancel?.(); }
   function file(path: string) {
@@ -19,6 +19,7 @@ export function createListeningPlayback(app: AudioWindow): ListeningPlayback {
       const finish = (error?: Error) => {
         if (settled) return;
         settled = true; cancelled = Boolean(error); app.clearTimeout(timer);
+        audio.removeEventListener('timeupdate', moved);
         audio.removeEventListener('ended', ended); audio.removeEventListener('error', failed); audio.removeEventListener('pause', paused);
         if (cancel === abort) cancel = null;
         if (error) { audio.pause(); audio.currentTime = 0; reject(error); } else resolve();
@@ -26,8 +27,16 @@ export function createListeningPlayback(app: AudioWindow): ListeningPlayback {
       const ended = () => finish(), failed = () => finish(new Error('Audio unavailable'));
       const paused = () => { if (!audio.ended) finish(new Error('Audio interrupted')); };
       const abort = () => finish(new Error('Cancelled'));
-      const timer = app.setTimeout(() => finish(new Error('Audio timeout')), 60_000);
+      // A recording may be long, but it must keep moving.
+      let position = audio.currentTime;
+      const watch = () => app.setTimeout(() => finish(new Error('Audio timeout')), stallMs);
+      const moved = () => {
+        if (audio.currentTime <= position) return;
+        position = audio.currentTime; app.clearTimeout(timer); timer = watch();
+      };
+      let timer = watch();
       cancel = abort;
+      audio.addEventListener('timeupdate', moved);
       audio.addEventListener('ended', ended); audio.addEventListener('error', failed); audio.addEventListener('pause', paused);
       try {
         void audio.play().then(() => { if (cancelled) { audio.pause(); audio.currentTime = 0; } }, error => finish(error));
@@ -42,25 +51,36 @@ export function createListeningPlayback(app: AudioWindow): ListeningPlayback {
       if (!Context || !stimulus.length) { reject(new Error('Audio unavailable')); return; }
       const ctx = new Context();
       const nodes: AudioNode[] = [];
-      let settled = false;
-      let endTimer: number | undefined;
+      let settled = false, started = false, remaining = stimulus.length;
       const finish = (error?: Error) => {
         if (settled) return;
-        settled = true; app.clearTimeout(timeout); app.clearTimeout(endTimer);
+        settled = true; app.clearTimeout(timeout);
+        ctx.removeEventListener('statechange', stateChanged);
         if (cancel === abort) cancel = null;
         nodes.forEach(node => node.disconnect());
-        void ctx.close().catch(() => {});
+        if (ctx.state !== 'closed') void ctx.close().catch(() => {});
         if (error) reject(error); else resolve();
       };
       const abort = () => finish(new Error('Cancelled'));
-      const timeout = app.setTimeout(() => finish(new Error('Audio timeout')), 60_000);
+      // A silent browser may suspend the context; only the audio engine can confirm playback.
+      const stateChanged = () => { if (started && ctx.state !== 'running') finish(new Error('Audio interrupted')); };
+      const ended = () => {
+        if (ctx.state !== 'running') finish(new Error('Audio interrupted'));
+        else if (--remaining === 0) finish();
+      };
+      const end = Math.max(...stimulus.map(event => event.start + event.duration));
+      const timeout = app.setTimeout(() => finish(new Error('Audio timeout')), (end + 5) * 1000);
       cancel = abort;
+      ctx.addEventListener('statechange', stateChanged);
       void ctx.resume().then(() => {
         if (settled) return;
+        if (ctx.state !== 'running') throw new Error('Audio unavailable');
+        started = true;
         const start = ctx.currentTime + .05;
         for (const event of stimulus) {
           const oscillator = ctx.createOscillator(), gain = ctx.createGain();
           nodes.push(oscillator, gain);
+          oscillator.addEventListener('ended', ended, { once: true });
           oscillator.frequency.value = event.frequency;
           gain.gain.setValueAtTime(0, start + event.start);
           gain.gain.linearRampToValueAtTime(.12, start + event.start + .01);
@@ -69,8 +89,6 @@ export function createListeningPlayback(app: AudioWindow): ListeningPlayback {
           oscillator.connect(gain).connect(ctx.destination);
           oscillator.start(start + event.start); oscillator.stop(start + event.start + event.duration);
         }
-        const end = Math.max(...stimulus.map(event => event.start + event.duration));
-        endTimer = app.setTimeout(() => finish(), (end + .1) * 1000);
       }).catch(error => finish(error));
     });
   }

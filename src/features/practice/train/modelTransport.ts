@@ -21,8 +21,8 @@ export function createModelTransport(env: TransportEnvironment) {
     create(): ModelWorker {
       if (!dedicatedOnly && typeof env.SharedWorker === 'function') {
         try {
-          const options: WorkerOptions & { extendedLifetime: boolean } = { type: 'module', name: 'corex-phoneme-v8', extendedLifetime: true };
-          const shared = new env.SharedWorker(url('phoneme-shared-worker.js?v=2'), options), port = shared.port;
+          const options: WorkerOptions & { extendedLifetime: boolean } = { type: 'module', name: 'corex-phoneme-v9', extendedLifetime: true };
+          const shared = new env.SharedWorker(url('phoneme-shared-worker.js?v=3'), options), port = shared.port;
           const client: ModelWorker = {
             shared: true, onmessage: null, onerror: null,
             postMessage: (message, transfer) => port.postMessage(message, transfer),
@@ -34,7 +34,7 @@ export function createModelTransport(env: TransportEnvironment) {
           port.start(); return client;
         } catch { dedicatedOnly = true; }
       }
-      return new env.Worker(url('phoneme-worker.js?v=8'), { type: 'module' }) as ModelWorker;
+      return new env.Worker(url('phoneme-worker.js?v=9'), { type: 'module' }) as ModelWorker;
     },
   };
 }

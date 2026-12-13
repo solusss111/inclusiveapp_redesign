@@ -77,6 +77,18 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </section>
 <section id="curriculumPractice" className={"screen curriculum-screen" + (active === "curriculumPractice" ? " active" : "")} data-i18n-managed="true">
 </section>
+<section id="g0SentenceEkpin" className={"screen curriculum-screen" + (active === "g0SentenceEkpin" ? " active" : "")} data-i18n-managed="true">
+</section>
+<section id="g2MathMisaldary" className={"screen curriculum-screen" + (active === "g2MathMisaldary" ? " active" : "")} data-i18n-managed="true">
+</section>
+<section id="g0TaskDybysAzhyratu" className={"screen curriculum-screen" + (active === "g0TaskDybysAzhyratu" ? " active" : "")} data-i18n-managed="true">
+</section>
+<section id="g2Punctuation" className={"screen curriculum-screen" + (active === "g2Punctuation" ? " active" : "")} data-i18n-managed="true">
+</section>
+<section id="speechPyramids" className={"screen curriculum-screen" + (active === "speechPyramids" ? " active" : "")} data-i18n-managed="true">
+</section>
+<section id="g3SingerVoices" className={"screen curriculum-screen" + (active === "g3SingerVoices" ? " active" : "")} data-i18n-managed="true">
+</section>
 <div id="grade0Menu" className={"screen" + (active === "grade0Menu" ? " active" : "")}>
 {/* Layout lives in junior/junior.css: alphabet column, top bar and the class map. */}
 <div className="task-flex-container junior-layout">
@@ -121,22 +133,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 </div>
 <div id="g0DauyspTask1" className={"screen" + (active === "g0DauyspTask1" ? " active" : "")} data-i18n-managed="true">
-<div className="task-flex-container voice-mode-layout">
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper voice-mode-content" data-voice-mode-root="">
-</div>
-</div>
-</div>
-<div id="g0DauyspTask2" className={"screen" + (active === "g0DauyspTask2" ? " active" : "")} data-i18n-managed="true">
-<div className="task-flex-container voice-mode-layout">
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper voice-mode-content" data-voice-mode-root="">
-</div>
-</div>
-</div>
-<div id="g0DauyspTask3" className={"screen" + (active === "g0DauyspTask3" ? " active" : "")} data-i18n-managed="true">
 <div className="task-flex-container voice-mode-layout">
 <div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
 </div>
@@ -196,8 +192,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 <div id="g0Task2" className={"screen" + (active === "g0Task2" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
 <div className="task-flex-container">
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
 <div data-train-root="">
 </div>
 </div>

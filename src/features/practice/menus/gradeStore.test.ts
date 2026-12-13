@@ -13,14 +13,12 @@ describe('grade selection', () => {
     expect(store.getSnapshot()).toMatchObject({ current: 1, junior: 1 });
   });
 
-  it('only resets the voice menu when entering from the junior main menu', () => {
+  it('opens a class directly from a link or the catalog and ignores unknown classes', () => {
     const store = createGradeStore();
-    store.prepare({ from: 'grade0Menu', to: 'grade0DauyspenmMenu' });
-    expect(store.getSnapshot().voiceEntry).toBe(1);
-    store.prepare({ from: 'g0DauyspTask2', to: 'grade0DauyspenmMenu' });
-    expect(store.getSnapshot().voiceEntry).toBe(1);
-    store.prepare({ from: 'grade0Menu', to: 'grade0DauyspenmMenu' });
-    expect(store.getSnapshot().voiceEntry).toBe(2);
+    store.select(4); expect(store.getSnapshot()).toEqual({ current: 4, junior: 0 });
+    store.select(1); expect(store.getSnapshot()).toEqual({ current: 1, junior: 1 });
+    for (const value of [5, -1, 1.5, NaN]) store.select(value);
+    expect(store.getSnapshot()).toEqual({ current: 1, junior: 1 });
   });
 
   it('keeps unchanged snapshots stable and removes subscriptions', () => {

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { acceptPraise, expect, test } from './fixtures';
 
 type ListeningProbe = Window & {
   practiceListening: { open(mode: string): void };
@@ -45,9 +45,8 @@ test('React listening keeps the question on language change and ignores media fr
   });
   await expect(choices.first()).toBeEnabled();
   await lesson.locator(`[data-answer="${target}"]`).click();
-  await expect(lesson.getByRole('button', { name: 'Далее', exact: true })).toBeEnabled();
   await expect(choices.first()).toBeDisabled();
-  await lesson.getByRole('button', { name: 'Далее', exact: true }).click();
+  await acceptPraise(page);
   await expect(choices.first()).toBeDisabled();
   await lesson.getByRole('button', { name: /Назад/ }).click();
   await expect(lesson.locator('.learning-wrap')).toHaveCount(0);

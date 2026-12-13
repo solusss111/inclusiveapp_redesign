@@ -16,13 +16,17 @@ function setup() {
     pause = vi.fn(() => { this.paused = true; this.dispatchEvent(new Event('pause')); });
     constructor(public src: string) { super(); audios.push(this); }
   }
-  class FakeContext {
-    currentTime = 0; destination = {}; pending = deferred();
-    resume = vi.fn(() => this.pending.promise);
+  class FakeContext extends EventTarget {
+    state = 'suspended'; currentTime = 0; destination = {}; pending = deferred();
+    resume = vi.fn(() => this.pending.promise.then(() => { this.state = 'running'; }));
+    oscillators: EventTarget[] = [];
     close = vi.fn(() => Promise.resolve());
-    createOscillator = vi.fn(() => ({ frequency: { value: 0 }, connect: (node: unknown) => node, start: vi.fn(), stop: vi.fn(), disconnect: vi.fn() }));
+    createOscillator = vi.fn(() => {
+      const node = Object.assign(new EventTarget(), { frequency: { value: 0 }, connect: (next: unknown) => next, start: vi.fn(), stop: vi.fn(), disconnect: vi.fn() });
+      this.oscillators.push(node); return node;
+    });
     createGain = vi.fn(() => ({ gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() }, connect: vi.fn(), disconnect: vi.fn() }));
-    constructor() { contexts.push(this); }
+    constructor() { super(); contexts.push(this); }
   }
   const app = { Audio: FakeAudio, AudioContext: FakeContext, setTimeout: window.setTimeout.bind(window), clearTimeout: window.clearTimeout.bind(window) } as unknown as AudioWindow;
   return { player: createListeningPlayback(app), audios, contexts };
@@ -66,11 +70,20 @@ describe('listening playback lifetime', () => {
     const { player, contexts } = setup(), events = [{ start: 0, duration: .8, frequency: 440 }];
     const pending = player.events(events), cancelled = expect(pending).rejects.toThrow('Cancelled');
     player.stop(); await cancelled;
-    contexts[0].pending.resolve(); await Promise.resolve();
+    contexts[0].pending.resolve(); await vi.advanceTimersByTimeAsync(0);
     expect(contexts[0].createOscillator).not.toHaveBeenCalled(); expect(contexts[0].close).toHaveBeenCalledTimes(1);
-    const playing = player.events(events); contexts[1].pending.resolve(); await Promise.resolve();
+    const playing = player.events(events); contexts[1].pending.resolve(); await vi.advanceTimersByTimeAsync(0);
     expect(contexts[1].createOscillator).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(900); await playing;
+    contexts[1].oscillators[0].dispatchEvent(new Event('ended')); await playing;
+    expect(contexts[1].close).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
+  });
+  it('never reports a suspended or stuck tone as heard', async () => {
+    const { player, contexts } = setup(), events = [{ start: 0, duration: .8, frequency: 440 }];
+    const suspended = expect(player.events(events)).rejects.toThrow('Audio interrupted');
+    contexts[0].pending.resolve(); await vi.advanceTimersByTimeAsync(0);
+    contexts[0].state = 'suspended'; contexts[0].dispatchEvent(new Event('statechange')); await suspended;
+    const stuck = expect(player.events(events)).rejects.toThrow('Audio timeout');
+    contexts[1].pending.resolve(); await vi.advanceTimersByTimeAsync(5800); await stuck;
     expect(contexts[1].close).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
   });
 });

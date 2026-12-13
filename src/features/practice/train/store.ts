@@ -1,7 +1,6 @@
 import type { CardIdentity } from '../cards/content';
 import type { AlphabetAudio } from '../runtime/reading';
-import { targets } from './assessment';
-import { nextLetters } from './menu';
+import { isVowel, nextLetters } from './menu';
 import type { SessionOptions, TrainMode, TrainProgress, TrainSession, Verdict } from './types';
 
 export type TrainStatus = 'idle' | 'selected' | 'loading' | 'requesting' | 'listening' | 'checking' | 'arriving' | 'complete' | 'incorrect' | 'error' | 'stopped';
@@ -47,7 +46,7 @@ export function createTrainStore(deps: Dependencies) {
       progress: 0, evidence: null, result: null, error: null, preview: 'idle' });
   }
   async function select(letter: string) {
-    if (!state.active || disposed || isBusy(state.status) || !targets[letter]) return;
+    if (!state.active || disposed || isBusy(state.status) || !isVowel(letter)) return;
     cancel(); const token = generation, previewToken = previewVersion;
     set({ selected: letter, expanded: false, status: 'selected', progress: 0, evidence: null, result: null, error: null, preview: 'playing' });
     try {

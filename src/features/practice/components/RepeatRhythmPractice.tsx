@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigator } from '../navigation/navigationContext';
+import { classContext } from '../learning/content';
+import { deviceNote } from '../learning/taskState';
 import { freeSpan, rhythmCopy, rhythmLevels, rhythmPads, rhythmSpan, usedRhythmPads, type RhythmBeat, type RhythmPad } from '../repeatRhythm/content';
 import type { RhythmStore } from '../repeatRhythm/store';
 import '../repeatRhythm/rhythm.css';
@@ -37,6 +39,7 @@ function RhythmExercise({ store }: { store: RhythmStore }) {
       if (pad !== undefined && enabled) { event.preventDefault(); store.tap(pad); }
     }}>
     <div className="rhythm-heading"><h2 id="rhythmTitle">{copy.title}</h2><button type="button" className="rhythm-back" onClick={() => navigator.navigate('grade0SoundsMenu')}>{copy.back}</button></div>
+    <p className="rhythm-context">{classContext(state.grade, state.locale)} · {deviceNote(state.saved, state.locale)}</p>
     <p className="rhythm-hint">{copy.hint}</p>
     <div className="rhythm-toolbar">
       <nav className="rhythm-levels" aria-label={copy.levels}>{[...rhythmLevels.map((_, i) => i), -1].map(level => <button key={level} type="button"

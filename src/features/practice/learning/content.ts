@@ -1,6 +1,21 @@
 import type { LessonItem } from './session';
 
 export type Locale = 'kk' | 'ru';
+/** Grades 0 and 1 share one section, so the interface names them together. */
+export function classContext(grade: number, locale: Locale) {
+  if (grade < 2) return locale === 'ru' ? 'Общий раздел: 0–1' : 'Ортақ бөлім: 0–1';
+  return locale === 'ru' ? `Класс ${grade}` : `${grade}-сынып`;
+}
+// Programme links: listening table 5 (pp. 25–26) and table 7 (p. 29). They say what a task practises, not that it is approved.
+const objectiveLinks: Record<number, Record<string, [string, string][]>> = {
+  0: { count: [['0.1.1.4', 'partial']], rhythm: [['0.1.1.6', 'supporting']], tempo: [['0.1.1.11', 'supporting']], pitch: [['0.1.1.13', 'direct']],
+    dance: [['0.1.1.7', 'direct'], ['0.1.1.3', 'partial']], 'repeat-rhythm': [['0.1.1.6', 'supporting']] },
+  1: { count: [['1.1.1.4', 'partial']], rhythm: [['1.1.1.3', 'supporting']], pitch: [['1.1.1.6', 'direct']],
+    dance: [['1.1.1.3', 'partial']], 'repeat-rhythm': [['1.1.1.3', 'supporting']] },
+};
+export function listeningObjectives(sourceGrade: number, mode: string) {
+  return (objectiveLinks[sourceGrade]?.[mode] ?? []).map(([code, coverage]) => ({ table: sourceGrade === 0 ? 5 : 7, code, coverage }));
+}
 export type SoundMode = 'count' | 'pitch' | 'tempo' | 'rhythm' | 'dance';
 export type ListeningMode = 'numbers' | SoundMode | 'recognition';
 export interface SoundEvent { start: number; duration: number; frequency: number }

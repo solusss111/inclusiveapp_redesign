@@ -10,7 +10,6 @@ export function installPracticeVerbs(navigator: ScreenNavigator, grades: GradeSt
   const player = createCardPlayback(app, stopContent, { exactMatch: true });
   const store = createVerbStore({ player,
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
-    // The shared React reward modal awards ten coins.
     reward: () => app.showReward?.(), error: () => app.playError?.(),
   });
   const releaseNavigation = navigator.register({ name: 'react-verbs', leave: store.close,

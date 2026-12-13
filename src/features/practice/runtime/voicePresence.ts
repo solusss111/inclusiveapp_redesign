@@ -8,12 +8,13 @@ import { saveLearningProgress } from '../learning/progress';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
 export function installVoicePresence(navigator: ScreenNavigator, grades: GradeStore,
-  audio: { stopContentPlayback(): void; stopAllAppAudio(): void }, app = window as AudioWindow) {
+  audio: { stopContentPlayback(): void; stopAllAppAudio(): void }, app = window as AudioWindow & { showReward?(next?: () => void): void; playError?(): void }) {
   const video = createPresencePlayer(app, audio.stopContentPlayback), recorder = createTeacherRecorder(app);
   const store = createPresenceStore({
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
     player: video, recorder, prepareCapture: audio.stopAllAppAudio,
     save(owner, result) { return saveLearningProgress(app.localStorage, owner.learner, owner.grade, 'listening', 'voice-presence', { ...result }); },
+    reward: next => app.showReward?.(next), error: () => app.playError?.(),
   });
   const previousStop = app.stopVoicePresence;
   app.stopVoicePresence = store.stop;

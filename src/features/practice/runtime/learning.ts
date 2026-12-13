@@ -1,8 +1,8 @@
 import * as session from '../learning/session';
-import { numbers, pairs, soundItems, type ListeningMode } from '../learning/content';
+import { listeningObjectives, numbers, pairs, soundItems, type ListeningMode } from '../learning/content';
 import { createListeningPlayback } from '../learning/playback';
 import { createListeningStore, type SoundLibrary } from '../learning/listeningStore';
-import { saveLearningProgress } from '../learning/progress';
+import { saveLearningProgress, type ProgressScope } from '../learning/progress';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import type { AudioWindow } from '../audio/types';
@@ -10,27 +10,29 @@ import type { AudioWindow } from '../audio/types';
 type LearningWindow = AudioWindow & {
   CorexGradeSounds: SoundLibrary;
   CorexGrades?: { current: number };
+  showWrongAnswer?(returnTo?: string): void;
   CorexLearning?: unknown;
-  practiceListening?: { open(mode: Exclude<ListeningMode, 'recognition'>): void; saveProgress(grade: number, context: string, objective: string, result: Record<string, unknown>): boolean };
-  showReward?(): void;
+  practiceListening?: { open(mode: Exclude<ListeningMode, 'recognition'>): void; saveProgress(grade: number, context: string, objective: string, result: Record<string, unknown>, scope?: ProgressScope): boolean };
+  showReward?(next?: () => void): void;
 };
 
 export function installPracticeLearning(navigator: ScreenNavigator, app = window as LearningWindow) {
   const previousLearning = app.CorexLearning, previousListening = app.practiceListening;
-  app.CorexLearning = { ...session, numbers, pairs, soundItems };
-  const save = (learner: string | null, grade: number, context: string, objective: string, result: Record<string, unknown>) => {
-    try { return saveLearningProgress(app.localStorage, learner, grade, context, objective, result); } catch { return false; }
+  app.CorexLearning = { ...session, numbers, pairs, soundItems, listeningObjectives };
+  const save = (learner: string | null, grade: number, context: string, objective: string, result: Record<string, unknown>, scope?: ProgressScope) => {
+    try { return saveLearningProgress(app.localStorage, learner, grade, context, objective, result, scope); } catch { return false; }
   };
   const store = createListeningStore({
     player: createListeningPlayback(app), sounds: app.CorexGradeSounds, getLocale: getPracticeLocale,
-    getLearner: () => null, save, reward: () => app.showReward?.(),
+    getLearner: () => null, save, reward: next => { if (app.showReward) app.showReward(next); else next(); },
+    wrong() { app.showWrongAnswer?.('.learning-orbit-listen'); return Boolean(app.showWrongAnswer); },
   });
   app.practiceListening = {
     open(mode) {
       navigator.navigate('learningPracticeScreen');
       store.start({ host: 'learningPracticeScreen', mode, grade: app.CorexGrades?.current ?? 0 });
     },
-    saveProgress: (grade, context, objective, result) => save(null, grade, context, objective, result),
+    saveProgress: (grade, context, objective, result, scope) => save(null, grade, context, objective, result, scope),
   };
   const releaseNavigation = navigator.register({
     name: 'react-listening', leave: store.close,
@@ -38,6 +40,8 @@ export function installPracticeLearning(navigator: ScreenNavigator, app = window
       const destination = app.document.getElementById(to);
       const grade = app.CorexGrades?.current ?? 0;
       if (to === 'g0Task5') store.start({ host: to, mode: 'dance', grade });
+      // Grade 3 instruments have their own lesson on the same screen.
+      else if (to === 'g0Task3' && grade === 3) return;
       else if (destination?.classList.contains('recognition-screen')) store.start({ host: to, mode: 'recognition', grade, category: destination.dataset.category });
     },
   });

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from './fixtures';
+import { acceptPraise, expect, openEntry, test, type Page } from './fixtures';
 
 async function prepare(page: Page, locale: 'kk' | 'ru', screen: string) {
   await page.addInitScript(locale => {
@@ -21,9 +21,9 @@ async function prepare(page: Page, locale: 'kk' | 'ru', screen: string) {
     app.appTts.speakText = (text, lang, options) => original(text, lang, {
       ...options, onReady: (audio: HTMLAudioElement) => app.__lessonMedia.push(audio),
     });
-    app.showScreen('grade0DauysShakMenu');
+    app.showScreen('grade0Menu');
   });
-  await page.locator(`[data-destination="${screen}"]`).click();
+  await openEntry(page, screen, screen === 'g0AutumnStory' ? 'comprehension' : 'phonetics');
   return () => apiCalls;
 }
 
@@ -45,7 +45,7 @@ test('all three Қ words play bundled audio with TTS API unavailable', async ({ 
   for (const file of ['q-wolf-kk.mp3', 'q-rabbit-kk.mp3', 'q-tortoise-kk.mp3']) {
     await expectRealAudio(page, '#artQGame [data-action="listen"]', file);
     await page.locator('#artQGame [data-letter="Қ"]').click();
-    await page.locator('#artQGame [data-action="next"]').click();
+    await acceptPraise(page);
   }
   expect(apiCalls()).toBe(0);
 });
@@ -56,7 +56,7 @@ for (const locale of ['kk', 'ru'] as const) {
     for (const [key, choice] of [['arrived', 'autumn'], ['cold', 'cold'], ['leaves', 'leaves']]) {
       await expectRealAudio(page, '#artAutumnGame [data-action="listen"]', `autumn-${key}-${locale}.mp3`);
       await page.locator(`#artAutumnGame [data-choice="${choice}"]`).click();
-      await page.locator('#artAutumnGame [data-action="next"]').click();
+      await acceptPraise(page);
     }
     expect(apiCalls()).toBe(0);
   });

@@ -42,7 +42,7 @@ export function createPresencePlayer(app: AudioWindow, stopContent: () => void) 
           finish(element.videoWidth > 0 && element.videoHeight > 0 ? 'ready' : 'noVideo');
         };
         const failed = () => { if (element.error) finish('unsupported'); };
-        const timeout = app.setTimeout(() => finish('unsupported'), 15000);
+        const timeout = app.setTimeout(() => finish('unsupported'), 8000);
         cancelLoad = cancel;
         element.addEventListener('loadedmetadata', metadata); element.addEventListener('error', failed);
         try { url = objectUrl = app.URL.createObjectURL(blob); element.src = url; element.load(); }
@@ -67,9 +67,9 @@ export function createPresencePlayer(app: AudioWindow, stopContent: () => void) 
         const failed = () => finish({ kind: 'failed' });
         const paused = () => { if (started && element.paused && !element.ended) finish({ kind: 'interrupted' }); };
         const timeout = app.setInterval(() => {
-          if (element.currentTime !== lastTime) { lastTime = element.currentTime; lastAdvance = Date.now(); }
-          else if (Date.now() - lastAdvance > 30000) failed();
-        }, 2000);
+          if (element.currentTime > lastTime) { lastTime = element.currentTime; lastAdvance = Date.now(); }
+          else if (Date.now() - lastAdvance >= 8000) failed();
+        }, 1000);
         const attempt = { element, finish }; current = attempt;
         element.addEventListener('ended', ended); element.addEventListener('error', failed); element.addEventListener('pause', paused);
         void (async () => {
@@ -96,7 +96,8 @@ export function createPresencePlayer(app: AudioWindow, stopContent: () => void) 
                 // Wait for a fresh window from the currently playing video.
                 if (!element.paused && element.currentTime >= sampleWindow) {
                   meter.getByteTimeDomainData(samples);
-                  signal = samples.some(value => Math.abs(value - 128) > 1);
+                  // A constant offset is not a varying signal. The teacher still checks that it is speech.
+                  signal = Math.max(...samples) - Math.min(...samples) > 1;
                 }
                 if (!signal) frame = app.requestAnimationFrame(measure);
               };

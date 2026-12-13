@@ -1,4 +1,4 @@
-#g0DauyspTask1, #g0DauyspTask2, #g0DauyspTask3 { height: auto; overflow: visible !important; contain: layout style; content-visibility: visible; }
+#g0DauyspTask1 { height: auto; overflow: visible !important; contain: layout style; content-visibility: visible; }
 .voice-mode-layout { display: flex; width: 100%; min-height: 100dvh; }
 .voice-mode-content { position: relative; flex: 1; min-width: 0; container-type: inline-size; }
 .voice-mode-practice { color: var(--sv-ink); max-width: 800px; margin: 0 auto; padding: 90px 24px 180px; text-align: center; }
@@ -39,3 +39,6 @@
 @container (max-width: 540px) { .dv-cards { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 600px) { .voice-mode-practice { padding: 30px 16px 180px; } }
 @media (prefers-reduced-motion: reduce) { .voice-mode-practice * { animation: none !important; transition: none !important; } .dv-card:hover { transform: none; } }
+.dv-modes { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:0 0 16px; }
+.dv-modes button { min-height:48px; padding:8px 18px; border:2px solid var(--sv-line-strong); border-radius:999px; background:var(--sv-surface); color:var(--sv-ink); font:inherit; font-weight:700; cursor:pointer; }
+.dv-modes button[aria-pressed="true"] { border-color:var(--sv-ink); background:var(--sv-ink); color:var(--sv-paper); }

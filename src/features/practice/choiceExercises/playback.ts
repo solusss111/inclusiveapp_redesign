@@ -2,7 +2,7 @@ import type { Choice } from './content';
 import { createListeningPlayback } from '../learning/playback';
 import type { AudioWindow } from '../audio/types';
 export function createChoicePlayback(app = window as AudioWindow) {
-  const files = createListeningPlayback(app);
+  const files = createListeningPlayback(app, 8000);
   let cancel: (() => void) | undefined;
   const stopSynthesis = () => { cancel?.(); cancel = undefined; };
   const stop = () => { files.stop(); stopSynthesis(); };

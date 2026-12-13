@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { acceptPraise, expect, openModule, test, type Page } from './fixtures';
 
 type App = { showScreen(id: string): void; setLangProfile(lang: string): void; _activeAudios: HTMLAudioElement[] };
 const navigate = (page: Page, id: string) => page.evaluate(id => (window as unknown as App).showScreen(id), id);
@@ -21,11 +21,12 @@ for (const locale of ['kk', 'ru']) test(`card exercises use React and retain men
   await expect(sentence.locator('[onclick], [ondrop], [ondragover]')).toHaveCount(0);
   await sentence.locator('.card-exercise-back').click(); await expect(page.locator('#sentenceModuleScreen')).toHaveClass(/active/);
   await expect(sentence.locator('.card-exercise')).toHaveCount(0);
-  await navigate(page, 'grade0Menu'); await page.locator('#grade0Menu [data-destination="grade0SpatialMatrixScreen"]').click();
+  await navigate(page, 'grade0Menu'); await openModule(page, 'spatial');
+  await page.locator('[data-activity="grade0SpatialMatrixScreen"]').click();
   const spatial = page.locator('#grade0SpatialMatrixScreen');
   await expect(spatial).toHaveAttribute('data-react-owned', 'true'); await expect(spatial.locator('#spatialCardsArea button')).toHaveCount(16);
   await expect(spatial.locator('[onclick], [ondrop], [ondragover]')).toHaveCount(0);
-  await spatial.locator('.card-exercise-back').click(); await expect(page.locator('#grade0Menu')).toHaveClass(/active/);
+  await spatial.locator('.card-exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   await expect(spatial.locator('.card-exercise')).toHaveCount(0);
   expect(await page.evaluate(() => ['sbRender', 'sbPlaySentence', 'sbResetCards', 'initSpatialGame', 'spatialDrop', 'checkSpatialWin'].filter(name => name in window))).toEqual([]);
 });
@@ -66,7 +67,7 @@ test('spatial placements survive translation, finish once, and restart only on r
   await expect(page.locator('#grade0SpatialMatrixScreen')).toHaveCSS('opacity', '1');
   const order = await pool.locator('.spatial-card').evaluateAll(cards => cards.map(card => card.id));
   await pool.locator('#spcard_0_0').dragTo(page.locator('#spatial_0_1'));
-  await expect(page.locator('#spatialResult')).toContainText('Басқа'); await expect(pool.locator('.spatial-card')).toHaveCount(16);
+  await expect(page.locator('#spatialResult')).toContainText('Қате'); await expect(pool.locator('.spatial-card')).toHaveCount(16);
   await pool.locator('#spcard_0_0').dragTo(page.locator('#spatial_0_0'));
   await expect(page.locator('#spatial_0_0 #spcard_0_0')).toBeVisible();
   await pool.locator('#spcard_1_1').click(); await language(page, 'ru');
@@ -76,6 +77,7 @@ test('spatial placements survive translation, finish once, and restart only on r
     if (row === 0 && col === 0) continue;
     await pool.locator(`#spcard_${row}_${col}`).click(); await page.locator(`#spatial_${row}_${col}`).click();
   }
+  await acceptPraise(page);
   await expect(pool.locator('.spatial-card')).toHaveCount(0); await expect(page.locator('#spatialResult')).toContainText('Все животные на своих местах');
   await page.locator('#spatial_0_0 #spcard_0_0').click(); await expect(page.locator('#spatialResult')).toContainText('Все животные');
   await page.locator('.spatial-restart').click(); await expect(pool.locator('.spatial-card')).toHaveCount(16); await expect(page.locator('#spatialResult')).toBeEmpty();

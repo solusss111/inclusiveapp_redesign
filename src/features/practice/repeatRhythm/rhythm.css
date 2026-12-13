@@ -51,3 +51,4 @@
 }
 @media (min-width: 769px) and (max-height: 500px) { #g0TaskRepeatRhythm .rhythm-practice { padding-top: 24px; } }
 @media (prefers-reduced-motion: reduce) { .rhythm-practice *, .rhythm-practice *::before { animation: none !important; transition: none !important; } .rhythm-pad.hit { transform: none; } }
+.rhythm-context { margin: 0; font-size: 14px; color: var(--sv-ink-soft); }

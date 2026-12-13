@@ -129,18 +129,6 @@ html body:not(#sv-a):not(#sv-b) .top-lang-switch .profile-lang-btn.active {
   color: var(--sv-paper);
 }
 
-/* Coins: a sun token, ink numerals — no candy gradient. */
-html body:not(#sv-a):not(#sv-b) .coins-display {
-  background: var(--sv-surface);
-  border: 2px solid var(--sv-sun);
-  color: var(--sv-ink);
-  box-shadow: none;
-  font-family: var(--sv-font-display);
-  font-weight: 700;
-  font-size: 20px;
-  text-shadow: none;
-}
-
 /* Theme switch: same footprint, palette colours. */
 html body:not(#sv-a):not(#sv-b) .switch .slider {
   background-color: var(--sv-surface-2);
@@ -303,6 +291,14 @@ html body:not(#sv-a):not(#sv-b) .screen .exercise-picture-orbit.radial-menu-cont
   border-radius: 999px !important;
   padding: 4px 10px !important;
   text-shadow: none !important;
+}
+
+/* A phone has no room for pill ends next to the longest Kazakh words. */
+@media (max-width: 600px) {
+  html body:not(#sv-a):not(#sv-b) .screen .exercise-picture-orbit.radial-menu-container > button.radial-item > .exercise-orbit-caption {
+    border-radius: 14px !important;
+    padding: 4px 3px !important;
+  }
 }
 
 html body:not(#sv-a):not(#sv-b) .screen .exercise-picture-orbit.radial-menu-container > button.radial-item > .exercise-orbit-icon {
@@ -535,10 +531,6 @@ html body:not(#sv-a):not(#sv-b) .modal .profile-close-btn {
   color: var(--sv-ink);
 }
 
-html body:not(#sv-a):not(#sv-b) :is(.lb-rank, .lb-coins) {
-  font-family: var(--sv-font-display);
-}
-
 /* Guest notice on the class picker. */
 
 /* ---------- alphabet panel ---------- */
@@ -588,3 +580,10 @@ html body:not(#sv-a):not(#sv-b) .train-model-status button {
 }
 
 /* ---------- assistant buttons and panels ---------- */
+
+/* Class menus name their modules with one long word; it must never break inside. */
+html body:not(#sv-a):not(#sv-b) :is(#grade0Menu, #grade2Menu, #grade3Menu, #grade4Menu) .radial-menu-container > .radial-item > p {
+  width: max-content;
+  max-width: none;
+  overflow-wrap: normal;
+}

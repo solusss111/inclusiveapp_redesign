@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it, vi } from 'vitest';
-import { createTextRecordingStore } from './store';
+import { createTextRecordingStore, parsePoem } from './store';
 function setup() {
   const stopTrack = vi.fn(), stream = { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream;
   const recorder = { stream, state: 'inactive', mimeType: 'audio/webm', ondataavailable: null, onstop: null, onerror: null,
@@ -36,6 +36,21 @@ describe('text recording', () => {
     await store.start(); const oldStop = recorder.onstop;
     store.close(); store.open(); oldStop?.call(recorder, new Event('stop')); finish();
     expect(deps.createUrl).not.toHaveBeenCalled(); expect(store.getSnapshot().phase).toBe('idle');
+  });
+  it('keeps a teacher poem on the screen only and drops the recording when the line changes', async () => {
+    const { store, deps, finish } = setup(); store.setPoem({ lines: ['Бір', 'Екі'], mode: 'lines' });
+    store.moveLine(-1); expect(store.getSnapshot().line).toBe(0);
+    await store.start(); store.moveLine(1); store.setPoem({ lines: ['Үш', 'Төрт'], mode: 'whole' });
+    expect(store.getSnapshot()).toMatchObject({ phase: 'recording', line: 0, poem: { mode: 'lines' } });
+    store.stop(); finish(); store.moveLine(1); store.moveLine(1);
+    expect(deps.revokeUrl).toHaveBeenCalledWith('blob:sample'); expect(store.getSnapshot()).toMatchObject({ phase: 'idle', url: '', line: 1 });
+    store.close(); store.open(); expect(store.getSnapshot()).toMatchObject({ poem: null, line: 0 });
+  });
+  it('accepts 2–8 short lines and explains reading without a microphone without a reward', () => {
+    expect(parsePoem(' Бір \n\n Екі ')).toEqual(['Бір', 'Екі']);
+    for (const text of ['Бір', Array(9).fill('а').join('\n'), 'а\n' + 'б'.repeat(61)]) expect(parsePoem(text)).toBeNull();
+    const { store, deps } = setup(); store.explainOffline(); expect(store.getSnapshot()).toMatchObject({ offline: true, phase: 'idle' });
+    store.confirm(); expect(deps.reward).not.toHaveBeenCalled();
   });
   it('handles empty samples and microphone rejection', async () => {
     const { store, deps, finish } = setup();

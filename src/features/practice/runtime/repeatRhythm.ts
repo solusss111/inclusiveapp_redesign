@@ -1,13 +1,15 @@
 import type { AudioWindow } from '../audio/types';
 import { createRhythmAudio } from '../repeatRhythm/audio';
 import { createRhythmStore } from '../repeatRhythm/store';
+import { createTaskStorage } from '../learning/taskState';
 import type { GradeStore } from '../menus/gradeStore';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
-export function installRepeatRhythm(navigator: ScreenNavigator, grades: GradeStore, stopOtherAudio: () => void, app = window as AudioWindow) {
+export function installRepeatRhythm(navigator: ScreenNavigator, grades: GradeStore, stopOtherAudio: () => void, app = window as AudioWindow & { playError?(): void }) {
   const store = createRhythmStore({ audio: createRhythmAudio(app), stopOtherAudio,
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
+    storage: createTaskStorage('repeat-rhythm', 'grade', app), error: () => app.playError?.(),
   });
   const previousStop = app.stopRepeatRhythm; app.stopRepeatRhythm = store.pause;
   const releaseNavigation = navigator.register({ name: 'react-repeat-rhythm', leave: store.close,

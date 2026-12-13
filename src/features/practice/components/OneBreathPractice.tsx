@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigator } from '../navigation/navigationContext';
-import { breathColors, breathCopy, breathLevels } from '../oneBreath/content';
+import { breathColors, breathCopy, breathRows } from '../oneBreath/content';
+import { classContext } from '../learning/content';
 import type { BreathStore } from '../oneBreath/store';
 import '../oneBreath/oneBreath.css';
 
@@ -16,12 +17,11 @@ export function OneBreathPractice({ store }: { store: BreathStore }) {
   const host = document.querySelector<HTMLElement>('[data-one-breath-root]');
   if (!host) return null;
   const copy = breathCopy[state.locale];
-  const progress = state.complete ? copy.complete : state.step ? `${copy.row} ${state.step} / ${breathLevels}` : copy.ready;
-  const action = state.complete ? copy.repeat : state.step === 0 ? copy.start : state.step === breathLevels ? copy.finish : copy.next;
+  const complete = state.step === state.levels;
   return createPortal(<section className="breath-practice" data-react-owned="true" data-i18n-managed="true" data-card-audio="true"
-    data-step={state.step} data-complete={state.complete} lang={state.locale} aria-labelledby="breathTitle">
+    data-step={state.step} data-complete={complete} lang={state.locale} aria-labelledby="breathTitle">
     <header className="breath-heading">
-      <div><h2 ref={title} id="breathTitle" tabIndex={-1}>🌬️ {copy.title}</h2><p>{copy.subtitle}</p></div>
+      <div><h2 ref={title} id="breathTitle" tabIndex={-1}>🌬️ {copy.title}</h2><p>{copy.subtitle}</p><p className="breath-context">{classContext(state.grade, state.locale)}</p></div>
       <button className="breath-back" type="button" data-destination="grade0TynysByMenu"
         onClick={() => navigator.navigate('grade0TynysByMenu')}>⬅️ {copy.back}</button>
     </header>
@@ -46,22 +46,25 @@ export function OneBreathPractice({ store }: { store: BreathStore }) {
       <p className="breath-hint">🌬️ {copy.hint}</p>
       <section ref={stage} className="breath-stage" aria-label={copy.pyramid}>
         <div className="breath-toolbar">
-          <p role="status" aria-live="polite" aria-atomic="true">{progress}</p>
-          <button className="breath-go" type="button" onClick={store.advance}>{state.complete ? '↻' : state.step === breathLevels ? '✓' : '▶'} {action}</button>
+          <label>{copy.rows} <select id="breathRows" value={state.levels} onChange={event => store.setLevels(Number(event.target.value))}>
+            {breathRows.map(rows => <option key={rows} value={rows}>{copy.rowCount(rows)}</option>)}</select></label>
+          <p role="status" aria-atomic="true">{state.step} / {state.levels}</p>
+          <button className="breath-go" type="button" onClick={store.advance}>{complete ? copy.repeat : state.step ? copy.next : copy.start}</button>
         </div>
-        <div className="breath-pyramid" role="group" aria-label={copy.pyramid}>{breathColors.map((color, index) => {
-          const row = index + 1, waiting = state.step > 0 && !state.complete && row > state.step;
-          const current = !state.complete && row === state.step, read = state.complete || (state.step > 0 && row < state.step);
+        <div className="breath-pyramid" role="group" aria-label={copy.pyramid}>{breathColors.slice(0, state.levels).map((color, index) => {
+          const row = index + 1, waiting = state.step > 0 && row > state.step;
+          const current = row === state.step, read = row < state.step;
           return <button key={row} type="button" className={`breath-row${current ? ' current' : ''}${read ? ' read' : ''}${waiting ? ' waiting' : ''}${state.flashed === row ? ' flashed' : ''}`}
-            data-row={row} style={{ '--row-color': color, '--row-width': `${30 + 14 * index}%` } as CSSProperties}
+            data-row={row} style={{ '--row-color': color, '--row-width': `${30 + 58 / (state.levels - 1) * index}%` } as CSSProperties}
             disabled={waiting} aria-current={current ? 'step' : undefined}
             aria-label={`${read ? copy.read : copy.row} ${row}${waiting ? '' : `: ${state.syllable.repeat(row)}`}`}
             onClick={() => store.flash(row)}><span aria-hidden="true">{waiting ? '\u00a0' : Array.from({ length: row }, (_, repeat) =>
               <span className="breath-syllable" key={repeat}>{state.syllable}</span>)}</span></button>;
         })}</div>
-        {state.celebrating && <div className="breath-celebration" aria-hidden="true">{Array.from({ length: 18 }, (_, index) =>
-          <span key={index} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${index % 5 * .1}s` }}>{['🎉', '⭐', '🎈', '✨', '🌟'][index % 5]}</span>)}</div>}
+        <button type="button" className="breath-review" disabled={!complete || state.reviewed} onClick={store.review}>{state.reviewed ? copy.reviewed : copy.review}</button>
+        <p className="breath-saved" role="status">{state.saved === null ? '' : state.saved ? copy.saved : copy.unsaved}</p>
       </section>
     </div>
+    <p className="breath-note">{copy.note}</p>
   </section>, host);
 }

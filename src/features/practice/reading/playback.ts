@@ -2,8 +2,10 @@ import type { AudioWindow } from '../audio/types';
 import type { Locale } from '../learning/content';
 import { createCurriculumPlayback, type PlaybackResult } from '../curriculum/playback';
 
+export type ReadingResult = 'ended' | 'missing' | 'error';
 export interface ReadingPlayback {
-  play(text: string, locale: Locale, options?: { path?: string }): Promise<boolean>;
+  /** `missing`: the text has no recording, so only a teacher can read it aloud. */
+  play(text: string, locale: Locale, options?: { path?: string }): Promise<ReadingResult>;
   paths(paths: string[]): Promise<PlaybackResult>;
   stop(): void;
 }
@@ -28,14 +30,15 @@ export function createReadingPlayback(app: AudioWindow): ReadingPlayback {
   return {
     paths, stop,
     async play(text, locale, options = {}) {
-      if (options.path) return await paths([options.path]) === 'ended';
+      if (options.path) return await paths([options.path]) === 'ended' ? 'ended' : 'error';
       stop(); const token = version;
       speaking = true;
       try {
         const result = await app.appTts?.speakText(text, locale === 'ru' ? 'ru-RU' : 'kk-KZ', {
           waitUntilEnd: true,
         });
-        return token === version && Boolean(result?.ok);
+        if (token === version && result?.ok) return 'ended';
+        return result && 'reason' in result && result.reason === 'not_recorded' ? 'missing' : 'error';
       } finally { if (token === version) speaking = false; }
     },
   };

@@ -1,6 +1,6 @@
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import { forwardRef, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { labels } from '../learning/content';
+import { classContext, labels } from '../learning/content';
 import type { Feedback, ListeningSnapshot, ListeningStore, SoundLibrary } from '../learning/listeningStore';
 import { useRadialMenu } from '../hooks/useRadialMenu';
 import { useNavigator } from '../navigation/navigationContext';
@@ -21,8 +21,8 @@ function HandwrittenNumber({ value }: { value: string }) {
 }
 const messages: Record<Feedback, [string, string]> = {
   prompt: ['Тыңда да, таңда.', 'Послушайте и выберите.'], listening: ['Тыңдаңыз…', 'Слушайте…'],
-  choose: ['Жауапты таңдаңыз.', 'Выберите ответ.'], correct: ['✓ Дұрыс!', '✓ Правильно!'],
-  wrong: ['↻ Қайта көр. Сол дыбысты қайта тыңдауға болады.', '↻ Попробуйте ещё раз. Можно повторить тот же звук.'],
+  choose: ['Жауапты таңдаңыз.', 'Выберите ответ.'], correct: ['', ''],
+  wrong: ['Қате', 'Ошибка'], silent: ['', ''],
   error: ['Дыбыс жүктелмеді. «Қайта тыңдау» батырмасын басыңыз.', 'Звук не загрузился. Нажмите «Слушать ещё раз».'],
   sample: ['Үлгіні тыңдаңыз…', 'Послушайте образец…'],
   compare: ['Естіген ырғаққа сәйкес жауапты таңдаңыз.', 'Выберите ответ, совпадающий с целевым ритмом.'],
@@ -30,11 +30,19 @@ const messages: Record<Feedback, [string, string]> = {
 };
 const stageLabels: Record<string, [string, string]> = {
   start: ['Бастапқы · 4', 'Начальный · 4'], extended: ['Кеңейтілген · 6', 'Расширенный · 6'],
-  standard: ['Дыбыстар', 'Звуки'], vehicles: ['Көлік техникасы', 'Транспортная техника'],
+  standard: ['Дыбыстар', 'Звуки'], additional: ['Қосымша +2 дыбыс', 'Дополнительно +2 звука'], vehicles: ['Көлік техникасы', 'Транспортная техника'],
 };
+
+/** The centre of the wheel is the sound itself. */
+const ListenButton = forwardRef<HTMLButtonElement, { label: string; icon: string; disabled?: boolean; onClick(): void }>(({ label, icon, disabled, onClick }, ref) =>
+  <button ref={ref} type="button" className="learning-orbit-listen radial-center-btn" aria-label={label} disabled={disabled} onClick={onClick}><span aria-hidden="true">{icon}</span></button>);
+ListenButton.displayName = 'ListenButton';
 
 function AnswerOrbit({ snapshot, store, title }: { snapshot: ListeningSnapshot; store: ListeningStore; title: string }) {
   const menu = useRadialMenu(true, true);
+  const listen = useRef<HTMLButtonElement>(null);
+  // A new question starts from its sound, also after the reward dialog.
+  useLayoutEffect(() => { if (snapshot.state.index > 0) listen.current?.focus({ preventScroll: true }); }, [snapshot.state.index]);
   const { request, choices, ready, playing, state, locale, target } = snapshot;
   const numbers = request.mode === 'numbers';
   const disabled = !ready || playing || state.answered;
@@ -48,7 +56,7 @@ function AnswerOrbit({ snapshot, store, title }: { snapshot: ListeningSnapshot; 
       {numbers ? <><HandwrittenNumber value={String(choice.value)} /><span className="exercise-sr-only">{choice[locale]}</span></>
         : <><div className="exercise-orbit-icon" aria-hidden="true">{choice.icon}</div><p className="exercise-orbit-caption">{choice[locale]}</p></>}
     </button>)}
-    <button type="button" className="radial-center-btn" aria-expanded={menu.expanded} onClick={menu.toggle}>{title}</button>
+    <ListenButton ref={listen} label={locale === 'ru' ? '🔊 Слушать ещё раз' : '🔊 Қайта тыңдау'} icon="🔊" disabled={playing} onClick={() => void store.listen()} />
   </div>;
 }
 
@@ -62,14 +70,16 @@ export function ListeningPractice({ store, sounds }: { store: ListeningStore; so
   const language = locale === 'ru' ? 1 : 0;
   const text = (kk: string, ru: string) => locale === 'ru' ? ru : kk;
   const title = profile ? sounds.categories[profile.category].labels[language] : labels[request.mode as keyof typeof labels][language];
-  const stages = profile ? sounds.stages(request.grade, profile.category) : [];
+  const stages = profile ? sounds.practiceStages(profile.grade, profile.category) : [];
   return createPortal(<div className="learning-wrap" data-react-owned="true" data-i18n-managed="true">
     <h2>{title}</h2>
     <div className="learning-stages" hidden={stages.length < 2}>
       {stages.map(stage => <button key={stage} type="button" className="btn btn-secondary" aria-pressed={stage === profile?.stage} onClick={() => store.setStage(stage)}>{stageLabels[stage]?.[language] || stage}</button>)}
     </div>
-    <p>{profile || request.mode === 'dance' ? text(`${request.grade}-сынып · `, `Класс ${request.grade} · `) : ''}{state.complete ? state.total : state.index + 1} / {state.total}</p>
-    {!state.complete && <AnswerOrbit key={snapshot.round} snapshot={snapshot} store={store} title={title} />}
+    <p>{profile || request.mode === 'dance' ? text(`${request.grade}-сынып`, `Класс ${request.grade}`) : classContext(request.grade, locale)} · {state.complete ? state.total : state.index + 1} / {state.total}</p>
+    {state.complete ? <div className="learning-complete-orbit radial-menu-container exercise-orbit active">
+      <ListenButton label={text('Қайта бастау', 'Начать заново')} icon="↻" onClick={store.restart} />
+    </div> : <AnswerOrbit key={snapshot.round} snapshot={snapshot} store={store} title={title} />}
     <div className="learning-rhythm-samples" hidden={request.mode !== 'rhythm' || state.complete}>
       {request.mode === 'rhythm' && !state.complete && snapshot.choices.map(choice => <button key={choice.value} type="button" className="btn btn-secondary"
         disabled={!ready || playing || state.answered} aria-label={text('Үлгіні тыңдау: ', 'Послушать образец: ') + choice[locale]} onClick={() => void store.compare(choice.value)}>🔊 {choice[locale]}</button>)}
@@ -77,12 +87,9 @@ export function ListeningPractice({ store, sounds }: { store: ListeningStore; so
     <p className="learning-feedback" role="status" aria-live="polite">{state.complete ? '' : messages[snapshot.feedback][language]}</p>
     <div className="learning-summary" hidden={!state.complete}>
       {state.complete && <>{text(`Орындалды: ${state.total}. Әрекет саны: ${state.attempts}.`, `Выполнено: ${state.total}. Попыток: ${state.attempts}.`)}
-        {!persisted && text(' Нәтиже осы экранда ғана көрсетіледі.', 'Результат доступен только на этом экране.')}</>}
+        {!persisted && text(' Нәтиже осы экранда ғана көрсетіледі.', ' Результат доступен только на этом экране.')}</>}
     </div>
     <div className="learning-actions">
-      <button type="button" className="btn btn-secondary" hidden={state.complete} disabled={playing} onClick={() => void store.listen()}>{text('🔊 Қайта тыңдау', '🔊 Слушать ещё раз')}</button>
-      <button type="button" className="btn btn-secondary" hidden={state.complete} disabled={!state.answered} onClick={store.next}>{text('Келесі', 'Далее')}</button>
-      <button type="button" className="btn btn-secondary" onClick={store.restart}>{text('Қайта бастау', 'Начать заново')}</button>
       <button type="button" className="btn btn-secondary" onClick={() => navigator.navigate(profile || request.mode === 'dance' ? 'grade0SoundsMenu' : 'learningHubScreen')}>{text('⬅ Артқа', '⬅ Назад')}</button>
     </div>
     {request.mode === 'numbers' && <NumberDrawing locale={locale} />}

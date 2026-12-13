@@ -1,5 +1,5 @@
 import type { Lesson } from '../curriculum/types';
-import { lessonIcon } from '../curriculum/presentation';
+import { catalogItems, modules, modulesFor, type ModuleKey } from './catalog';
 import type { SoundLibrary } from '../learning/listeningStore';
 import type { ListeningMode } from '../learning/content';
 
@@ -8,14 +8,17 @@ export type MenuAction =
   | { kind: 'articulation' }
   | { kind: 'listening'; mode: Exclude<ListeningMode, 'recognition'> }
   | { kind: 'syllables' }
+  | { kind: 'module'; module: ModuleKey }
   | { kind: 'lesson'; lesson: Lesson };
 
 export interface MenuEntry {
   id: string; labels: [string, string]; icon: string; action: MenuAction;
-  junior?: boolean; grade?: number; soundCategory?: string;
+  junior?: boolean; soundCategory?: string;
 }
 export interface GradeMenuDefinition {
   id: string; labels: [string, string]; colors: [string, string]; entries: MenuEntry[];
+  /** Class menus show thematic modules; their own exercises are listed by the module catalog. */
+  activities?: MenuEntry[];
   back: string; grade?: number; paged: boolean; size: number; centerSize: number; fontSize: number;
 }
 
@@ -26,15 +29,6 @@ const soundsEntry = () => screen('grade0SoundsMenu', '🔊', 'Дыбыспен �
 const articulation = (): MenuEntry => ({ id: 'articulation', icon: '👄', labels: ['Дыбыс картасы', 'Карта звуков'], action: { kind: 'articulation' } });
 const syllables = (): MenuEntry => ({ id: 'syllables', icon: '🎓', labels: ['Буындап оқу', 'Чтение по слогам'], action: { kind: 'syllables' } });
 
-export function lessonMenu(lesson: Lesson) {
-  if (lesson.id === 'one-breath' && lesson.grade < 2) return 'grade0TynysByMenu';
-  if (lesson.category === 'phonetics') return 'grade0SoundsMenu';
-  if (lesson.grade >= 2) return `grade${lesson.grade}Menu`;
-  if (lesson.category === 'speech') return 'grade0DauyspenmMenu';
-  if (lesson.category === 'sentence') return 'sentenceModuleScreen';
-  return 'learningHubScreen';
-}
-
 export function createGradeMenus(lessons: Lesson[], sounds: SoundLibrary): GradeMenuDefinition[] {
   const menus: GradeMenuDefinition[] = [];
   const add = (id: string, labels: [string, string], entries: MenuEntry[], overrides: Partial<GradeMenuDefinition> = {}) => {
@@ -43,7 +37,7 @@ export function createGradeMenus(lessons: Lesson[], sounds: SoundLibrary): Grade
   };
   add('grade0Menu', ['1-деңгей', '1 уровень'], [
     soundsEntry(), screen('grade0DauyspenmMenu', '🗣️', 'Дауыспен жұмыс', 'Работа с голосом'),
-    screen('grade0TynysByMenu', '🫁', 'Тыныспен жумыс', 'Дыхательные упражнения'), articulation(),
+    screen('grade0TynysByMenu', '🫁', 'Тыныспен жұмыс', 'Дыхательные упражнения'), articulation(),
     screen('sentenceModuleScreen', '🧩', 'Сөйлем', 'Предложение'),
     screen('grade0SpatialMatrixScreen', '🧭', 'Кеңістікке бағдарлау', 'Ориентация в пространстве'),
     screen('learningHubScreen', '🔢', 'Тыңдап үйрен', 'Слушай и учись'),
@@ -51,6 +45,7 @@ export function createGradeMenus(lessons: Lesson[], sounds: SoundLibrary): Grade
   add('sentenceModuleScreen', ['Сөйлем', 'Предложение'], [
     screen('g2VerbModule', '🏃', 'Етістік', 'Глагол'),
     screen('sentenceBuilderScreen', '🧩', 'Сөйлем құрастыру', 'Составление предложения'),
+    screen('g0SentenceEkpin', '🔠', 'Екпінді әріп', 'Ударная буква'),
   ], { colors: ['#73C0FC', '#4F8FF7'], size: 640, centerSize: 170 });
   add('grade0DauysShakMenu', ['Дауыс шақыру', 'Вызов голоса'], [
     screen('g0DShakJattugu', '🏋️', 'Жаттығу', 'Упражнение'),
@@ -77,15 +72,13 @@ export function createGradeMenus(lessons: Lesson[], sounds: SoundLibrary): Grade
   ], { colors: ['#00C9FF', '#0084FF'], centerSize: 230, fontSize: 24 });
   add('grade0VoiceMenu', ['Дауыс', 'Голос'], [
     screen('g0Task2', '🚂', 'Поезд', 'Поезд'), screen('g0TaskFrog', '🐸', 'Бақа', 'Лягушка'),
-    screen('g0TynysByTask', '📖', 'Буындап оқу · 1', 'Чтение по слогам · 1'), syllables(),
+    syllables(),
   ], { colors: ['#FF6B9D', '#C06C84'], back: 'grade0DauyspenmMenu' });
   add('grade0DauyspenmMenu', ['Дауыспен жұмыс', 'Работа с голосом'], [
-    screen('g0DauyspTask1', '📢', 'Дауыстап', 'Громко'), screen('g0DauyspTask2', '🗣️', 'Жай', 'Обычно'),
-    screen('g0DauyspTask3', '🤫', 'Сыбырлап', 'Шёпотом'), screen('grade0DauysShakMenu', '📞', 'Дауыс шақыру', 'Вызов голоса'),
+    screen('g0DauyspTask1', '🎙️', 'Дауыстап, жай, сыбырлап', 'Громко, обычно, шёпотом'), screen('grade0DauysShakMenu', '📞', 'Дауыс шақыру', 'Вызов голоса'),
     screen('grade0VoiceMenu', '🎤', 'Дауыс', 'Голос'), syllables(),
   ], { colors: ['#a855f7', '#6d28d9'], fontSize: 22 });
-  add('grade0TynysByMenu', ['Тыныспен жумыс', 'Дыхательные упражнения'], [
-    screen('g0TynysByTask3', '🧩', 'Сөздер', 'Слова'), screen('g0TynysByTask4', '📝', 'Сөйлем', 'Предложение'),
+  add('grade0TynysByMenu', ['Тыныспен жұмыс', 'Дыхательные упражнения'], [
     { id: 'one-breath', icon: '🌬️', labels: ['Бір тыныспен оқу', 'Чтение на одном дыхании'],
       action: { kind: 'screen', screen: 'g0TynysByOneBreath' } },
   ], { colors: ['#06b6d4', '#0891b2'], fontSize: 20 });
@@ -96,6 +89,7 @@ export function createGradeMenus(lessons: Lesson[], sounds: SoundLibrary): Grade
   add('grade3Menu', ['3-деңгей', '3 уровень'], [
     screen('g3Task1', '🎼', 'Ырғақ', 'Ритм'), screen('g3Task2', '😊', 'Интонация', 'Интонация'),
     screen('g3Task3', '📝', 'Екпін', 'Ударение'), screen('g3Task5', '🗣️', 'Сөздер', 'Слова'),
+    screen('g3SingerVoices', '🎙️', 'Әншілердің дауысы', 'Голоса певцов'),
     screen('g3Task6', '🎤', 'Әндер', 'Песни'), articulation(), soundsEntry(),
   ], { grade: 3, size: 600, back: 'levelsScreen' });
   add('grade4Menu', ['4-деңгей', '4 уровень'], [
@@ -109,14 +103,19 @@ export function createGradeMenus(lessons: Lesson[], sounds: SoundLibrary): Grade
     ['pitch', '🎵', 'Дыбыс биіктігі', 'Высота звука'],
   ].map(([mode, icon, kk, ru]) => ({ id: mode, icon, labels: [kk, ru], action: { kind: 'listening', mode: mode as Exclude<ListeningMode, 'recognition'> } })));
 
-  for (const lesson of lessons) {
-    menus.find(menu => menu.id === lessonMenu(lesson))!.entries.push({
-      id: `lesson:${lesson.grade}:${lesson.id}`, labels: [lesson.title, lesson.title], icon: lessonIcon(lesson),
-      grade: lesson.grade, action: { kind: 'lesson', lesson },
-    });
-  }
   menus.find(menu => menu.id === 'grade0SoundsMenu')!.entries.push({
     ...screen('voicePresenceScreen', '🗣️', 'Дауыс бар ма?', 'Есть ли голос?'), junior: true,
   });
+  for (const menu of menus) {
+    if (menu.id !== 'grade0Menu' && menu.grade === undefined) continue;
+    menu.activities = menu.entries;
+    menu.paged = false;
+  }
+  for (const menu of menus) {
+    if (!menu.activities) continue;
+    menu.entries = modulesFor(catalogItems(menu.grade ?? 0, lessons, menus)).map(module => ({
+      id: module, labels: [...modules[module].labels], icon: modules[module].icon, action: { kind: 'module', module },
+    }));
+  }
   return menus;
 }

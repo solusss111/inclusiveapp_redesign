@@ -123,7 +123,7 @@
           "sounds/animals/cow.mp3"
         ],
         [
-          2,
+          0,
           "horse",
           "Жылқы",
           "Лошадь",
@@ -131,7 +131,7 @@
           "sounds/animals/horse.mp3"
         ],
         [
-          2,
+          0,
           "sheep",
           "Қой",
           "Овца",
@@ -213,7 +213,7 @@
           "sounds/wild_animals/lion.mp3"
         ],
         [
-          2,
+          0,
           "fox",
           "Түлкі",
           "Лиса",
@@ -245,7 +245,7 @@
           "sounds/wild/eagle.mp3"
         ],
         [
-          3,
+          0,
           "owl",
           "Үкі",
           "Сова",
@@ -319,7 +319,7 @@
           "sounds/nature/wind.mp3"
         ],
         [
-          2,
+          0,
           "rain",
           "Жаңбыр",
           "Дождь",
@@ -327,7 +327,7 @@
           "sounds/nature/rain.mp3"
         ],
         [
-          2,
+          0,
           "thunder",
           "Күн күркіреуі",
           "Гром",
@@ -425,7 +425,7 @@
           "sounds/transport/bus.mp3"
         ],
         [
-          2,
+          0,
           "train",
           "Пойыз",
           "Поезд",
@@ -441,7 +441,7 @@
           "sounds/technical/tractor.mp3"
         ],
         [
-          2,
+          0,
           "fire-engine",
           "Өрт сөндіру көлігі",
           "Пожарная машина",
@@ -531,7 +531,7 @@
           "sounds/Household sounds/doorbell.mp3"
         ],
         [
-          2,
+          0,
           "schoolbell",
           "Мектеп қоңырауы",
           "Школьный звонок",
@@ -547,7 +547,7 @@
           "sounds/Household sounds/bike.mp3"
         ],
         [
-          2,
+          0,
           "vacuum",
           "Шаңсорғыш",
           "Пылесос",
@@ -645,7 +645,7 @@
           "sounds/technical/cracker.mp3"
         ],
         [
-          2,
+          0,
           "fireworks",
           "Отшашу",
           "Салют",
@@ -653,7 +653,7 @@
           "sounds/technical/fireworks.mp3"
         ],
         [
-          2,
+          0,
           "balloon",
           "Жарылған шар",
           "Лопнувший шар",
@@ -719,12 +719,20 @@
           "sounds/human/sneeze.mp3"
         ],
         [
-          2,
+          0,
           "cough",
           "Жөтел",
           "Кашель",
           "😷",
           "sounds/human/cough.mp3"
+        ],
+        [
+          0,
+          "yawn",
+          "Есінеу",
+          "Зевота",
+          "🥱",
+          "sounds/human/yawn.mp3"
         ]
       ]
     }
@@ -766,9 +774,7 @@
       [
         "1.1.1.12"
       ],
-      [
-        "2.1.1.6"
-      ],
+      [],
       [
         "3.1.1.5"
       ]
@@ -779,9 +785,7 @@
         "1.1.1.5",
         "1.1.1.8"
       ],
-      [
-        "2.1.1.5"
-      ],
+      [],
       [
         "3.1.1.17"
       ]
@@ -798,5 +802,107 @@
         "0.1.1.9"
       ]
     ]
-  }
+  },
+  "supplements": {
+    "instruments": [
+      [
+        "instruments",
+        "asatayak"
+      ],
+      [
+        "instruments",
+        "violin"
+      ]
+    ],
+    "animals": [
+      [
+        "animals",
+        "rooster"
+      ],
+      [
+        "animals",
+        "duck"
+      ]
+    ],
+    "wild": [
+      [
+        "wild",
+        "eagle"
+      ],
+      [
+        "wild",
+        "cuckoo"
+      ]
+    ],
+    "nature": [
+      [
+        "nature",
+        "fire"
+      ],
+      [
+        "nature",
+        "leaves"
+      ]
+    ]
+  },
+  "inlineExtras": {
+    "transport": [
+      [
+        "transport",
+        "helicopter"
+      ],
+      [
+        "transport",
+        "ship"
+      ]
+    ],
+    "household": [
+      [
+        "household",
+        "bike"
+      ],
+      [
+        "household",
+        "washer"
+      ]
+    ],
+    "technical": [
+      [
+        "household",
+        "drill"
+      ],
+      [
+        "household",
+        "sewing"
+      ]
+    ],
+    "emotion": [
+      [
+        "additional",
+        "snore"
+      ],
+      [
+        "additional",
+        "sigh"
+      ]
+    ]
+  },
+  "supplementalRecordings": [
+    [
+      null,
+      "snore",
+      "Қорыл",
+      "Храп",
+      "😴",
+      "sounds/human/snore.mp3"
+    ],
+    [
+      null,
+      "sigh",
+      "Күрсіну",
+      "Вздох",
+      "😮‍💨",
+      "sounds/human/sigh.mp3"
+    ]
+  ]
 }

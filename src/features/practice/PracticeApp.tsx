@@ -11,6 +11,7 @@ import { getPracticeLocale, subscribeToPracticeLocale } from "./runtime/bridge";
 import { useActiveScreen, useNavigator } from "./navigation/navigationContext";
 import { ListeningPractice } from './components/ListeningPractice';
 import type { ListeningStore, SoundLibrary } from './learning/listeningStore';
+import { Lessons } from './components/Lessons';
 import { CurriculumPractice } from './components/CurriculumPractice';
 import type { CurriculumStore } from './curriculum/store';
 import { GradeMenus } from './components/GradeMenus';
@@ -92,6 +93,7 @@ export function PracticeApp({ topControlsRoot, learning, curriculum, grades, rea
     <TrainModelStatus model={trainModel} locale={locale} />
     <AlphabetPractice locale={locale} audio={reading.alphabet} />
     <ListeningPractice store={learning.store} sounds={learning.sounds} />
+    <Lessons locale={locale} grades={grades.store} sounds={learning.sounds} />
     <CurriculumPractice store={curriculum} />
     {!ownBar && createPortal(<TopControls locale={locale} />, topControlsRoot)}
   </>;

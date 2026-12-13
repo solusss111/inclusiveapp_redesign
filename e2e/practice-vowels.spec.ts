@@ -81,8 +81,7 @@ test('individual vowels use the three local MP3s and replace a playing chain', a
 for (const locale of ['kk', 'ru']) test(`nine picture rounds wait for audio and count each answer once in ${locale}`, async ({ page }) => {
   test.setTimeout(90_000);
   const { errors, apiCalls } = await prepare(page, locale);
-  // Coins are shown on exercise screens only; the home screen has no counter.
-  await navigate(page, 'g0DShakTapsyrma'); const coins = await page.locator('#coinCount').textContent();
+  await navigate(page, 'g0DShakTapsyrma');
   const choices = page.locator('.vowel-choice'), ids = ['baby', 'wolf', 'hurt'], files = ['А ', 'У', 'О'];
   for (let round = 0; round < 9; round++) {
     await expect(page.locator('#dshakTapRoundInfo')).toContainText(`${round + 1} / 9`);
@@ -95,7 +94,7 @@ for (const locale of ['kk', 'ru']) test(`nine picture rounds wait for audio and 
     await page.locator('[data-vowel-action="next"]').click();
   }
   await expect(page.locator('#vowelQuizResult')).toBeVisible(); await expect(choices).toHaveCount(0);
-  await expect(page.locator('#dshakTapScore')).toContainText('8 / 9'); await expect(page.locator('#coinCount')).toHaveText(coins!);
+  await expect(page.locator('#dshakTapScore')).toContainText('8 / 9'); await expect(page.locator('#rewardModal')).toBeHidden();
   await page.locator('[data-vowel-action="restart"]').click(); await expect(page.locator('#dshakTapRoundInfo')).toContainText('1 / 9');
   await expect(page.locator('#dshakTapScore')).toContainText('0 / 9'); expect(apiCalls()).toBe(0); expect(errors).toEqual([]);
 });

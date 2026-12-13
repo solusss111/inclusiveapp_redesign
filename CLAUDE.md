@@ -54,6 +54,7 @@ The practice app was moved from classic scripts to React (see `docs/REACT_MIGRAT
 - **Navigation** (`navigation/screenNavigator.ts`) owns `window.showScreen`. Assigning to it again throws. Modules register lifecycle hooks (`leave` → `prepare` → switch → `enter`) instead of wrapping it. React reads the active screen through `useActiveScreen()` / `useSyncExternalStore`. Unknown screen IDs throw before any side effects.
 - **`runtime/`** contains adapters that install public/global APIs (`showScreen`, audio stop, rewards, etc.) for each feature. It is not a second UI. Do not add DOM renderers, `innerHTML` UI or inline handlers. All markup belongs to React.
 - **Feature folders** (`train/`, `frog/`, `vowels/`, `curriculum/`, `learning/`, `choiceExercises/`, …) each hold their own TypeScript state/session module plus React components. Shared listening session logic is in `learning/session.ts`. Curriculum session logic is in `curriculum/session.ts`. The 21 simpler exercises share `choiceExercises/` (content/store/playback/`ChoicePractice.tsx`).
+- **Lessons and catalog:** `menus/catalog.ts` sorts lessons and activities of every class into modules and topics; class menus and the catalog are built from it. Small standalone lessons live in `lessons/` and `soundQuiz/`; `components/Lessons.tsx` mounts one only while its screen is active. `learning/taskState.ts` stores per-task progress on the device.
 - **Audio** (`audio/`): `runtime.ts` owns global stop, TTS, preload and SFX. `mediaCoordinator.ts` keeps one active learning recording, so a new one stops the previous one. `ttsClient.ts` plays only recordings from the local kk/ru voice maps; text without a recording returns `not_recorded`. `preloader.ts` downloads from the same origin only and has a size/count budget.
 - **Cleanup invariant:** on exit, every exercise must release timers, subscriptions, playback, microphone streams and blob URLs. A late async result must never change the next screen. Tests check this.
 - **Pedagogical invariants** checked by tests: answers unlock only after the audio has fully played; a wrong answer allows a retry; a correct answer gives exactly one reward.
@@ -66,7 +67,7 @@ Microphone exercises (train, voice presence, etc.) run a local phoneme model in 
 
 ### No backend
 
-The project has no server-side code: no API routes, no accounts, no database. Do not add network calls to an own backend. The learner is always a guest; progress lives in `localStorage` and coins only in memory (`rewards/runtime.ts`). `server/production-server.mjs` only serves `dist/` (used by Docker and production-mode e2e).
+The project has no server-side code: no API routes, no accounts, no database. Do not add network calls to an own backend. The learner is always a guest; progress lives in `localStorage`. There are no coins; `rewards/runtime.ts` owns the shared praise and «Қате / Ошибка» dialogs. `server/production-server.mjs` only serves `dist/` (used by Docker and production-mode e2e).
 
 ### Content tooling
 

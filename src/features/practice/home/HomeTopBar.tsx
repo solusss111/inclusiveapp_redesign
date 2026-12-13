@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEve
 import { ThemeSwitch } from '../components/ThemeSwitch';
 import { usePracticeTheme } from '../hooks/usePracticeTheme';
 import { setPracticeLocale } from '../runtime/bridge';
+import { languageName } from '../locale/store';
 import { accessibilityOptions, getAccessibility, setAccessibility, subscribeToAccessibility } from '../settings/accessibility';
 import { homeText, type HomeLocale } from './homeText';
 
@@ -101,7 +102,7 @@ export function LanguageToggle({ locale, active }: { locale: HomeLocale; active:
       {(['kk', 'ru'] as const).map(lang => (
         // The ids move to TopControls on the other screens; never both at once.
         <button key={lang} type="button" id={active ? `top-lang-btn-${lang}` : undefined} data-lang={lang}
-          lang={lang} aria-pressed={locale === lang} onClick={() => setPracticeLocale(lang)}>
+          lang={lang} title={languageName(lang, locale)} aria-pressed={locale === lang} onClick={() => setPracticeLocale(lang)}>
           {lang === 'kk' ? 'ҚАЗ' : 'РУС'}
         </button>
       ))}

@@ -1,4 +1,5 @@
 import { createBreathStore } from '../oneBreath/store';
+import { createTaskStorage } from '../learning/taskState';
 import type { GradeStore } from '../menus/gradeStore';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
@@ -6,6 +7,7 @@ import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 export function installOneBreath(navigator: ScreenNavigator, grades: GradeStore, app = window) {
   const store = createBreathStore({
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
+    storage: createTaskStorage('one-breath-reading', 'section', app),
   });
   const releaseNavigation = navigator.register({ name: 'react-one-breath', leave: store.close,
     enter({ to }) { if (to === 'g0TynysByOneBreath') store.open(); },

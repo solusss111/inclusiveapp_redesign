@@ -1,5 +1,9 @@
 import translations from './translations.json';
 export type Locale = 'kk' | 'ru';
+/** Each language is named in the language the interface currently uses. */
+export function languageName(language: Locale, locale: Locale) {
+  return (locale === 'ru' ? { kk: 'Казахский', ru: 'Русский' } : { kk: 'Қазақша', ru: 'Орысша' })[language];
+}
 const kk: Record<string, string> = {};
 for (const [source, target] of Object.entries(translations)) if (!kk[target]) kk[target] = source;
 export function getLocale(): Locale {

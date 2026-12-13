@@ -2,25 +2,24 @@ import type { Locale } from '../learning/content';
 
 type Text = Record<Locale, string>;
 export const voiceModes = {
-  tap: { screen: 'g0DauyspTask1', grid: 'dtp-cards', icon: '📢', color: '#ef4444', animation: 'dv-shake', folder: 'loud', suffix: 'дауыстап',
+  tap: { grid: 'dtp-cards', icon: '📢', color: '#ef4444', animation: 'dv-shake', folder: 'loud', suffix: 'дауыстап',
     title: { kk: 'Дауыстап', ru: 'Громко' }, badge: { kk: 'ДАУЫСТАП 📢', ru: 'ГРОМКО 📢' },
     hint: { kk: 'Қатты айт!', ru: 'Говори громко!' },
     description: { kk: 'Дауыстап, қатты және батыл айтыңыз!', ru: 'Говорите громко, уверенно и смело!' },
     instruction: { kk: 'Дауыстап айт — қатты, батыл дауыспен!', ru: 'Скажите громко — сильным и уверенным голосом!' } },
-  zhay: { screen: 'g0DauyspTask2', grid: 'zhay-cards', icon: '🗣️', color: '#10b981', animation: 'dv-pulse', folder: 'normal', suffix: 'жай',
-    title: { kk: 'Жәй', ru: 'Обычно' }, badge: { kk: 'ЖӘЙ 🗣️', ru: 'ОБЫЧНО 🗣️' },
-    hint: { kk: 'Жәй айт!', ru: 'Говори обычным голосом!' },
-    description: { kk: 'Жәй, қалыпты дауыспен айтыңыз!', ru: 'Говорите обычным, спокойным голосом!' },
-    instruction: { kk: 'Жәй айт — қалыпты, мысалы телефонда!', ru: 'Скажите обычным голосом, как по телефону!' } },
-  sybyr: { screen: 'g0DauyspTask3', grid: 'sybyr-cards', icon: '🤫', color: '#a855f7', animation: 'dv-float', folder: 'whisper', suffix: 'сыбырлап',
+  zhay: { grid: 'zhay-cards', icon: '🗣️', color: '#10b981', animation: 'dv-pulse', folder: 'normal', suffix: 'жай',
+    title: { kk: 'Жай', ru: 'Обычно' }, badge: { kk: 'ЖАЙ 🗣️', ru: 'ОБЫЧНО 🗣️' },
+    hint: { kk: 'Жай айт!', ru: 'Говори обычным голосом!' },
+    description: { kk: 'Жай, қалыпты дауыспен айтыңыз!', ru: 'Говорите обычным, спокойным голосом!' },
+    instruction: { kk: 'Жай айт — қалыпты, мысалы телефонда!', ru: 'Скажите обычным голосом, как по телефону!' } },
+  sybyr: { grid: 'sybyr-cards', icon: '🤫', color: '#a855f7', animation: 'dv-float', folder: 'whisper', suffix: 'сыбырлап',
     title: { kk: 'Сыбырлап', ru: 'Шёпотом' }, badge: { kk: 'СЫБЫРЛАП 🤫', ru: 'ШЁПОТОМ 🤫' },
     hint: { kk: 'Сыбырла!', ru: 'Шепчи!' },
     description: { kk: 'Сыбырлап, ақырын айтыңыз!', ru: 'Говорите шепотом, тихо!' },
     instruction: { kk: 'Сыбырлап айт — тым ақырын, бірақ анық!', ru: 'Скажите шепотом — тихо, но четко!' } },
 } as const;
 export type VoiceMode = keyof typeof voiceModes;
-export type VoiceModeScreen = typeof voiceModes[VoiceMode]['screen'];
-export const modeForScreen = (screen: string) => (Object.keys(voiceModes) as VoiceMode[]).find(mode => voiceModes[mode].screen === screen);
+export const voiceModeScreen = 'g0DauyspTask1';
 
 export const voiceAnimals = [
   { id: 'bear', sound: 'Топ-топ', color: ['#b45309', '#92400e'], glow: 'rgba(180,83,9,.7)',
@@ -40,8 +39,8 @@ export function voiceRecording(mode: VoiceMode, animal: typeof voiceAnimals[numb
 export const voicePicture = (mode: VoiceMode, animal: VoiceAnimal) => `/original/assets/voice-animals/${animal}-${voiceModes[mode].folder}.png?v=5`;
 
 export const voiceModeCopy = {
-  kk: { listen: 'Тыңда', stop: 'Тоқтату', back: 'Артқа', idle: 'Карточканы тыңдап, дыбысты қайталаңыз.',
+  kk: { title: 'Дауыстап, жай, сыбырлап', modes: 'Дауыс күші', subtitle: 'Дауыс күшін таңдап, жануарлардың дыбысын қайтала!', listen: 'Тыңда', stop: 'Тоқтату', back: 'Артқа', idle: 'Карточканы тыңдап, дыбысты қайталаңыз.',
     playing: 'Тыңдалуда…', finished: 'Енді дыбысты қайталаңыз!', error: 'Дыбыс ойнатылмады. Қайта тыңдап көріңіз.', interrupted: 'Дыбыс тоқтатылды. Қайта тыңдауға болады.' },
-  ru: { listen: 'Слушать', stop: 'Остановить', back: 'Назад', idle: 'Послушайте карточку и повторите звук.',
+  ru: { title: 'Громко, обычно, шёпотом', modes: 'Сила голоса', subtitle: 'Выбери силу голоса и повтори звуки животных!', listen: 'Слушать', stop: 'Остановить', back: 'Назад', idle: 'Послушайте карточку и повторите звук.',
     playing: 'Идёт прослушивание…', finished: 'Теперь повторите звук!', error: 'Не удалось воспроизвести звук. Попробуйте ещё раз.', interrupted: 'Звук остановлен. Можно послушать ещё раз.' },
 } as const;

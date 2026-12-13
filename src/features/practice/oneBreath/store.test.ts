@@ -1,29 +1,45 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CardIdentity } from '../cards/content';
 import { breathPresets } from './content';
+import type { TaskOwner } from '../learning/taskState';
 import { createBreathStore } from './store';
 
-function setup() {
+function memory() {
+  const values = new Map<string, Record<string, unknown>>(); const key = (owner: TaskOwner) => `${owner.learner}:${owner.grade}`;
+  return { load: (owner: TaskOwner) => values.get(key(owner)) ?? {}, save: vi.fn((owner: TaskOwner, value: object) => { values.set(key(owner), JSON.parse(JSON.stringify(value))); return true; }) };
+}
+function setup(storage = memory()) {
   let identity: CardIdentity = { locale: 'kk', grade: 0, learner: null };
-  const store = createBreathStore({ identity: () => identity, random: () => .55 });
+  const store = createBreathStore({ identity: () => identity, storage, random: () => .55, now: () => 'now' });
   store.open();
-  return { store, change(next: Partial<CardIdentity>) { identity = { ...identity, ...next }; store.syncIdentity(); } };
+  return { store, storage, change(next: Partial<CardIdentity>) { identity = { ...identity, ...next }; store.syncIdentity(); } };
 }
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 
 describe('one-breath pyramid', () => {
-  it('waits for manual progression through six rows and a separate completion action', () => {
-    const { store } = setup();
-    expect(store.getSnapshot()).toMatchObject({ syllable: 'ТА', presets: breathPresets, step: 0, complete: false });
+  it('opens rows by hand, marks the pyramid viewed and starts again', () => {
+    const { store, storage } = setup();
+    expect(store.getSnapshot()).toMatchObject({ syllable: 'ТА', presets: breathPresets, step: 0, levels: 6, saved: null });
     for (let row = 1; row <= 6; row++) {
-      store.advance(); vi.advanceTimersByTime(10_000);
-      expect(store.getSnapshot()).toMatchObject({ step: row, complete: false, celebrating: false });
+      store.review(); store.advance(); vi.advanceTimersByTime(10_000);
+      expect(store.getSnapshot()).toMatchObject({ step: row, reviewed: false, saved: true });
     }
-    store.advance(); expect(store.getSnapshot()).toMatchObject({ step: 6, complete: true, celebrating: true });
-    vi.advanceTimersByTime(2800); expect(store.getSnapshot()).toMatchObject({ complete: true, celebrating: false });
-    store.advance(); expect(store.getSnapshot()).toMatchObject({ step: 0, complete: false, syllable: 'ТА' });
-    expect(vi.getTimerCount()).toBe(0);
+    expect(storage.save).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ viewed: { ТА: true }, reviewed: {}, shortViewed: {} }));
+    store.advance(); expect(store.getSnapshot()).toMatchObject({ step: 0, syllable: 'ТА' }); expect(vi.getTimerCount()).toBe(0);
+  });
+  it('keeps the teacher mark apart for three and six rows and restores the visit', () => {
+    const { store, storage } = setup(); store.setLevels(4); store.setLevels(3); expect(store.getSnapshot().levels).toBe(3);
+    for (let row = 0; row < 3; row++) store.advance();
+    store.review(); store.review(); expect(store.getSnapshot().reviewed).toBe(true);
+    store.setLevels(6); expect(store.getSnapshot()).toMatchObject({ step: 0, reviewed: false });
+    store.setLevels(3); store.advance(); store.dispose();
+    const next = setup(storage); expect(next.store.getSnapshot()).toMatchObject({ levels: 3, step: 1, reviewed: true });
+    expect(storage.load({ learner: null, grade: 0 })).toMatchObject({ shortReviewed: { ТА: { assessment: 'teacher', at: 'now' } }, reviewed: {} });
+  });
+  it('does not claim a mark that the device could not keep', () => {
+    const { store, storage } = setup(); for (let row = 0; row < 6; row++) store.advance();
+    storage.save.mockReturnValue(false); store.review(); expect(store.getSnapshot()).toMatchObject({ reviewed: false, saved: false });
   });
   it('wraps the next syllable and selects from the current custom list at random', () => {
     const { store } = setup(); store.select('РА'); store.nextSyllable(); expect(store.getSnapshot().syllable).toBe('ТА');
@@ -71,21 +87,20 @@ describe('one-breath pyramid', () => {
     const h = setup(); h.store.edit('құ'); h.store.apply(); h.store.advance(); h.store.advance(); h.store.flash(1);
     h.change({ locale: 'ru' }); h.store.pause();
     expect(h.store.getSnapshot()).toMatchObject({ syllable: 'ҚҰ', step: 2, locale: 'ru', active: true, flashed: null });
-    for (let i = 0; i < 5; i++) h.store.advance(); h.change({ locale: 'kk' });
-    expect(h.store.getSnapshot()).toMatchObject({ complete: true, celebrating: false }); expect(vi.getTimerCount()).toBe(0);
+    for (let i = 0; i < 4; i++) h.store.advance(); h.change({ locale: 'kk' });
+    expect(h.store.getSnapshot()).toMatchObject({ step: 6 }); expect(vi.getTimerCount()).toBe(0);
   });
   it.each(['grade', 'learner'] as const)('clears custom text and progress for a different %s', key => {
     const h = setup(); h.store.edit('құ'); h.store.apply(); h.store.advance();
     h.change(key === 'grade' ? { grade: 1 } : { learner: 'next' });
     expect(h.store.getSnapshot()).toMatchObject({ syllable: 'ТА', draft: 'ТА', presets: breathPresets, step: 0, active: true });
   });
-  it('clears celebration on exit and starts a new visit without old custom text', () => {
-    const { store } = setup(); store.edit('құ'); store.apply();
-    for (let i = 0; i < 7; i++) store.advance(); store.flash(1); expect(vi.getTimerCount()).toBe(2);
+  it('releases the row timer on exit and ignores actions off screen', () => {
+    const { store } = setup(); store.edit('құ'); store.apply(); store.advance(); store.flash(1); expect(vi.getTimerCount()).toBe(1);
     store.close(); expect(vi.getTimerCount()).toBe(0);
-    store.advance(); store.flash(1); store.edit('a'); store.apply(); store.randomSyllable();
-    expect(store.getSnapshot()).toMatchObject({ active: false, step: 0, complete: false, presets: breathPresets });
-    store.open(); expect(store.getSnapshot()).toMatchObject({ active: true, syllable: 'ТА', step: 0 });
+    store.advance(); store.flash(1); store.edit('a'); store.apply(); store.randomSyllable(); store.review(); store.setLevels(3);
+    expect(store.getSnapshot()).toMatchObject({ active: false, step: 0, presets: breathPresets });
+    store.open(); expect(store.getSnapshot()).toMatchObject({ active: true, syllable: 'ҚҰ', step: 1 });
   });
   it('leaves an unchanged identity alone and stops notifying after unsubscribe or disposal', () => {
     const h = setup(), listener = vi.fn(), release = h.store.subscribe(listener); h.store.flash(1); listener.mockClear();

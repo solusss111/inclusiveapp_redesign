@@ -1,4 +1,4 @@
-import { expect, selectJunior, test, type Page } from './fixtures';
+import { acceptPraise, expect, findEntry, openModule, selectJunior, test, type Page } from './fixtures';
 import path from 'node:path';
 
 type PresenceApp = Window & typeof globalThis & {
@@ -33,14 +33,8 @@ async function openExercise(page: Page, locale = 'ru', theme = 'light') {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('#gradePicker [data-destination="grade0Menu"]').click();
   await selectJunior(page, '1');
-  await page.locator('#grade0Menu [data-destination="grade0SoundsMenu"]').click();
-  const menu = page.locator('#grade0SoundsMenu');
-  const entry = menu.locator('[data-destination="voicePresenceScreen"]');
-  while (!await entry.isVisible()) {
-    const next = menu.locator('.grade-menu-pages button').last();
-    await expect(next).toBeEnabled();
-    await next.click();
-  }
+  await openModule(page, 'listening');
+  const entry = await findEntry(page, 'voicePresenceScreen');
   await entry.focus(); await page.keyboard.press('Enter');
   return page.locator('#voicePresenceScreen');
 }
@@ -110,7 +104,7 @@ test('teacher previews local video, learner compares identical frames with and w
     modes.push(muted);
     if (round === 0) {
       await (muted ? yes : no).click();
-      await expect(lesson.getByRole('status')).toContainText('ещё раз');
+      await expect(lesson.getByRole('status')).toContainText('Ошибка');
       await expect(yes).toBeDisabled();
       await play.click(); await expect(yes).toBeEnabled();
       expect(await video.evaluate(node => (node as HTMLVideoElement).muted)).toBe(muted);
@@ -118,7 +112,7 @@ test('teacher previews local video, learner compares identical frames with and w
       await lesson.screenshot({ path: info.outputPath('voice-question-320.png') });
     }
     await (muted ? no : yes).focus(); await page.keyboard.press('Enter');
-    if (round === 0) { await expect(lesson.getByRole('status')).toContainText('Верно'); await next.click(); }
+    await acceptPraise(page);
   }
   expect(modes[0]).not.toBe(modes[1]);
   await expect(lesson.locator('[data-part="step"]')).toContainText('2 / 2');
@@ -127,7 +121,7 @@ test('teacher previews local video, learner compares identical frames with and w
   expect(record).toMatchObject({ grade: 1, context: 'listening', completed: 2, attempts: 3 });
   const releasedVideo = await video.elementHandle();
   await lesson.getByRole('button', { name: '← Работа со звуком' }).click();
-  await expect(page.locator('#grade0SoundsMenu')).toHaveClass(/active/);
+  await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   await expect.poll(() => releasedVideo!.evaluate(node => ({ src: node.getAttribute('src'), paused: (node as HTMLVideoElement).paused, ready: (node as HTMLVideoElement).readyState })))
     .toEqual({ src: null, paused: true, ready: 0 });
   await expect.poll(() => page.evaluate(url => ({ retained: (window as PresenceApp).presenceUrls.has(url),
@@ -181,7 +175,7 @@ test.describe('teacher camera', () => {
     await record.click(); await expect(finish).toBeVisible();
     await lesson.locator('[data-act="back"]').click();
     await expect.poll(liveTracks).toBe(0);
-    await expect(page.locator('#grade0SoundsMenu')).toHaveClass(/active/);
+    await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   });
 
   test('denied camera access leaves the local file picker available', async ({ page }) => {
@@ -312,7 +306,7 @@ test('a storage error keeps the completed result available for explicit retry', 
     await lesson.locator('[data-act="play"]').click(); await expect(lesson.locator('[data-act="yes"]')).toBeEnabled();
     const muted = await lesson.locator('[data-part="video"]').evaluate(node => (node as HTMLVideoElement).muted);
     await lesson.locator(`[data-act="${muted ? 'no' : 'yes'}"]`).click();
-    if (round === 0) await lesson.locator('[data-act="continue"]').click();
+    await acceptPraise(page);
   }
   await expect(lesson.getByRole('status')).toHaveAttribute('data-message', 'saveFailed');
   await lesson.locator('[data-act="save"]').click(); await expect(lesson.locator('[data-act="save"]')).toHaveCount(0);

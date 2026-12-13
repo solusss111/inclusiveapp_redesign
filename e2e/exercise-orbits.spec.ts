@@ -21,30 +21,29 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
     await page.addInitScript(() => { localStorage.setItem('profileLang', 'kk'); });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => (window as unknown as { showScreen(id: string): void }).showScreen('learningHubScreen'));
-    await expect(page.locator('#learningHubScreen select')).toHaveValue('0');
+    await expect(page.locator('#learningHubScreen select')).toHaveCount(0);
     const labels = ['Санды тап', 'Неше рет естідің?', 'Ырғақты таңда', 'Тез / Баяу', 'Дыбыс биіктігі'];
     for (const label of labels) {
       await page.locator('#learningHubScreen .radial-item').filter({ hasText: label }).click();
       const orbit = page.locator('#learningPracticeScreen .exercise-orbit');
-      await expect(orbit.locator('.radial-center-btn')).toHaveText(label); await geometry(orbit);
+      await expect(page.locator('#learningPracticeScreen h2')).toContainText(label); await geometry(orbit);
       if (label === 'Санды тап') {
         await expect(orbit).not.toHaveClass(/exercise-picture-orbit/);
         await expect(orbit.locator('svg.handwritten-number')).toHaveCount(10);
         const positions = await orbit.locator('[data-number]').evaluateAll(nodes => nodes.map(n => n.getAttribute('style')));
         await page.screenshot({ path: `docs/trello-verification/numbers-radial-${viewport.width}.png`, fullPage: true });
-        await page.getByRole('button', { name: 'Қайта бастау', exact: true }).click();
-        expect(await orbit.locator('[data-number]').evaluateAll(nodes => nodes.map(n => n.getAttribute('style')))).not.toEqual(positions);
+        await expect(page.getByRole('button', { name: 'Қайта бастау', exact: true })).toHaveCount(0);
+        await orbit.locator('.radial-center-btn').click();
+        expect(await orbit.locator('[data-number]').evaluateAll(nodes => nodes.map(n => n.getAttribute('style')))).toEqual(positions);
         const canvas = page.locator('.learning-drawing canvas'); await page.locator('.learning-drawing summary').click();
         await canvas.scrollIntoViewIfNeeded(); const box = (await canvas.boundingBox())!;
         await page.mouse.move(box.x + 30, box.y + 30); await page.mouse.down(); await page.mouse.move(box.x + 65, box.y + 50, { steps: 5 }); await page.mouse.up();
         expect(await canvas.evaluate(c => (c as HTMLCanvasElement).getContext('2d')!.getImageData(0, 0, 640, 260).data.some((value, i) => i % 4 === 3 && value > 0))).toBe(true);
         await page.getByRole('button', { name: 'Тазалау', exact: true }).click();
         expect(await canvas.evaluate(c => (c as HTMLCanvasElement).getContext('2d')!.getImageData(0, 0, 640, 260).data.some((value, i) => i % 4 === 3 && value > 0))).toBe(false);
-        // Repeated toggles use the existing droplet animation and retain labels.
-        for (let repeat = 0; repeat < 2; repeat++) {
-          await orbit.locator('.radial-center-btn').click(); await clearMotion(orbit); await expect(orbit).not.toHaveClass(/active/);
-          await orbit.locator('.radial-center-btn').click(); await clearMotion(orbit); await expect(orbit).toHaveClass(/active/);
-        }
+        // The centre replays the sound and never hides the answers.
+        await orbit.locator('.radial-center-btn').click(); await expect(orbit).toHaveClass(/active/);
+        await expect(orbit.locator('[data-number]')).toHaveCount(10);
       } else {
         await expect(orbit).toHaveClass(/exercise-picture-orbit/);
         for (const item of await orbit.locator(':scope > button.radial-item').all()) {
@@ -68,26 +67,24 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
       }
       await page.locator('#learningPracticeScreen').getByRole('button', { name: 'Артқа' }).click();
     }
-    await page.evaluate(() => (window as unknown as { CorexCurriculumUI: { open(grade: number, from: string): void } }).CorexCurriculumUI.open(1, 'grade0Menu'));
-    await page.getByRole('tab', { name: 'Сөйлеу', exact: true }).click();
+    const open = (module: string) => page.evaluate(module => (window as unknown as { CorexCurriculumUI: { open(grade: number, from: string, module: string): void } }).CorexCurriculumUI.open(1, 'grade0Menu', module), module);
+    await open('speech');
     const speech = page.locator('#curriculum-lessons'); await geometry(speech);
-    for (const card of await speech.locator('[data-lesson]').all()) {
+    for (const card of await speech.locator('.radial-item').all()) {
       await expect(card.locator(':scope > .curriculum-orbit-icon')).toBeVisible();
       await expect(card.locator(':scope > .curriculum-orbit-caption')).toBeVisible();
       await expect(card).toHaveCSS('border-top-width', '0px');
-      expect(await card.evaluate(n => { const icon = n.querySelector('.curriculum-orbit-icon')!.getBoundingClientRect(), caption = n.querySelector('.curriculum-orbit-caption')!.getBoundingClientRect(); return caption.top >= icon.bottom && caption.left >= 0 && caption.right <= innerWidth; })).toBe(true);
+      await expect.poll(() => card.evaluate(n => { const icon = n.querySelector('.curriculum-orbit-icon')!.getBoundingClientRect(), caption = n.querySelector('.curriculum-orbit-caption')!.getBoundingClientRect(); return caption.top >= icon.bottom && caption.left >= 0 && caption.right <= innerWidth; })).toBe(true);
     }
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: `docs/trello-verification/curriculum-pictures-menu-${viewport.width}.png`, fullPage: true });
-    await page.getByRole('tab', { name: 'Дыбыстар', exact: true }).click();
+    await open('phonetics');
     const catalog = page.locator('#curriculum-lessons'); await geometry(catalog);
-    await expect(catalog.locator('[data-lesson]')).toHaveCount(4);
-    const before = await catalog.locator('[data-lesson]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-lesson')));
-    await page.locator('.curriculum-pager button').last().click();
-    const after = await catalog.locator('[data-lesson]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-lesson'))); expect(after).not.toEqual(before);
+    while (!await catalog.locator('[data-lesson]').count()) { await catalog.locator('[data-topic-group]').first().click(); await geometry(catalog); }
     await catalog.locator('[data-lesson]').first().click();
-    await expect(page.locator('#curriculumPractice .radial-center-btn')).toHaveText(await page.locator('#curriculumPractice h2').innerText());
-    await geometry(page.locator('#curriculumPractice .exercise-orbit'));
+    // Simple answers are a plain row of cards, not an orbit.
+    await expect(page.locator('#curriculumPractice .radial-center-btn')).toHaveCount(0);
+    await expect(page.locator('#curriculumPractice .curriculum-simple-choices')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `docs/trello-verification/curriculum-radial-${viewport.width}.png`, fullPage: true }); expect(errors).toEqual([]);
   });
@@ -106,35 +103,41 @@ test('spatial and sentence exercise panels have transparent surfaces in both the
   }
 });
 
-test('all 115 approved lessons remain reachable through the paginated radial catalogue', async ({ page }) => {
-  test.setTimeout(90000);
-  await page.setViewportSize({ width: 320, height: 568 });
+test('every lesson of the programme is reachable and readable through modules and topics', async ({ page }) => {
+  test.setTimeout(120_000); await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const expected = await page.evaluate(() => (window as unknown as { CorexCurriculumContent: { lessons: { id: string; grade: number }[] } }).CorexCurriculumContent.lessons.map(({ id, grade }) => ({ id, grade })));
-  const found: string[] = [];
-  for (const grade of [0, 1, 2, 3, 4]) {
-    await page.evaluate(grade => (window as unknown as { CorexCurriculumUI: { open(grade: number, from: string): void } }).CorexCurriculumUI.open(grade, 'grade0Menu'), grade);
-    for (const tab of await page.locator('.curriculum-tabs button').all()) {
-      // Rendering a category recreates the tab buttons, so retain their name.
-      const name = await tab.textContent(); await page.getByRole('tab', { name: name!, exact: true }).click();
-      for (;;) {
-        await clearMotion(page.locator('#curriculum-lessons'));
-        for (const card of await page.locator('[data-lesson]').all()) {
-          await expect(card.locator(':scope > .curriculum-orbit-icon')).toHaveAttribute('aria-hidden', 'true');
-          await expect(card.locator(':scope > .curriculum-orbit-caption')).toHaveText(await card.getAttribute('aria-label') || '');
-          await expect(card).toHaveCSS('border-top-width', '0px');
-          expect(await card.evaluate(n => {
-            const picture = n.querySelector('.curriculum-orbit-icon')!.getBoundingClientRect(), label = n.querySelector('.curriculum-orbit-caption')!.getBoundingClientRect();
-            return label.top >= picture.bottom && label.left >= 0 && label.right <= innerWidth;
-          })).toBe(true);
-        }
-        // A shared lesson intentionally has the same id in different grades.
-        found.push(...(await page.locator('[data-lesson]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-lesson')!))).map(id => `${grade}:${id}`));
-        const next = page.locator('.curriculum-pager button').last();
-        if (!await next.count() || await next.isDisabled()) break;
-        await next.click();
+  for (const grade of [0, 2, 3, 4]) {
+    // Grade 2 repeats the junior programme and adds two lessons of its own.
+    const programme = grade === 2 ? 0 : grade;
+    const expected = await page.evaluate(grade => {
+      const { lessons } = (window as unknown as { CorexCurriculumContent: { lessons: { id: string; grade: number }[] } }).CorexCurriculumContent;
+      return lessons.filter(item => item.grade === grade || (grade === 0 && item.grade === 1))
+        // «Один выдох» and the second voice-strength lesson have exercises of their own.
+        .filter(item => !(grade === 0 && (item.id === 'one-breath' || (item.grade === 1 && item.id === 'voice-strength'))))
+        .map(item => grade === 0 && item.id === 'voice-strength' ? 'dybys-azhyratu'
+          : grade === 0 && item.grade === 1 && lessons.some(other => other.grade === 0 && other.id === item.id) ? item.id + '-variant-1' : item.id);
+    }, programme);
+    if (grade === 0) expected.push('speech-pyramids');
+    if (grade === 2) expected.push('g2-punctuation', 'math-misaldary');
+    const found: string[] = [], catalog = page.locator('#curriculumCatalog');
+    const walk = async () => {
+      const items = catalog.locator('#curriculum-lessons .radial-item');
+      expect(await items.count()).toBeLessThanOrEqual(6);
+      expect(await catalog.locator('.curriculum-orbit-caption').evaluateAll(nodes => nodes.every(node => {
+        const box = node.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth;
+      }))).toBe(true);
+      found.push(...await catalog.locator('[data-lesson]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-lesson')!)));
+      for (const key of await catalog.locator('[data-topic-group]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-topic-group')!))) {
+        await catalog.locator(`[data-topic-group="${key}"]`).click(); await walk();
+        await catalog.locator('.curriculum-toolbar button').first().click();
       }
+    };
+    // A class shows only the modules it has tasks for.
+    const modules = await page.locator(`#grade${grade}Menu [data-curriculum-module]`).evaluateAll(nodes => nodes.map(node => node.getAttribute('data-curriculum-module')!));
+    for (const module of modules) {
+      await page.evaluate(({ grade, module }) => (window as unknown as { CorexCurriculumUI: { open(grade: number, from: string, module: string): void } }).CorexCurriculumUI.open(grade, 'grade0Menu', module), { grade, module });
+      await walk();
     }
+    expect(found.sort()).toEqual(expected.sort()); expect(new Set(found).size).toBe(found.length);
   }
-  expect(found.length).toBe(115); expect(new Set(found).size).toBe(115); expect(found.sort()).toEqual(expected.map(l => `${l.grade}:${l.id}`).sort());
 });

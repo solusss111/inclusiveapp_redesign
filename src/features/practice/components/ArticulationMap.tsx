@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { firstToSecond, firstToThird, mouthPosition, point, radii, rings, secondToThird, visibleLetters, type Ring } from '../articulation/content';
 import type { ArticulationSnapshot, ArticulationStore } from '../articulation/store';
 import { useNavigator } from '../navigation/navigationContext';
-import { playPracticeClick } from '../runtime/bridge';
 import '../articulation/map.css';
 
 const ringNumbers: Ring[] = [1, 2, 3];
@@ -67,7 +66,7 @@ function LessonModal({ store, state }: { store: ArticulationStore; state: Articu
       <button type="button" id="articRecord" className={`btn btn-primary${state.phase === 'recording' ? ' btn-danger' : ''}`} onClick={() => { void store.record(); }}>
         {state.phase === 'recording' ? t('⏹ Аяқтау', '⏹ Завершить') : state.phase === 'starting' ? t('Бас тарту', 'Отмена') : t('🎤 Айтып көр!', '🎤 Попробуй произнести!')}
       </button>
-      <p id="aiFeedback" role="status" className={state.result?.success ? 'artic-feedback-success' : ''}>{message}{state.result?.success && <strong className="artic-earned">+10 🪙</strong>}</p>
+      <p id="aiFeedback" role="status" className={state.result?.success ? 'artic-feedback-success' : ''}>{message}</p>
     </div>
   </div>;
 }
@@ -116,7 +115,7 @@ function MapScreen({ store, state }: { store: ArticulationStore; state: Articula
       </section>)}
     </div>
     <p id="articPlaybackStatus" role="status">{state.lesson ? '' : state.phase === 'playing' ? t(`Тыңдаймыз: ${state.sample}`, `Слушаем: ${state.sample}`) : state.phase === 'audioError' ? t('Дыбыс жүктелмеді. Қайта көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.') : ''}</p>
-    <button type="button" className="btn btn-secondary artic-back" onClick={() => { playPracticeClick(); navigator.navigate(state.returnTo); }}>{t('⬅️ Артқа', '⬅️ Назад')}</button>
+    <button type="button" className="btn btn-secondary artic-back" onClick={() => navigator.navigate(state.returnTo)}>{t('⬅️ Артқа', '⬅️ Назад')}</button>
   </div>;
 }
 export function ArticulationMap({ store }: { store: ArticulationStore }) {

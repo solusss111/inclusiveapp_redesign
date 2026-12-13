@@ -130,10 +130,10 @@ export function SpatialMatrix({ snapshot, store }: { snapshot: SpatialSnapshot; 
         <div id="spatialCardsArea" role="group" aria-labelledby="spatialCardsLabel" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); clearDrag(); }}>
           {order.filter(key => !placed.includes(key)).map(card)}
         </div>
-        {status === 'complete' && <button type="button" className="btn btn-success spatial-restart" onClick={() => { store.reset(); playPracticeClick(); }}>{text('🔄 Қайталау', '🔄 Повторить')}</button>}
+        {status === 'complete' && <button type="button" className="btn btn-success spatial-restart" onClick={() => store.reset()}>{text('🔄 Қайталау', '🔄 Повторить')}</button>}
       </div>
       <p className="spatial-audio-status" role="status">{snapshot.audioError && text('Дыбыс жүктелмеді. Қайталап көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.')}</p>
-      <button type="button" className="btn btn-secondary card-exercise-back" onClick={() => { playPracticeClick(); navigator.navigate('grade0Menu'); }}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
+      <button type="button" className="btn btn-secondary card-exercise-back" onClick={() => navigator.navigate('grade0Menu')}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
     </div>
     {ghost && createPortal(<div className="spatial-card spatial-drag-ghost" data-react-owned="true" data-i18n-managed="true" aria-hidden="true"
       style={{ left: ghost.x - ghost.width / 2, top: ghost.y - ghost.height / 2, width: ghost.width, height: ghost.height }}>{picture(ghost.key)}</div>, document.body)}

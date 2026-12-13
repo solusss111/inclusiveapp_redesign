@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigator } from '../navigation/navigationContext';
-import { playPracticeClick } from '../runtime/bridge';
 import { LanguageToggle, SettingsMenu } from '../home/HomeTopBar';
-import type { GradeStore } from '../menus/gradeStore';
 import type { GradeMenuDefinition, MenuAction } from '../menus/definitions';
 import type { Locale } from '../learning/content';
 import { juniorText } from './juniorText';
@@ -13,13 +11,8 @@ type Tone = 'blue' | 'purple' | 'pink' | 'coral' | 'green' | 'orange' | 'teal';
 
 // One colour per section, in orbit order (clockwise from the top).
 const tones: Record<string, Tone> = {
-  grade0SoundsMenu: 'blue',
-  grade0DauyspenmMenu: 'purple',
-  grade0TynysByMenu: 'pink',
-  articulation: 'coral',
-  sentenceModuleScreen: 'green',
-  grade0SpatialMatrixScreen: 'orange',
-  learningHubScreen: 'teal',
+  math: 'blue', listening: 'purple', breathing: 'teal', phonetics: 'coral',
+  speech: 'pink', comprehension: 'orange', sentence: 'green', spatial: 'blue',
 };
 
 interface Link { id: string; tone: Tone; d: string }
@@ -72,22 +65,21 @@ function Arrow({ back = false }: { back?: boolean }) {
 
 /**
  * «Дайындық және 1-сынып»: the alphabet column (rendered by AlphabetPractice),
- * a top bar with language and settings, and the seven
- * sections laid out round one sun-yellow source.
+ * a top bar with language and settings, and the thematic
+ * modules laid out round one sun-yellow source.
  *
  * Contracts kept from the radial menu: `.radial-menu-container` and
- * `.radial-item[data-destination]` and the back
+ * `.radial-item[data-curriculum-module]` and the back
  * `.btn-secondary` as a direct child of the menu root.
  */
-export function JuniorMenu({ definition, store, locale, active, open }: {
-  definition: GradeMenuDefinition; store: GradeStore; locale: Locale; active: boolean;
+export function JuniorMenu({ definition, locale, active, open }: {
+  definition: GradeMenuDefinition; locale: Locale; active: boolean;
   open(action: MenuAction, from: string): void;
 }) {
   const navigator = useNavigator();
-  const { junior, current } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const text = juniorText[locale];
   const language = locale === 'ru' ? 1 : 0;
-  const entries = definition.entries.filter(entry => (!entry.junior || current < 2) && (entry.grade === undefined || entry.grade === current));
+  const { entries } = definition;
 
   const stageRef = useRef<HTMLDivElement>(null);
   const orbRef = useRef<HTMLDivElement>(null);
@@ -150,7 +142,7 @@ export function JuniorMenu({ definition, store, locale, active, open }: {
         <span className="junior-orb-ripple" aria-hidden="true" />
         <span className="junior-orb-ripple junior-orb-ripple-late" aria-hidden="true" />
         <div className="junior-orb-disc">
-          <h2 id="juniorMenuTitle" className="junior-orb-title" style={{ '--chars': text.grades[junior].length } as CSSProperties}>{text.grades[junior]}</h2>
+          <h2 id="juniorMenuTitle" className="junior-orb-title" style={{ '--chars': text.title.length } as CSSProperties}>{text.title}</h2>
           <p className="junior-orb-lead">{text.tagline}</p>
           <span className="junior-orb-star" aria-hidden="true">⭐</span>
         </div>
@@ -161,7 +153,7 @@ export function JuniorMenu({ definition, store, locale, active, open }: {
         return (
           <button key={entry.id} type="button" className="radial-item junior-card" tabIndex={tab}
             aria-label={label} data-entry={entry.id} data-tone={tone} data-slot={index}
-            data-destination={entry.action.kind === 'screen' ? entry.action.screen : undefined}
+            data-curriculum-module={entry.action.kind === 'module' ? entry.action.module : undefined}
             style={{ '--angle': `${index * 360 / entries.length - 90}deg`, '--delay': `${index * 55}ms` } as CSSProperties}
             onClick={() => { if (active) open(entry.action, definition.id); }}
             onPointerEnter={() => setFocus(entry.id)} onPointerLeave={() => setFocus(null)}
@@ -176,7 +168,7 @@ export function JuniorMenu({ definition, store, locale, active, open }: {
 
     <button type="button" className="btn btn-secondary junior-back" data-destination={definition.back}
       data-react-owned="true" data-i18n-managed="true" tabIndex={tab}
-      onClick={() => { if (active) { playPracticeClick(); navigator.navigate(definition.back); } }}>
+      onClick={() => { if (active) navigator.navigate(definition.back); }}>
       <span className="junior-back-icon" aria-hidden="true"><Arrow back /></span>
       <span className="junior-back-text">
         <b>{text.back}</b>

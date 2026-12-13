@@ -8,7 +8,7 @@ export function LessonGame({ state, store }: { state: LessonSnapshot; store: Les
   const root = useRef<HTMLElement>(null);
   const animal = state.screen === 'g0QSoundAdventure';
   const prefix = animal ? 'qsa' : 'asg', q = qCopy[state.locale], autumn = autumnCopy[state.locale];
-  const copy = animal ? { ...q, done: q.completed, doneText: q.completedText, result: q.completeAction,
+  const copy = animal ? { ...q, done: q.completed, doneText: q.completedText,
     feedback: state.feedback === 'unavailable' ? q.speechUnavailable : state.feedback === 'wrong' ? q.wrong : q.right }
     : { ...autumn, feedback: state.feedback === 'unavailable' ? autumn.unavailable : state.feedback === 'wrong' ? autumn.retry : autumn.correct };
   useEffect(() => {
@@ -24,8 +24,7 @@ export function LessonGame({ state, store }: { state: LessonSnapshot; store: Les
           {animal ? <svg className="qsa-medal" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 63l-8 48 26-10 13 15 13-49" fill="#4793af"/><path d="M71 66l13 48 10-15 22 7-17-44" fill="#326d8d"/><circle cx="61" cy="47" r="42" fill="#f0c46b" stroke="#d9a849" strokeWidth="5"/><circle cx="61" cy="47" r="32" fill="#ffde8a"/><path d="M61 23l7 15 16 2-12 12 3 17-14-8-15 8 3-17-12-12 17-2Z" fill="#fff"/></svg>
             : <svg className="asg-badge" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53" fill="#f5dfaa"/><circle cx="60" cy="60" r="44" fill="#fff3d5"/><path d="M59 28l5 17 16-7-5 17 18 5-17 9 4 19-19-6-14 14-1-21-20-7 17-11-3-19 16 6Z" fill="#d69a4c"/><path d="M42 91q17-26 32-42" stroke="#976b38" strokeWidth="3" fill="none" strokeLinecap="round"/></svg>}
           <h2 tabIndex={-1} data-finale-title>{copy.done}</h2><p>{copy.doneText}</p>
-          <div className={`${prefix}-actions`}><button type="button" className={`${prefix}-primary`} data-action="result" onClick={store.announceCompletion}>{copy.result}</button>
-            <button type="button" className={`${prefix}-secondary`} data-action="reset" onClick={store.reset}>{copy.replay}</button></div>
+          <div className={`${prefix}-actions`}><button type="button" className={`${prefix}-primary`} data-action="reset" onClick={store.reset}>{copy.replay}</button></div>
         </> : <>
           <div className={`${prefix}-${animal ? 'eyebrow' : 'meta'}`}><span className={`${prefix}-counter`}>{copy.round} {state.round + 1} / 3</span>
             <span className={`${prefix}-${animal ? 'dots' : 'progress'}`} aria-hidden="true">{[0, 1, 2].map(index => <span key={index} className={animal ? 'qsa-dot' : undefined}

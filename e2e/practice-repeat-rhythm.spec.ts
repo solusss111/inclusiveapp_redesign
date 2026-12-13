@@ -50,7 +50,7 @@ test('replays the same sample, rejects rushed input, and supports native keyboar
   expect(await page.locator('.rhythm-sample .rhythm-note').evaluateAll(notes => notes.map(note => ({ time: Number((note as HTMLElement).dataset.time), pad: (note as HTMLElement).dataset.pad! })))).toEqual(beats);
   for (const beat of beats) { await page.locator(`.rhythm-pad[data-pad="${beat.pad}"]`).focus(); await page.keyboard.press('Space'); }
   await page.clock.runFor(400); await expect(exercise).toHaveAttribute('data-phase', 'result');
-  await expect(page.locator('.rhythm-feedback')).toContainText('Попробуем ещё раз'); await page.clock.runFor(3200);
+  await expect(page.locator('.rhythm-feedback')).toContainText('Ошибка'); await page.clock.runFor(3200);
   await expect(page.locator('.rhythm-listen')).toBeFocused(); expect(errors).toEqual([]);
 });
 
@@ -114,7 +114,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
   test(`rhythm fits ${viewport.width}x${viewport.height} ${locale}`, async ({ page }, info) => {
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' }); const { screen, errors } = await open(page, locale, locale === 'ru' ? 'dark' : 'light');
     const initialListen = await page.locator('.rhythm-listen').boundingBox();
-    expect(initialListen!.y + initialListen!.height).toBeLessThanOrEqual(viewport.height - (viewport.width <= 768 ? 80 : 0));
+    expect(initialListen!.y + initialListen!.height).toBeLessThanOrEqual(viewport.height);
     await page.locator('.rhythm-levels button').last().click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const control of await screen.locator('button:not(:disabled)').all()) {

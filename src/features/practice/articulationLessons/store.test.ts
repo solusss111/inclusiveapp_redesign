@@ -7,23 +7,23 @@ import type { PlaybackResult } from '../curriculum/playback';
 function setup() {
   let identity: CardIdentity = { locale: 'kk', grade: 0, learner: 'one' };
   const player = { speak: vi.fn(async (): Promise<PlaybackResult> => 'ended'), recording: vi.fn(async (): Promise<PlaybackResult> => 'ended'), stop: vi.fn() };
-  const reward = vi.fn();
-  const store = createLessonStore({ identity: () => identity, player, reward, random: () => .5 });
-  return { store, player, reward, identity(changes: Partial<CardIdentity>) { identity = { ...identity, ...changes }; store.syncIdentity(); } };
+  const reward = vi.fn(), error = vi.fn();
+  const store = createLessonStore({ identity: () => identity, player, reward, error, random: () => .5 });
+  return { store, player, reward, error, identity(changes: Partial<CardIdentity>) { identity = { ...identity, ...changes }; store.syncIdentity(); } };
 }
 describe('React articulation lessons', () => {
-  it('requires three correct rounds and rewards once per completed game', () => {
-    const { store, reward } = setup(); store.start('g0QSoundAdventure');
-    store.next(); store.announceCompletion(); expect(reward).not.toHaveBeenCalled();
+  it('requires three correct rounds and rewards every correct answer once', () => {
+    const { store, reward, error } = setup(); store.start('g0QSoundAdventure');
+    store.next(); expect(reward).not.toHaveBeenCalled();
     for (let round = 0; round < 3; round++) {
       store.answer('К'); store.next(); expect(store.getSnapshot()).toMatchObject({ round, solved: false, feedback: 'wrong' });
       store.answer('Қ'); store.answer('К'); expect(store.getSnapshot().solved).toBe(true);
       store.next();
     }
-    store.next(); store.announceCompletion(); store.announceCompletion();
-    expect(reward).toHaveBeenCalledTimes(1);
-    store.reset(); store.announceCompletion(); expect(reward).toHaveBeenCalledTimes(1);
-    expect(store.getSnapshot()).toMatchObject({ round: 0, solved: false, completed: false, rewarded: false });
+    store.next(); expect(store.getSnapshot().completed).toBe(true);
+    expect(reward).toHaveBeenCalledTimes(3); expect(error).toHaveBeenCalledTimes(3);
+    store.reset();
+    expect(store.getSnapshot()).toMatchObject({ round: 0, solved: false, completed: false });
   });
   it('uses the correct options for each autumn sentence', () => {
     const { store, reward } = setup(); store.start('g0AutumnStory');
@@ -32,7 +32,7 @@ describe('React articulation lessons', () => {
       store.answer('unknown'); expect(store.getSnapshot().solved).toBe(false);
       store.answer(choice); store.next();
     }
-    expect(store.getSnapshot().completed).toBe(true); expect(reward).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().completed).toBe(true); expect(reward).toHaveBeenCalledTimes(3);
   });
   it('keeps Kazakh words in the Қ game and follows locale for autumn', async () => {
     const { store, player, identity } = setup(); identity({ locale: 'ru' }); store.start('g0QSoundAdventure');
@@ -60,14 +60,14 @@ describe('React articulation lessons', () => {
     expect(store.getSnapshot()).toEqual(after); expect(after.listening).toBe(false); expect(reward).not.toHaveBeenCalled();
   });
   it('retains answers across language changes but resets for a new learner or grade', () => {
-    const { store, identity, reward } = setup(); store.start('g0AutumnStory'); store.answer('autumn'); store.next(); store.answer('cold');
+    const { store, identity } = setup(); store.start('g0AutumnStory'); store.answer('autumn'); store.next(); store.answer('cold');
     identity({ locale: 'ru' }); expect(store.getSnapshot()).toMatchObject({ round: 1, solved: true });
     identity({ learner: 'two' }); expect(store.getSnapshot()).toMatchObject({ round: 0, solved: false });
-    store.answer('autumn'); identity({ grade: 1 }); store.next(); expect(store.getSnapshot().round).toBe(0); expect(reward).not.toHaveBeenCalled();
+    store.answer('autumn'); identity({ grade: 1 }); store.next(); expect(store.getSnapshot().round).toBe(0);
   });
   it('does not allow off-screen or disposed actions to play or reward', async () => {
     const { store, player, reward } = setup(); store.start('g0QSoundAdventure'); store.close();
-    store.answer('Қ'); store.next(); await store.listen(); store.play(); store.announceCompletion();
+    store.answer('Қ'); store.next(); await store.listen(); store.play();
     store.dispose(); store.start('g0AutumnStory'); await store.listen();
     expect(player.speak).not.toHaveBeenCalled(); expect(reward).not.toHaveBeenCalled(); expect(store.getSnapshot().screen).toBeNull();
   });

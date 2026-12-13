@@ -27,10 +27,12 @@ import { installTrainPractice } from './runtime/train';
 import { installFrogPractice } from './runtime/frog';
 import { installRepeatRhythm } from './runtime/repeatRhythm';
 import { installOneBreath } from './runtime/oneBreath';
+import { openGradeLink } from './runtime/gradeLink';
 import { trainModel } from './train/modelRuntime';
 import { PracticeShell } from './PracticeShell';
 import './shell.css';
 import './theme/sound-theme.css';
+import './theme/viewport-fit.css';
 import { installLocale } from './locale/store';
 import { installAccessibility } from './settings/accessibility';
 import './settings/accessibility.css';
@@ -63,8 +65,9 @@ const oneBreath = installOneBreath(navigator, grades.store);
 const cards = installPracticeCards(navigator, grades.store, audio.stopContentPlayback);
 const verbs = installPracticeVerbs(navigator, grades.store, audio.stopContentPlayback);
 const learning = installPracticeLearning(navigator);
-const curriculum = installPracticeCurriculum(navigator);
-const releaseRewards = installRewards();
+const curriculum = installPracticeCurriculum(navigator, { grades, openSyllables: reading.openSyllables });
+const releaseRewards = installRewards(navigator);
+openGradeLink(navigator);
 
 // The shell creates the portal hosts; all screen content shares this React root.
 const topControlsRoot = document.getElementById('practiceTopControlsRoot');

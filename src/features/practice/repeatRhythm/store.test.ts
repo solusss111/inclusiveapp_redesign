@@ -1,12 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CardIdentity } from '../cards/content';
 import { judgeRhythm, makeRhythm, rhythmGaps, rhythmLevels, rhythmSignature, usedRhythmPads, type RhythmPad } from './content';
+import type { TaskOwner } from '../learning/taskState';
 import { createRhythmStore } from './store';
 
-function harness() {
-  let identity: CardIdentity = { locale: 'ru', grade: 0, learner: 'first' };
+function memory(saved: Record<string, unknown> = {}) {
+  const values = new Map<string, Record<string, unknown>>([['first:0', saved]]);
+  const key = (owner: TaskOwner) => `${owner.learner}:${owner.grade}`;
+  return { load: (owner: TaskOwner) => values.get(key(owner)) ?? {}, save: vi.fn((owner: TaskOwner, value: object) => { values.set(key(owner), JSON.parse(JSON.stringify(value))); return true; }) };
+}
+function harness(storage = memory()) {
+  let identity: CardIdentity = { locale: 'ru', grade: 0, learner: 'first' }; const error = vi.fn();
   const audio = { unlock: vi.fn(async () => true), hit: vi.fn(() => true), stop: vi.fn() }, stopOtherAudio = vi.fn();
-  const store = createRhythmStore({ identity: () => identity, audio, stopOtherAudio, random: () => .4, now: () => Date.now() });
+  const store = createRhythmStore({ identity: () => identity, audio, stopOtherAudio, storage, error, random: () => .4, now: () => Date.now() });
   store.open();
   const repeat = async () => { await store.listen(); await vi.advanceTimersByTimeAsync(store.getSnapshot().pattern.at(-1)!.time + 1350); };
   const answer = async () => {
@@ -17,7 +23,7 @@ function harness() {
     }
     await vi.advanceTimersByTimeAsync(400);
   };
-  return { store, audio, stopOtherAudio, repeat, answer, identity: (patch: Partial<CardIdentity>) => { identity = { ...identity, ...patch }; store.syncIdentity(); } };
+  return { store, storage, error, audio, stopOtherAudio, repeat, answer, identity: (patch: Partial<CardIdentity>) => { identity = { ...identity, ...patch }; store.syncIdentity(); } };
 }
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(0); });
@@ -74,7 +80,8 @@ it('handles incorrect timing and incomplete attempts without awarding a star', a
   const h = harness(); await h.repeat();
   for (const beat of h.store.getSnapshot().pattern) h.store.tap(beat.pad);
   await vi.advanceTimersByTimeAsync(400); expect(h.store.getSnapshot()).toMatchObject({ success: false, rounds: 0, matches: [true, false, false] });
-  await vi.advanceTimersByTimeAsync(3200); await h.repeat(); h.store.tap(h.store.getSnapshot().pattern[0].pad);
+  expect(h.error).toHaveBeenCalledTimes(1); const pattern = h.store.getSnapshot().pattern;
+  await vi.advanceTimersByTimeAsync(3200); expect(h.store.getSnapshot()).toMatchObject({ phase: 'idle', pattern }); await h.repeat(); h.store.tap(h.store.getSnapshot().pattern[0].pad);
   await vi.advanceTimersByTimeAsync(4000); expect(h.store.getSnapshot()).toMatchObject({ phase: 'result', success: false, rounds: 0 }); h.store.dispose();
 });
 
@@ -117,6 +124,17 @@ it('resets progress for another learner or grade and ignores invalid levels and 
   expect(h.store.getSnapshot()).toMatchObject({ rounds: 0, phase: 'idle', done: [] });
   for (const level of [-2, 5, .5, NaN]) h.store.selectLevel(level);
   expect(h.store.getSnapshot().level).toBe(0); h.store.tap(10 as RhythmPad); expect(h.store.getSnapshot().taps).toEqual([]); h.store.dispose();
+});
+
+it('continues the saved level, stars and rhythm, and ignores damaged records', async () => {
+  const storage = memory(), first = harness(storage); await first.repeat(); await first.answer(); await vi.advanceTimersByTimeAsync(2800);
+  const { pattern } = first.store.getSnapshot(); first.store.selectLevel(2); first.store.selectLevel(0); expect(first.store.getSnapshot().rounds).toBe(1);
+  first.store.dispose();
+  const second = harness(storage); expect(second.store.getSnapshot()).toMatchObject({ level: 0, rounds: 1 }); expect(second.store.getSnapshot().pattern).toHaveLength(pattern.length);
+  expect(storage.load({ learner: 'first', grade: 0 })).toMatchObject({ attempts: [{ level: 0, correct: true }], objectiveLinks: [{ table: 5, code: '0.1.1.6' }] });
+  second.store.dispose();
+  const broken = harness(memory({ level: 9, rounds: { 0: 8, 7: 1 }, done: ['x', 1], pattern: [[5, 1]], attempts: 'no' }));
+  expect(broken.store.getSnapshot()).toMatchObject({ level: 0, rounds: 0, done: [1] }); broken.store.dispose();
 });
 
 it('keeps free play bounded and starts a fresh strip after six seconds', async () => {

@@ -44,21 +44,21 @@ test('bundled syllables play to completion and changing class invalidates the te
   await expect(section.locator('.learning-context-progress')).toContainText('Үлгі тыңдалды', { timeout: 15000 });
   const confirm = section.getByRole('button', { name: 'Педагог: қайталады' }); await confirm.click();
   await expect(confirm).toBeDisabled(); await expect(section.locator('.learning-context-progress')).toContainText('белгісі сақталды');
-  await section.locator('select').selectOption('1'); await expect(confirm).toBeEnabled(); await confirm.click();
+  await page.evaluate(() => (window as unknown as { CorexGrades: { selectJunior(grade: number): void } }).CorexGrades.selectJunior(1)); await expect(confirm).toBeEnabled(); await confirm.click();
   await expect(section.locator('.learning-context-progress')).toContainText('Алдымен');
   await section.locator('#tynsbyListenBtn2').click();
   await navigate(page, 'grade0VoiceMenu');
   await expect.poll(() => page.evaluate(() => (window as unknown as App)._activeAudios.filter(audio => !audio.paused && /syllable-reading/.test(audio.src)).length)).toBe(0);
 });
 
-test('sentence pyramid grows from a typed sentence and asks for more than one word', async ({ page }) => {
+test('sentence pyramid grows from a typed sentence and accepts a single word', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) requests.push(request.url()); });
   await navigate(page, 'g0TynysByTask4');
   await page.locator('#tynsbyPresets4 button').first().click();
   await expect(page.locator('.tynsby-sentence-row4')).toHaveCount(2); await expect(page.locator('#tynsbyBtn4')).toBeEnabled();
   await page.locator('#tynsbyInput4').fill('Бала'); await page.locator('#tynsbyInput4').press('Enter');
-  await expect(page.locator('#tynsbyStatus4')).toContainText('толық сөйлем'); await expect(page.locator('.tynsby-sentence-row4')).toHaveCount(1);
+  await expect(page.locator('#tynsbyStatus4')).toBeEmpty(); await expect(page.locator('.tynsby-sentence-row4')).toHaveCount(1);
   await page.locator('#tynsbyInput4').fill('Қыз кітап оқыды'); await page.locator('#tynsbyInput4').press('Enter');
   await expect(page.locator('.tynsby-sentence-row4').last()).toHaveText('Қызкітапоқыды');
   expect(requests).toEqual([]);

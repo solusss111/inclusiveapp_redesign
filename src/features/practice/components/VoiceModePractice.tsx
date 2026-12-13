@@ -1,7 +1,7 @@
 import { useSyncExternalStore, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigator } from '../navigation/navigationContext';
-import { voiceAnimals, voiceModeCopy, voiceModes, voicePicture } from '../voiceModes/content';
+import { voiceAnimals, voiceModeCopy, voiceModes, voiceModeScreen, voicePicture, type VoiceMode } from '../voiceModes/content';
 import type { VoiceModeStore } from '../voiceModes/store';
 import '../voiceModes/voiceModes.css';
 
@@ -9,11 +9,13 @@ export function VoiceModePractice({ store }: { store: VoiceModeStore }) {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot), navigator = useNavigator();
   if (!state.mode) return null;
   const mode = voiceModes[state.mode], copy = voiceModeCopy[state.locale];
-  const host = document.querySelector<HTMLElement>(`#${mode.screen} [data-voice-mode-root]`);
+  const host = document.querySelector<HTMLElement>(`#${voiceModeScreen} [data-voice-mode-root]`);
   if (!host) return null;
   return createPortal(<section className="voice-mode-practice" data-react-owned="true" data-i18n-managed="true" data-card-audio="true"
     lang={state.locale} aria-labelledby="voiceModeTitle" style={{ '--voice-mode-color': mode.color } as CSSProperties}>
-    <header><h2 id="voiceModeTitle">{mode.icon} {mode.title[state.locale]}</h2><p>{mode.description[state.locale]}</p></header>
+    <header><h2 id="voiceModeTitle">🎙️ {copy.title}</h2><p>{copy.subtitle}</p></header>
+    <div className="dv-modes" role="group" aria-label={copy.modes}>{(Object.keys(voiceModes) as VoiceMode[]).map(id => <button key={id} type="button" data-mode={id}
+      aria-pressed={state.mode === id} onClick={() => { if (state.mode !== id) store.start(id); }}>{voiceModes[id].icon} {voiceModes[id].title[state.locale]}</button>)}</div>
     <div id={mode.grid} className="dv-cards">{voiceAnimals.map(animal => {
       const playing = state.selected === animal.id && state.status === 'playing';
       return <article key={animal.id} className="dv-card" data-animal={animal.id} data-playing={playing} aria-labelledby={`voiceAnimal-${animal.id}`}
@@ -33,5 +35,5 @@ export function VoiceModePractice({ store }: { store: VoiceModeStore }) {
     <p className="dv-instruction">{mode.icon} {mode.instruction[state.locale]}</p>
     <button type="button" className="btn btn-secondary dv-back" data-destination="grade0DauyspenmMenu"
       onClick={() => navigator.navigate('grade0DauyspenmMenu')}>⬅️ {copy.back}</button>
-  </section>, host, mode.screen);
+  </section>, host, voiceModeScreen);
 }

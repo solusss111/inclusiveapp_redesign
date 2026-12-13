@@ -1,4 +1,4 @@
-import { test, expect, leaveHome } from './fixtures';
+import { acceptMistake, acceptPraise, test, expect, leaveHome } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -191,14 +191,17 @@ test('home settings keep theme, accessibility and language across reloads', asyn
   expect(errors).toEqual([]);
 });
 
-test('rewards update the React coin display and there is no profile button', async ({ page }) => {
+test('praise and the mistake dialog open one at a time, and there are no coins or profile', async ({ page }) => {
   await page.goto('/');
   await leaveHome(page);
-  await expect(page.locator('.top-right-controls .profile-btn, #topProfileImg')).toHaveCount(0);
+  await expect(page.locator('.top-right-controls .profile-btn, #topProfileImg, #coinCount')).toHaveCount(0);
   await page.evaluate(() => {
-    const app = window as unknown as { showReward(): void; closeModal(): void };
-    app.showReward(); app.closeModal(); app.showReward(); app.closeModal();
+    const app = window as unknown as { showReward(next: () => void): void; praised: number };
+    app.praised = 0;
+    for (let call = 0; call < 2; call++) app.showReward(() => { app.praised++; });
   });
-  await expect(page.locator('#coinCount')).toHaveText('20');
-  await expect(page.locator('#coinCount')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  await acceptPraise(page);
+  expect(await page.evaluate(() => (window as unknown as { praised: number }).praised)).toBe(1);
+  await page.evaluate(() => (window as unknown as { showWrongAnswer(): void }).showWrongAnswer());
+  await acceptMistake(page);
 });

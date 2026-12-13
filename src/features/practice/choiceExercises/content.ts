@@ -2,7 +2,8 @@ import catalog from './catalog.json';
 import activities from './activities.json';
 import extraLearning from '../data/extraLearning.json';
 export interface Choice { id: string; labels: string[]; image?: string; src?: string; seconds?: number; gain?: number; direction?: string }
-export interface Exercise { title: string[]; prompt: string[]; back: string; feedback: string; choices: Choice[]; dialog?: boolean }
+export interface Exercise { title: string[]; prompt: string[]; back: string; feedback: string; choices: Choice[]; /** Teacher recordings: the dialog needs them, intonation may use them instead of the ready set. */
+  samples?: 'required' | 'optional' }
 const paths: Record<string, (id: string) => string> = {
   g2Task1: id => `sounds/transport/${id === 'moto' ? 'motorcycle' : id}.mp3`,
   g0TaskSyllables: id => `sounds/syllables/word_${id}.mp3`,
@@ -27,7 +28,7 @@ export const exercises: Record<string, Exercise> = Object.fromEntries(Object.ent
 for (const [mode, activity] of Object.entries(activities)) {
   const grade = mode === 'dialog' ? 4 : mode === 'intonation' ? 3 : 2;
   exercises[mode] = { ...activity, back: `grade${grade}Menu`, feedback: grade === 2 ? `g2Feedback-${mode}` : `g${grade}t2Feedback`,
-    choices: activity.choices.map(choice => ({ ...choice, labels: choice.labels.map(label => `${choice.icon} ${label}`.trim()) })), dialog: mode === 'dialog' };
+    choices: activity.choices.map(choice => ({ ...choice, labels: choice.labels.map(label => `${choice.icon} ${label}`.trim()) })), samples: mode === 'dialog' ? 'required' : mode === 'intonation' ? 'optional' : undefined };
 }
 export const propertyModes = ['duration', 'volume', 'claps'];
 exercises.g0Task1 = { title: ['🔊 Дыбысты тану', '🔊 Распознавание звука'], prompt: ['Дыбыс естілді ме?', 'Был ли звук?'], back: 'grade0SoundsMenu', feedback: 'g0t1Feedback', choices: [
@@ -35,8 +36,13 @@ exercises.g0Task1 = { title: ['🔊 Дыбысты тану', '🔊 Распоз
 ] };
 export const choiceScreenIds = [...Object.keys(catalog), 'g0Task1', 'g2Task5', 'g3Task2', 'g4Task2'];
 export function exerciseKey(screen: string, mode: string) { return screen === 'g2Task5' ? mode : screen === 'g3Task2' ? 'intonation' : screen === 'g4Task2' ? 'dialog' : screen; }
+export function hasAllSamples(key: string, samples: Record<string, unknown>) {
+  const exercise = exercises[key];
+  return Boolean(exercise?.samples) && exercise.choices.every(choice => samples[choice.id]);
+}
 export function exerciseItems(key: string, samples: Record<string, { src: string }>) {
-  const choices = exercises[key].choices.map(c => ({ ...c, answer: c.id, src: c.src || samples[c.id]?.src }));
+  const own = hasAllSamples(key, samples);
+  const choices = exercises[key].choices.map(c => ({ ...c, answer: c.id, src: own ? samples[c.id].src : c.src }));
   if (key === 'g0TaskSyllables') return [...choices, ...extraLearning.syllables.filter(word => word.count <= 3).map(word => ({ id: word.word, answer: String(word.count), labels: [word.word, word.word], src: word.audio }))];
   return choices;
 }

@@ -11,10 +11,15 @@
       "grade": 0,
       "table": 5,
       "strand": "listening-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "0.2.1.2"
+      ],
       "category": "comprehension",
       "title": "Затты таңда",
       "card": "https://trello.com/c/T4Er5qo2",
+      "progressObjectiveCodes": [],
+      "sourceMappingPending": false,
+      "objectivePracticeScope": "heard everyday words",
       "steps": [
         {
           "id": "object-0",
@@ -94,10 +99,15 @@
       "grade": 1,
       "table": 7,
       "strand": "listening-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "1.2.1.7"
+      ],
       "category": "comprehension",
       "title": "Затты таңда",
       "card": "https://trello.com/c/T4Er5qo2",
+      "progressObjectiveCodes": [],
+      "sourceMappingPending": false,
+      "objectivePracticeScope": "heard words only, not sentence or phrase length",
       "steps": [
         {
           "id": "object-0",
@@ -177,7 +187,10 @@
       "grade": 0,
       "table": 5,
       "strand": "listening-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "0.2.1.13",
+        "0.3.1.7"
+      ],
       "category": "comprehension",
       "title": "Мектепте",
       "card": "https://trello.com/c/T4Er5qo2",
@@ -186,7 +199,9 @@
         5,
         6
       ],
-      "sourceMappingPending": true,
+      "sourceMappingPending": false,
+      "progressObjectiveCodes": [],
+      "objectivePracticeScope": "6-sentence narrative, comprehension by choice",
       "steps": [
         {
           "id": "q1",
@@ -245,16 +260,20 @@
       "grade": 1,
       "table": 7,
       "strand": "listening-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "1.2.1.5"
+      ],
       "category": "comprehension",
       "title": "Мектепте",
       "card": "https://trello.com/c/T4Er5qo2",
       "sentenceCount": 6,
       "sourceRange": [
-        5,
-        6
+        6,
+        7
       ],
-      "sourceMappingPending": true,
+      "sourceMappingPending": false,
+      "progressObjectiveCodes": [],
+      "objectivePracticeScope": "6-sentence narrative, comprehension by choice",
       "steps": [
         {
           "id": "q1",
@@ -323,6 +342,11 @@
         8
       ],
       "sourceMappingPending": true,
+      "progressObjectiveCodes": [],
+      "objectivePracticeScope": "the teacher must first confirm that the story is unfamiliar to this learner",
+      "conditionalObjectiveCodes": [
+        "0.3.1.9"
+      ],
       "steps": [
         {
           "id": "q1",
@@ -381,7 +405,9 @@
       "grade": 1,
       "table": 7,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "1.2.1.5"
+      ],
       "category": "comprehension",
       "title": "Алма",
       "card": "https://trello.com/c/T4Er5qo2",
@@ -390,7 +416,9 @@
         6,
         7
       ],
-      "sourceMappingPending": true,
+      "sourceMappingPending": false,
+      "progressObjectiveCodes": [],
+      "objectivePracticeScope": "7-sentence narrative, comprehension by choice",
       "steps": [
         {
           "id": "q1",
@@ -698,9 +726,15 @@
       "grade": 2,
       "table": 9,
       "strand": "speech-comprehension",
-      "objectiveCodes": [
+      "objectiveCodes": [],
+      "progressObjectiveCodes": [
         "2.3.1.4"
       ],
+      "conditionalObjectiveCodes": [
+        "2.3.1.4"
+      ],
+      "sourceMappingPending": true,
+      "objectivePracticeScope": "four-scene picture ordering; answering questions about the pictured scenes requires a separate task",
       "category": "comprehension",
       "title": "Құстарға жем · Суреттер",
       "card": "https://trello.com/c/1koGcRaY",
@@ -1602,6 +1636,159 @@
       "approvalDate": "2026-10-19"
     },
     {
+      "id": "g4-water-story-scenes",
+      "grade": 4,
+      "table": 13,
+      "strand": "speech-comprehension",
+      "objectiveCodes": [],
+      "conditionalObjectiveCodes": [
+        "4.2.1.9"
+      ],
+      "sourceMappingPending": true,
+      "educatorReviewRequired": true,
+      "objectivePracticeScope": "select a sentence from the narration for an illustrated scene; educator review required",
+      "category": "comprehension",
+      "title": "Суретке сай сөйлемді тап",
+      "card": "https://trello.com/c/2Zk3YW4f",
+      "steps": [
+        {
+          "id": "water-flowers",
+          "kind": "choice",
+          "prompt": "Мәтінді тыңда. Суретке сәйкес сөйлемді таңда.",
+          "audio": "sounds/curriculum/56c67b97dedf05e33b71.mp3",
+          "stimulus": "Бір күні балалар сыныптағы гүлдерге су құйды. Айша бос ыдысты жууға апарды. Ол краннан су тамшылап тұрғанын байқады. Айша бұл туралы мұғалімге айтты. Мұғалім мектеп қызметкерін шақырды. Қызметкер кранды жөндеді. Содан кейін сыныпта су туралы әңгіме болды. Балалар суды күн сайын қалай пайдаланатынын атады. Бірі суды ішуге қажет деді. Екіншісі өсімдіктерді суаратынын айтты. Мұғалім таза судың құнды екенін түсіндірді. Балалар суды үнемдеу туралы плакат жасауды ұсынды. Данияр плакатқа жабық кранның суретін салды. Айша қысқа кеңестер жазды. Балалар плакатты ересек адамның көмегімен дәлізге ілді.",
+          "supportText": "Бір күні балалар сыныптағы гүлдерге су құйды. Айша бос ыдысты жууға апарды. Ол краннан су тамшылап тұрғанын байқады. Айша бұл туралы мұғалімге айтты. Мұғалім мектеп қызметкерін шақырды. Қызметкер кранды жөндеді. Содан кейін сыныпта су туралы әңгіме болды. Балалар суды күн сайын қалай пайдаланатынын атады. Бірі суды ішуге қажет деді. Екіншісі өсімдіктерді суаратынын айтты. Мұғалім таза судың құнды екенін түсіндірді. Балалар суды үнемдеу туралы плакат жасауды ұсынды. Данияр плакатқа жабық кранның суретін салды. Айша қысқа кеңестер жазды. Балалар плакатты ересек адамның көмегімен дәлізге ілді.",
+          "options": [
+            {
+              "value": "Бір күні балалар сыныптағы гүлдерге су құйды.",
+              "label": "Бір күні балалар сыныптағы гүлдерге су құйды."
+            },
+            {
+              "value": "Қызметкер кранды жөндеді.",
+              "label": "Қызметкер кранды жөндеді."
+            },
+            {
+              "value": "Данияр плакатқа жабық кранның суретін салды.",
+              "label": "Данияр плакатқа жабық кранның суретін салды."
+            }
+          ],
+          "answer": "Бір күні балалар сыныптағы гүлдерге су құйды.",
+          "promptImage": {
+            "file": "images/curriculum/water-flowers.svg",
+            "alt": "Бала гүл суарып тұр."
+          },
+          "reveal": "Бір күні балалар сыныптағы гүлдерге су құйды."
+        },
+        {
+          "id": "repair-tap",
+          "kind": "choice",
+          "prompt": "Мәтінді тыңда. Суретке сәйкес сөйлемді таңда.",
+          "audio": "sounds/curriculum/56c67b97dedf05e33b71.mp3",
+          "stimulus": "Бір күні балалар сыныптағы гүлдерге су құйды. Айша бос ыдысты жууға апарды. Ол краннан су тамшылап тұрғанын байқады. Айша бұл туралы мұғалімге айтты. Мұғалім мектеп қызметкерін шақырды. Қызметкер кранды жөндеді. Содан кейін сыныпта су туралы әңгіме болды. Балалар суды күн сайын қалай пайдаланатынын атады. Бірі суды ішуге қажет деді. Екіншісі өсімдіктерді суаратынын айтты. Мұғалім таза судың құнды екенін түсіндірді. Балалар суды үнемдеу туралы плакат жасауды ұсынды. Данияр плакатқа жабық кранның суретін салды. Айша қысқа кеңестер жазды. Балалар плакатты ересек адамның көмегімен дәлізге ілді.",
+          "supportText": "Бір күні балалар сыныптағы гүлдерге су құйды. Айша бос ыдысты жууға апарды. Ол краннан су тамшылап тұрғанын байқады. Айша бұл туралы мұғалімге айтты. Мұғалім мектеп қызметкерін шақырды. Қызметкер кранды жөндеді. Содан кейін сыныпта су туралы әңгіме болды. Балалар суды күн сайын қалай пайдаланатынын атады. Бірі суды ішуге қажет деді. Екіншісі өсімдіктерді суаратынын айтты. Мұғалім таза судың құнды екенін түсіндірді. Балалар суды үнемдеу туралы плакат жасауды ұсынды. Данияр плакатқа жабық кранның суретін салды. Айша қысқа кеңестер жазды. Балалар плакатты ересек адамның көмегімен дәлізге ілді.",
+          "options": [
+            {
+              "value": "Бір күні балалар сыныптағы гүлдерге су құйды.",
+              "label": "Бір күні балалар сыныптағы гүлдерге су құйды."
+            },
+            {
+              "value": "Қызметкер кранды жөндеді.",
+              "label": "Қызметкер кранды жөндеді."
+            },
+            {
+              "value": "Данияр плакатқа жабық кранның суретін салды.",
+              "label": "Данияр плакатқа жабық кранның суретін салды."
+            }
+          ],
+          "answer": "Қызметкер кранды жөндеді.",
+          "promptImage": {
+            "file": "images/curriculum/repair-tap.svg",
+            "alt": "Адам кранды құралмен жөндеп жатыр."
+          },
+          "reveal": "Қызметкер кранды жөндеді."
+        },
+        {
+          "id": "draw-poster",
+          "kind": "choice",
+          "prompt": "Мәтінді тыңда. Суретке сәйкес сөйлемді таңда.",
+          "audio": "sounds/curriculum/56c67b97dedf05e33b71.mp3",
+          "stimulus": "Бір күні балалар сыныптағы гүлдерге су құйды. Айша бос ыдысты жууға апарды. Ол краннан су тамшылап тұрғанын байқады. Айша бұл туралы мұғалімге айтты. Мұғалім мектеп қызметкерін шақырды. Қызметкер кранды жөндеді. Содан кейін сыныпта су туралы әңгіме болды. Балалар суды күн сайын қалай пайдаланатынын атады. Бірі суды ішуге қажет деді. Екіншісі өсімдіктерді суаратынын айтты. Мұғалім таза судың құнды екенін түсіндірді. Балалар суды үнемдеу туралы плакат жасауды ұсынды. Данияр плакатқа жабық кранның суретін салды. Айша қысқа кеңестер жазды. Балалар плакатты ересек адамның көмегімен дәлізге ілді.",
+          "supportText": "Бір күні балалар сыныптағы гүлдерге су құйды. Айша бос ыдысты жууға апарды. Ол краннан су тамшылап тұрғанын байқады. Айша бұл туралы мұғалімге айтты. Мұғалім мектеп қызметкерін шақырды. Қызметкер кранды жөндеді. Содан кейін сыныпта су туралы әңгіме болды. Балалар суды күн сайын қалай пайдаланатынын атады. Бірі суды ішуге қажет деді. Екіншісі өсімдіктерді суаратынын айтты. Мұғалім таза судың құнды екенін түсіндірді. Балалар суды үнемдеу туралы плакат жасауды ұсынды. Данияр плакатқа жабық кранның суретін салды. Айша қысқа кеңестер жазды. Балалар плакатты ересек адамның көмегімен дәлізге ілді.",
+          "options": [
+            {
+              "value": "Бір күні балалар сыныптағы гүлдерге су құйды.",
+              "label": "Бір күні балалар сыныптағы гүлдерге су құйды."
+            },
+            {
+              "value": "Қызметкер кранды жөндеді.",
+              "label": "Қызметкер кранды жөндеді."
+            },
+            {
+              "value": "Данияр плакатқа жабық кранның суретін салды.",
+              "label": "Данияр плакатқа жабық кранның суретін салды."
+            }
+          ],
+          "answer": "Данияр плакатқа жабық кранның суретін салды.",
+          "promptImage": {
+            "file": "images/curriculum/draw-poster.svg",
+            "alt": "Бала қағазға кранның суретін салып жатыр."
+          },
+          "reveal": "Данияр плакатқа жабық кранның суретін салды."
+        }
+      ],
+      "approvedBy": "user",
+      "approvalDate": "2026-10-19"
+    },
+    {
+      "id": "g4-extended-15-order",
+      "grade": 4,
+      "table": 13,
+      "strand": "speech-comprehension",
+      "objectiveCodes": [
+        "4.3.1.8"
+      ],
+      "category": "comprehension",
+      "title": "Суды үнемдейік · Мәтін реті",
+      "card": "https://trello.com/c/2Zk3YW4f",
+      "sentenceCount": 15,
+      "steps": [
+        {
+          "id": "order",
+          "kind": "order",
+          "prompt": "Мәтінді тыңда. Бөліктерін оқиға ретімен орналастыр.",
+          "stimulus": "Бір күні балалар сыныптағы гүлдерге су құйды. Айша бос ыдысты жууға апарды. Ол краннан су тамшылап тұрғанын байқады. Айша бұл туралы мұғалімге айтты. Мұғалім мектеп қызметкерін шақырды. Қызметкер кранды жөндеді. Содан кейін сыныпта су туралы әңгіме болды. Балалар суды күн сайын қалай пайдаланатынын атады. Бірі суды ішуге қажет деді. Екіншісі өсімдіктерді суаратынын айтты. Мұғалім таза судың құнды екенін түсіндірді. Балалар суды үнемдеу туралы плакат жасауды ұсынды. Данияр плакатқа жабық кранның суретін салды. Айша қысқа кеңестер жазды. Балалар плакатты ересек адамның көмегімен дәлізге ілді.",
+          "audio": "sounds/curriculum/56c67b97dedf05e33b71.mp3",
+          "initialOrder": [
+            "2",
+            "0",
+            "1"
+          ],
+          "expectedOrder": [
+            "0",
+            "1",
+            "2"
+          ],
+          "reveal": "Әуелі кранды жөндеді, содан кейін су туралы әңгімелесті, соңында плакат жасады.",
+          "orderItems": [
+            {
+              "value": "0",
+              "label": "Бір күні балалар сыныптағы гүлдерге су құйды. Айша бос ыдысты жууға апарды. Ол краннан су тамшылап тұрғанын байқады. Айша бұл туралы мұғалімге айтты. Мұғалім мектеп қызметкерін шақырды. Қызметкер кранды жөндеді."
+            },
+            {
+              "value": "1",
+              "label": "Содан кейін сыныпта су туралы әңгіме болды. Балалар суды күн сайын қалай пайдаланатынын атады. Бірі суды ішуге қажет деді. Екіншісі өсімдіктерді суаратынын айтты. Мұғалім таза судың құнды екенін түсіндірді."
+            },
+            {
+              "value": "2",
+              "label": "Балалар суды үнемдеу туралы плакат жасауды ұсынды. Данияр плакатқа жабық кранның суретін салды. Айша қысқа кеңестер жазды. Балалар плакатты ересек адамның көмегімен дәлізге ілді."
+            }
+          ]
+        }
+      ],
+      "approvedBy": "user",
+      "approvalDate": "2026-10-19"
+    },
+    {
       "id": "g4-complex-8",
       "grade": 4,
       "table": 13,
@@ -1785,10 +1972,18 @@
       "grade": 0,
       "table": 5,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "0.2.1.11"
+      ],
       "category": "comprehension",
       "title": "Диалог · Қалам",
       "card": "https://trello.com/c/T4Er5qo2",
+      "progressObjectiveCodes": [],
+      "sourceMappingPending": false,
+      "objectivePracticeScope": "recognition of an everyday request; live reciprocal dialogue is not assessed",
+      "conditionalObjectiveCodes": [
+        "0.2.1.8"
+      ],
       "steps": [
         {
           "id": "understand",
@@ -1859,10 +2054,18 @@
       "grade": 1,
       "table": 7,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "1.2.1.2"
+      ],
       "category": "comprehension",
       "title": "Диалог · Қалам",
       "card": "https://trello.com/c/T4Er5qo2",
+      "progressObjectiveCodes": [],
+      "sourceMappingPending": false,
+      "objectivePracticeScope": "recognition of an everyday request; live reciprocal dialogue is not assessed",
+      "conditionalObjectiveCodes": [
+        "1.3.1.5"
+      ],
       "steps": [
         {
           "id": "understand",
@@ -1933,10 +2136,14 @@
       "grade": 2,
       "table": 9,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "2.2.1.16"
+      ],
       "category": "comprehension",
       "title": "Диалог · Кітапхана",
       "card": "https://trello.com/c/1koGcRaY",
+      "progressObjectiveCodes": [],
+      "objectivePracticeScope": "recognizing familiar vocabulary from the model dialogue; role repeats are marked by a teacher, not scored as independent dialogue",
       "steps": [
         {
           "id": "understand",
@@ -2164,7 +2371,11 @@
             }
           ],
           "answer": "2",
-          "reveal": "мек–теп — 2 буын"
+          "reveal": "мек–теп — 2 буын",
+          "syllables": [
+            "мек",
+            "теп"
+          ]
         },
         {
           "id": "word-1",
@@ -2192,7 +2403,11 @@
             }
           ],
           "answer": "2",
-          "reveal": "ал–ма — 2 буын"
+          "reveal": "ал–ма — 2 буын",
+          "syllables": [
+            "ал",
+            "ма"
+          ]
         },
         {
           "id": "word-2",
@@ -2220,7 +2435,11 @@
             }
           ],
           "answer": "2",
-          "reveal": "қа–лам — 2 буын"
+          "reveal": "қа–лам — 2 буын",
+          "syllables": [
+            "қа",
+            "лам"
+          ]
         },
         {
           "id": "word-3",
@@ -2248,7 +2467,12 @@
             }
           ],
           "answer": "3",
-          "reveal": "ба–ла–лар — 3 буын"
+          "reveal": "ба–ла–лар — 3 буын",
+          "syllables": [
+            "ба",
+            "ла",
+            "лар"
+          ]
         },
         {
           "id": "word-4",
@@ -2276,7 +2500,12 @@
             }
           ],
           "answer": "3",
-          "reveal": "кө–бе–лек — 3 буын"
+          "reveal": "кө–бе–лек — 3 буын",
+          "syllables": [
+            "кө",
+            "бе",
+            "лек"
+          ]
         },
         {
           "id": "word-5",
@@ -2304,7 +2533,13 @@
             }
           ],
           "answer": "4",
-          "reveal": "кі–тап–ха–на — 4 буын"
+          "reveal": "кі–тап–ха–на — 4 буын",
+          "syllables": [
+            "кі",
+            "тап",
+            "ха",
+            "на"
+          ]
         },
         {
           "id": "word-6",
@@ -2332,7 +2567,13 @@
             }
           ],
           "answer": "4",
-          "reveal": "о–қу–шы–лар — 4 буын"
+          "reveal": "о–қу–шы–лар — 4 буын",
+          "syllables": [
+            "о",
+            "қу",
+            "шы",
+            "лар"
+          ]
         },
         {
           "id": "word-7",
@@ -2360,7 +2601,14 @@
             }
           ],
           "answer": "5",
-          "reveal": "кі–тап–ха–на–шы — 5 буын"
+          "reveal": "кі–тап–ха–на–шы — 5 буын",
+          "syllables": [
+            "кі",
+            "тап",
+            "ха",
+            "на",
+            "шы"
+          ]
         },
         {
           "id": "word-8",
@@ -2388,7 +2636,14 @@
             }
           ],
           "answer": "5",
-          "reveal": "о–қу–шы–лар–ға — 5 буын"
+          "reveal": "о–қу–шы–лар–ға — 5 буын",
+          "syllables": [
+            "о",
+            "қу",
+            "шы",
+            "лар",
+            "ға"
+          ]
         }
       ],
       "approvedBy": "user",
@@ -6835,6 +7090,453 @@
       "approvalDate": "2026-10-19"
     },
     {
+      "id": "pair-30",
+      "grade": 1,
+      "table": 8,
+      "strand": "pronunciation",
+      "objectiveCodes": [
+        "1.2.1.5"
+      ],
+      "category": "phonetics",
+      "title": "Ұ–У",
+      "card": "https://trello.com/c/mYrBa2Wj",
+      "integrationDate": "2026-11-12",
+      "sampleProvenance": "Reuses existing curriculum sample text and matching audio; no new recording or professional phonetic validation.",
+      "steps": [
+        {
+          "id": "syllables-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/8a794461c31efcc9633e.mp3",
+          "stimulus": "мұ",
+          "supportText": "мұ",
+          "options": [
+            {
+              "value": "мұ",
+              "label": "мұ"
+            },
+            {
+              "value": "му",
+              "label": "му"
+            }
+          ],
+          "answer": "мұ",
+          "level": "Буындар",
+          "reveal": "мұ",
+          "illustrationWord": null
+        },
+        {
+          "id": "syllables-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/011817e2fc63b75e0806.mp3",
+          "stimulus": "му",
+          "supportText": "му",
+          "options": [
+            {
+              "value": "мұ",
+              "label": "мұ"
+            },
+            {
+              "value": "му",
+              "label": "му"
+            }
+          ],
+          "answer": "му",
+          "level": "Буындар",
+          "reveal": "му",
+          "illustrationWord": null
+        },
+        {
+          "id": "words-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/6f892145359246ede354.mp3",
+          "stimulus": "ұн",
+          "supportText": "ұн",
+          "options": [
+            {
+              "value": "ұн",
+              "label": "ұн"
+            },
+            {
+              "value": "су",
+              "label": "су"
+            }
+          ],
+          "answer": "ұн",
+          "level": "Сөздер",
+          "reveal": "ұн",
+          "illustrationWord": "ұн"
+        },
+        {
+          "id": "words-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/040c3854814f4defbffc.mp3",
+          "stimulus": "су",
+          "supportText": "су",
+          "options": [
+            {
+              "value": "ұн",
+              "label": "ұн"
+            },
+            {
+              "value": "су",
+              "label": "су"
+            }
+          ],
+          "answer": "су",
+          "level": "Сөздер",
+          "reveal": "су",
+          "illustrationWord": "су"
+        },
+        {
+          "id": "sentences-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/8725e8155e10e3c774f2.mp3",
+          "stimulus": "Ұн ақ.",
+          "supportText": "Ұн ақ.",
+          "options": [
+            {
+              "value": "Ұн ақ.",
+              "label": "Ұн ақ."
+            },
+            {
+              "value": "Су таза.",
+              "label": "Су таза."
+            }
+          ],
+          "answer": "Ұн ақ.",
+          "level": "Сөйлемдер",
+          "reveal": "Ұн ақ.",
+          "illustrationWord": null
+        },
+        {
+          "id": "sentences-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/6fe1abbf645874670566.mp3",
+          "stimulus": "Су таза.",
+          "supportText": "Су таза.",
+          "options": [
+            {
+              "value": "Ұн ақ.",
+              "label": "Ұн ақ."
+            },
+            {
+              "value": "Су таза.",
+              "label": "Су таза."
+            }
+          ],
+          "answer": "Су таза.",
+          "level": "Сөйлемдер",
+          "reveal": "Су таза.",
+          "illustrationWord": null
+        }
+      ],
+      "integrationAuthorizedBy": "user"
+    },
+    {
+      "id": "pair-31",
+      "grade": 1,
+      "table": 8,
+      "strand": "pronunciation",
+      "objectiveCodes": [
+        "1.2.1.5"
+      ],
+      "category": "phonetics",
+      "title": "Қ–Х",
+      "card": "https://trello.com/c/mYrBa2Wj",
+      "integrationDate": "2026-11-12",
+      "sampleProvenance": "Reuses existing curriculum sample text and matching audio; no new recording or professional phonetic validation.",
+      "steps": [
+        {
+          "id": "syllables-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/ed06c05b8abe60e1e580.mp3",
+          "stimulus": "қа",
+          "supportText": "қа",
+          "options": [
+            {
+              "value": "қа",
+              "label": "қа"
+            },
+            {
+              "value": "ха",
+              "label": "ха"
+            }
+          ],
+          "answer": "қа",
+          "level": "Буындар",
+          "reveal": "қа",
+          "illustrationWord": null
+        },
+        {
+          "id": "syllables-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/7b5f87a52b116da51f59.mp3",
+          "stimulus": "ха",
+          "supportText": "ха",
+          "options": [
+            {
+              "value": "қа",
+              "label": "қа"
+            },
+            {
+              "value": "ха",
+              "label": "ха"
+            }
+          ],
+          "answer": "ха",
+          "level": "Буындар",
+          "reveal": "ха",
+          "illustrationWord": null
+        },
+        {
+          "id": "words-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/62f1ade72ccdf28dda16.mp3",
+          "stimulus": "қоян",
+          "supportText": "қоян",
+          "options": [
+            {
+              "value": "қоян",
+              "label": "қоян"
+            },
+            {
+              "value": "хат",
+              "label": "хат"
+            }
+          ],
+          "answer": "қоян",
+          "level": "Сөздер",
+          "reveal": "қоян",
+          "illustrationWord": "қоян"
+        },
+        {
+          "id": "words-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/651e9934f54467533bba.mp3",
+          "stimulus": "хат",
+          "supportText": "хат",
+          "options": [
+            {
+              "value": "қоян",
+              "label": "қоян"
+            },
+            {
+              "value": "хат",
+              "label": "хат"
+            }
+          ],
+          "answer": "хат",
+          "level": "Сөздер",
+          "reveal": "хат",
+          "illustrationWord": "хат"
+        },
+        {
+          "id": "sentences-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/01ebec9b00dc13f95698.mp3",
+          "stimulus": "Қоян секірді.",
+          "supportText": "Қоян секірді.",
+          "options": [
+            {
+              "value": "Қоян секірді.",
+              "label": "Қоян секірді."
+            },
+            {
+              "value": "Хат келді.",
+              "label": "Хат келді."
+            }
+          ],
+          "answer": "Қоян секірді.",
+          "level": "Сөйлемдер",
+          "reveal": "Қоян секірді.",
+          "illustrationWord": null
+        },
+        {
+          "id": "sentences-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/9592607198b6e3809d65.mp3",
+          "stimulus": "Хат келді.",
+          "supportText": "Хат келді.",
+          "options": [
+            {
+              "value": "Қоян секірді.",
+              "label": "Қоян секірді."
+            },
+            {
+              "value": "Хат келді.",
+              "label": "Хат келді."
+            }
+          ],
+          "answer": "Хат келді.",
+          "level": "Сөйлемдер",
+          "reveal": "Хат келді.",
+          "illustrationWord": null
+        }
+      ],
+      "integrationAuthorizedBy": "user"
+    },
+    {
+      "id": "pair-32",
+      "grade": 1,
+      "table": 8,
+      "strand": "pronunciation",
+      "objectiveCodes": [
+        "1.2.1.5"
+      ],
+      "category": "phonetics",
+      "title": "Қ–Һ",
+      "card": "https://trello.com/c/mYrBa2Wj",
+      "integrationDate": "2026-11-12",
+      "sampleProvenance": "Reuses existing curriculum sample text and matching audio; no new recording or professional phonetic validation.",
+      "steps": [
+        {
+          "id": "syllables-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/ed06c05b8abe60e1e580.mp3",
+          "stimulus": "қа",
+          "supportText": "қа",
+          "options": [
+            {
+              "value": "қа",
+              "label": "қа"
+            },
+            {
+              "value": "һа",
+              "label": "һа"
+            }
+          ],
+          "answer": "қа",
+          "level": "Буындар",
+          "reveal": "қа",
+          "illustrationWord": null
+        },
+        {
+          "id": "syllables-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/3f036b9b9a2035e3f5f3.mp3",
+          "stimulus": "һа",
+          "supportText": "һа",
+          "options": [
+            {
+              "value": "қа",
+              "label": "қа"
+            },
+            {
+              "value": "һа",
+              "label": "һа"
+            }
+          ],
+          "answer": "һа",
+          "level": "Буындар",
+          "reveal": "һа",
+          "illustrationWord": null
+        },
+        {
+          "id": "words-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/62f1ade72ccdf28dda16.mp3",
+          "stimulus": "қоян",
+          "supportText": "қоян",
+          "options": [
+            {
+              "value": "қоян",
+              "label": "қоян"
+            },
+            {
+              "value": "қаһарман",
+              "label": "қаһарман"
+            }
+          ],
+          "answer": "қоян",
+          "level": "Сөздер",
+          "reveal": "қоян",
+          "illustrationWord": "қоян"
+        },
+        {
+          "id": "words-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/f3c1859ceba8672a847c.mp3",
+          "stimulus": "қаһарман",
+          "supportText": "қаһарман",
+          "options": [
+            {
+              "value": "қоян",
+              "label": "қоян"
+            },
+            {
+              "value": "қаһарман",
+              "label": "қаһарман"
+            }
+          ],
+          "answer": "қаһарман",
+          "level": "Сөздер",
+          "reveal": "қаһарман",
+          "illustrationWord": "қаһарман"
+        },
+        {
+          "id": "sentences-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/01ebec9b00dc13f95698.mp3",
+          "stimulus": "Қоян секірді.",
+          "supportText": "Қоян секірді.",
+          "options": [
+            {
+              "value": "Қоян секірді.",
+              "label": "Қоян секірді."
+            },
+            {
+              "value": "Ол — қаһарман.",
+              "label": "Ол — қаһарман."
+            }
+          ],
+          "answer": "Қоян секірді.",
+          "level": "Сөйлемдер",
+          "reveal": "Қоян секірді.",
+          "illustrationWord": null
+        },
+        {
+          "id": "sentences-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. Естіген нұсқаны таңдаңыз.",
+          "audio": "sounds/curriculum/b37706cc6fba5bb58f1c.mp3",
+          "stimulus": "Ол — қаһарман.",
+          "supportText": "Ол — қаһарман.",
+          "options": [
+            {
+              "value": "Қоян секірді.",
+              "label": "Қоян секірді."
+            },
+            {
+              "value": "Ол — қаһарман.",
+              "label": "Ол — қаһарман."
+            }
+          ],
+          "answer": "Ол — қаһарман.",
+          "level": "Сөйлемдер",
+          "reveal": "Ол — қаһарман.",
+          "illustrationWord": null
+        }
+      ],
+      "integrationAuthorizedBy": "user"
+    },
+    {
       "id": "pair-1",
       "grade": 2,
       "table": 10,
@@ -10708,7 +11410,7 @@
         {
           "id": "syllables-0",
           "kind": "teacher",
-          "prompt": "Педагогтің үлгісін тыңдап, бір деммен қайталаңыз.",
+          "prompt": "Педагогті тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "display": "та",
           "repetitions": 1,
           "teacherModel": true
@@ -10716,7 +11418,7 @@
         {
           "id": "syllables-1",
           "kind": "teacher",
-          "prompt": "Педагогтің үлгісін тыңдап, бір деммен қайталаңыз.",
+          "prompt": "Педагогті тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "display": "тата",
           "repetitions": 2,
           "teacherModel": true
@@ -10724,7 +11426,7 @@
         {
           "id": "syllables-2",
           "kind": "teacher",
-          "prompt": "Педагогтің үлгісін тыңдап, бір деммен қайталаңыз.",
+          "prompt": "Педагогті тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "display": "татата",
           "repetitions": 3,
           "teacherModel": true
@@ -10732,7 +11434,7 @@
         {
           "id": "whole-0",
           "kind": "teacher",
-          "prompt": "Тыңдап, қайталаңыз. Орындауды педагог белгілейді.",
+          "prompt": "Тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "stimulus": "апа",
           "display": "апа",
           "audio": "sounds/curriculum/5f8caad463d3c070e5cf.mp3"
@@ -10740,7 +11442,7 @@
         {
           "id": "phrase-0",
           "kind": "teacher",
-          "prompt": "Тыңдап, қайталаңыз. Орындауды педагог белгілейді.",
+          "prompt": "Тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "stimulus": "Ана келді.",
           "display": "Ана келді.",
           "audio": "sounds/curriculum/b3e6a065bf16084b7582.mp3",
@@ -10755,7 +11457,7 @@
         {
           "id": "phrase-1",
           "kind": "teacher",
-          "prompt": "Тыңдап, қайталаңыз. Орындауды педагог белгілейді.",
+          "prompt": "Тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "stimulus": "Балалар келді.",
           "display": "Балалар келді.",
           "audio": "sounds/curriculum/8307ee07dbbd4d41d66f.mp3",
@@ -10820,7 +11522,7 @@
         {
           "id": "syllables-0",
           "kind": "teacher",
-          "prompt": "Педагогтің үлгісін тыңдап, бір деммен қайталаңыз.",
+          "prompt": "Педагогті тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "display": "та",
           "repetitions": 1,
           "teacherModel": true
@@ -10828,7 +11530,7 @@
         {
           "id": "syllables-1",
           "kind": "teacher",
-          "prompt": "Педагогтің үлгісін тыңдап, бір деммен қайталаңыз.",
+          "prompt": "Педагогті тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "display": "тата",
           "repetitions": 2,
           "teacherModel": true
@@ -10836,7 +11538,7 @@
         {
           "id": "syllables-2",
           "kind": "teacher",
-          "prompt": "Педагогтің үлгісін тыңдап, бір деммен қайталаңыз.",
+          "prompt": "Педагогті тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "display": "татата",
           "repetitions": 3,
           "teacherModel": true
@@ -10844,7 +11546,7 @@
         {
           "id": "whole-0",
           "kind": "teacher",
-          "prompt": "Тыңдап, қайталаңыз. Орындауды педагог белгілейді.",
+          "prompt": "Тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "stimulus": "кітапхана",
           "display": "кітапхана",
           "audio": "sounds/curriculum/228a2f268b60a9f704e4.mp3"
@@ -10852,7 +11554,7 @@
         {
           "id": "phrase-0",
           "kind": "teacher",
-          "prompt": "Тыңдап, қайталаңыз. Орындауды педагог белгілейді.",
+          "prompt": "Тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "stimulus": "Жаңа кітаптар.",
           "display": "Жаңа кітаптар.",
           "audio": "sounds/curriculum/07b22ac5fa555bd6f82b.mp3",
@@ -10868,7 +11570,7 @@
         {
           "id": "phrase-1",
           "kind": "teacher",
-          "prompt": "Тыңдап, қайталаңыз. Орындауды педагог белгілейді.",
+          "prompt": "Тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "stimulus": "Ана қалам алды.",
           "display": "Ана қалам алды.",
           "audio": "sounds/curriculum/628658a4de68bc608af9.mp3",
@@ -10933,7 +11635,7 @@
         {
           "id": "phrase-0",
           "kind": "teacher",
-          "prompt": "Тыңдап, қайталаңыз. Орындауды педагог белгілейді.",
+          "prompt": "Тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "stimulus": "Жаңа кітаптар.",
           "display": "Жаңа кітаптар.",
           "audio": "sounds/curriculum/07b22ac5fa555bd6f82b.mp3",
@@ -10949,7 +11651,7 @@
         {
           "id": "phrase-1",
           "kind": "teacher",
-          "prompt": "Тыңдап, қайталаңыз. Орындауды педагог белгілейді.",
+          "prompt": "Тыңда. Бір дем шығарғанда қайтала. Қиналсаң, тоқтап, демал.",
           "stimulus": "Ана қалам алды.",
           "display": "Ана қалам алды.",
           "audio": "sounds/curriculum/628658a4de68bc608af9.mp3",
@@ -11072,6 +11774,70 @@
           ],
           "stressedSyllableIndex": 1,
           "teacherModel": true
+        }
+      ],
+      "approvedBy": "user",
+      "approvalDate": "2026-10-19"
+    },
+    {
+      "id": "junior-intonation",
+      "grade": 0,
+      "table": 6,
+      "strand": "pronunciation",
+      "objectiveCodes": [
+        "0.1.1.9"
+      ],
+      "category": "speech",
+      "title": "Хабарлы және сұраулы интонация",
+      "card": "https://trello.com/c/FBSXalce",
+      "steps": [
+        {
+          "id": "statement",
+          "kind": "teacher",
+          "teacherModel": true,
+          "display": "Ана келді.",
+          "level": "Хабарлы сөйлем",
+          "prompt": "Педагогтің үлгісін тыңдап, сол интонациямен қайталаңыз."
+        },
+        {
+          "id": "question",
+          "kind": "teacher",
+          "teacherModel": true,
+          "display": "Ана келді?",
+          "level": "Сұраулы сөйлем",
+          "prompt": "Педагогтің үлгісін тыңдап, сол интонациямен қайталаңыз."
+        }
+      ],
+      "approvedBy": "user",
+      "approvalDate": "2026-10-19"
+    },
+    {
+      "id": "junior-intonation",
+      "grade": 1,
+      "table": 8,
+      "strand": "pronunciation",
+      "objectiveCodes": [
+        "1.1.1.4"
+      ],
+      "category": "speech",
+      "title": "Хабарлы және сұраулы интонация",
+      "card": "https://trello.com/c/FBSXalce",
+      "steps": [
+        {
+          "id": "statement",
+          "kind": "teacher",
+          "teacherModel": true,
+          "display": "Ана келді.",
+          "level": "Хабарлы сөйлем",
+          "prompt": "Педагогтің үлгісін тыңдап, сол интонациямен қайталаңыз."
+        },
+        {
+          "id": "question",
+          "kind": "teacher",
+          "teacherModel": true,
+          "display": "Ана келді?",
+          "level": "Сұраулы сөйлем",
+          "prompt": "Педагогтің үлгісін тыңдап, сол интонациямен қайталаңыз."
         }
       ],
       "approvedBy": "user",
@@ -11214,7 +11980,7 @@
             "алды"
           ],
           "stressedWordIndex": 0,
-          "prompt": "Кім алма алды?",
+          "prompt": "Кім алма алды? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "Ана"
         },
         {
@@ -11228,7 +11994,7 @@
             "алды"
           ],
           "stressedWordIndex": 1,
-          "prompt": "Ана не алды?",
+          "prompt": "Ана не алды? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "алма"
         },
         {
@@ -11242,7 +12008,7 @@
             "алды"
           ],
           "stressedWordIndex": 2,
-          "prompt": "Ана алманы не істеді?",
+          "prompt": "Ана алманы не істеді? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "алды"
         }
       ],
@@ -11272,7 +12038,7 @@
             "алды"
           ],
           "stressedWordIndex": 0,
-          "prompt": "Кім алма алды?",
+          "prompt": "Кім алма алды? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "Ана"
         },
         {
@@ -11286,7 +12052,7 @@
             "алды"
           ],
           "stressedWordIndex": 1,
-          "prompt": "Ана не алды?",
+          "prompt": "Ана не алды? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "алма"
         },
         {
@@ -11300,7 +12066,7 @@
             "алды"
           ],
           "stressedWordIndex": 2,
-          "prompt": "Ана алманы не істеді?",
+          "prompt": "Ана алманы не істеді? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "алды"
         }
       ],
@@ -11330,7 +12096,7 @@
             "алды"
           ],
           "stressedWordIndex": 0,
-          "prompt": "Кім алма алды?",
+          "prompt": "Кім алма алды? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "Ана"
         },
         {
@@ -11344,7 +12110,7 @@
             "алды"
           ],
           "stressedWordIndex": 1,
-          "prompt": "Ана не алды?",
+          "prompt": "Ана не алды? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "алма"
         },
         {
@@ -11358,7 +12124,7 @@
             "алды"
           ],
           "stressedWordIndex": 2,
-          "prompt": "Ана алманы не істеді?",
+          "prompt": "Ана алманы не істеді? Сөйлемді қайтала. Белгіленген сөзді дауыспен бөліп айт.",
           "reveal": "алды"
         }
       ],
@@ -11724,6 +12490,239 @@
       "approvalDate": "2026-10-19"
     },
     {
+      "id": "g4-syntax-role-to-word",
+      "grade": 4,
+      "table": 13,
+      "strand": "speech-comprehension",
+      "objectiveCodes": [
+        "4.2.1.11",
+        "4.3.1.11"
+      ],
+      "category": "sentence",
+      "title": "Сөйлемнен сөзді тап",
+      "card": "https://trello.com/c/2Zk3YW4f",
+      "steps": [
+        {
+          "id": "sentence-0-word-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «бастауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/bd0f2ccdb2d2a1c0113e.mp3",
+          "stimulus": "Бала кітап оқыды.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Бала",
+              "label": "Бала"
+            },
+            {
+              "value": "кітап",
+              "label": "кітап"
+            },
+            {
+              "value": "оқыды",
+              "label": "оқыды"
+            }
+          ],
+          "answer": "Бала",
+          "reveal": "Бала кітап оқыды. Бала — бастауыш (Кім?)"
+        },
+        {
+          "id": "sentence-0-word-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «толықтауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/bd0f2ccdb2d2a1c0113e.mp3",
+          "stimulus": "Бала кітап оқыды.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Бала",
+              "label": "Бала"
+            },
+            {
+              "value": "кітап",
+              "label": "кітап"
+            },
+            {
+              "value": "оқыды",
+              "label": "оқыды"
+            }
+          ],
+          "answer": "кітап",
+          "reveal": "Бала кітап оқыды. кітап — толықтауыш (Не?)"
+        },
+        {
+          "id": "sentence-0-word-2",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «баяндауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/bd0f2ccdb2d2a1c0113e.mp3",
+          "stimulus": "Бала кітап оқыды.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Бала",
+              "label": "Бала"
+            },
+            {
+              "value": "кітап",
+              "label": "кітап"
+            },
+            {
+              "value": "оқыды",
+              "label": "оқыды"
+            }
+          ],
+          "answer": "оқыды",
+          "reveal": "Бала кітап оқыды. оқыды — баяндауыш (Не істеді?)"
+        },
+        {
+          "id": "sentence-1-word-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «анықтауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/6b9e244a50ea6e4a1f1d.mp3",
+          "stimulus": "Әдемі гүл өсті.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Әдемі",
+              "label": "Әдемі"
+            },
+            {
+              "value": "гүл",
+              "label": "гүл"
+            },
+            {
+              "value": "өсті",
+              "label": "өсті"
+            }
+          ],
+          "answer": "Әдемі",
+          "reveal": "Әдемі гүл өсті. Әдемі — анықтауыш (Қандай?)"
+        },
+        {
+          "id": "sentence-1-word-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «бастауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/6b9e244a50ea6e4a1f1d.mp3",
+          "stimulus": "Әдемі гүл өсті.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Әдемі",
+              "label": "Әдемі"
+            },
+            {
+              "value": "гүл",
+              "label": "гүл"
+            },
+            {
+              "value": "өсті",
+              "label": "өсті"
+            }
+          ],
+          "answer": "гүл",
+          "reveal": "Әдемі гүл өсті. гүл — бастауыш (Не?)"
+        },
+        {
+          "id": "sentence-1-word-2",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «баяндауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/6b9e244a50ea6e4a1f1d.mp3",
+          "stimulus": "Әдемі гүл өсті.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Әдемі",
+              "label": "Әдемі"
+            },
+            {
+              "value": "гүл",
+              "label": "гүл"
+            },
+            {
+              "value": "өсті",
+              "label": "өсті"
+            }
+          ],
+          "answer": "өсті",
+          "reveal": "Әдемі гүл өсті. өсті — баяндауыш (Не істеді?)"
+        },
+        {
+          "id": "sentence-2-word-0",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «бастауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/ea5e4f08f853a789215e.mp3",
+          "stimulus": "Бала бүгін келді.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Бала",
+              "label": "Бала"
+            },
+            {
+              "value": "бүгін",
+              "label": "бүгін"
+            },
+            {
+              "value": "келді",
+              "label": "келді"
+            }
+          ],
+          "answer": "Бала",
+          "reveal": "Бала бүгін келді. Бала — бастауыш (Кім?)"
+        },
+        {
+          "id": "sentence-2-word-1",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «пысықтауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/ea5e4f08f853a789215e.mp3",
+          "stimulus": "Бала бүгін келді.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Бала",
+              "label": "Бала"
+            },
+            {
+              "value": "бүгін",
+              "label": "бүгін"
+            },
+            {
+              "value": "келді",
+              "label": "келді"
+            }
+          ],
+          "answer": "бүгін",
+          "reveal": "Бала бүгін келді. бүгін — пысықтауыш (Қашан?)"
+        },
+        {
+          "id": "sentence-2-word-2",
+          "kind": "choice",
+          "prompt": "Тыңдаңыз. «баяндауыш» қызметін атқаратын сөзді таңдаңыз.",
+          "audio": "sounds/curriculum/ea5e4f08f853a789215e.mp3",
+          "stimulus": "Бала бүгін келді.",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Бала",
+              "label": "Бала"
+            },
+            {
+              "value": "бүгін",
+              "label": "бүгін"
+            },
+            {
+              "value": "келді",
+              "label": "келді"
+            }
+          ],
+          "answer": "келді",
+          "reveal": "Бала бүгін келді. келді — баяндауыш (Не істеді?)"
+        }
+      ],
+      "approvedBy": "user",
+      "approvalDate": "2026-10-19"
+    },
+    {
       "id": "math-terms",
       "grade": 2,
       "table": 9,
@@ -11836,6 +12835,84 @@
           "answer": "10",
           "display": null,
           "reveal": "6 + 4 = 10"
+        }
+      ],
+      "approvedBy": "user",
+      "approvalDate": "2026-10-19"
+    },
+    {
+      "id": "g3-term-practice",
+      "grade": 3,
+      "table": 11,
+      "strand": "speech-comprehension",
+      "objectiveCodes": [],
+      "sourceMappingPending": true,
+      "category": "math",
+      "title": "Барлығы · Сөз және есеп",
+      "card": "https://trello.com/c/VsEpugZ8",
+      "steps": [
+        {
+          "id": "recognition-0",
+          "kind": "choice",
+          "prompt": "«Барлығы» сөзі бұл есепте нені білдіреді?",
+          "audio": "sounds/curriculum/f2db7c7f07c3c315e56d.mp3",
+          "stimulus": "Бірінші сөреге алты кітап, екінші сөреге төрт кітап қойылды. Барлығы неше кітап?",
+          "supportText": null,
+          "options": [
+            {
+              "value": "Екі сөредегі кітаптардың жалпы саны",
+              "label": "Екі сөредегі кітаптардың жалпы саны"
+            },
+            {
+              "value": "Тек бірінші сөредегі кітап саны",
+              "label": "Тек бірінші сөредегі кітап саны"
+            },
+            {
+              "value": "Тек екінші сөредегі кітап саны",
+              "label": "Тек екінші сөредегі кітап саны"
+            }
+          ],
+          "answer": "Екі сөредегі кітаптардың жалпы саны",
+          "skill": "term-recognition",
+          "reveal": "Екі сөредегі кітаптардың жалпы саны."
+        },
+        {
+          "id": "calculation-0",
+          "kind": "choice",
+          "prompt": "Дұрыс жауапты таңдаңыз.",
+          "audio": "sounds/curriculum/f2db7c7f07c3c315e56d.mp3",
+          "stimulus": "Бірінші сөреге алты кітап, екінші сөреге төрт кітап қойылды. Барлығы неше кітап?",
+          "supportText": "Бірінші сөреге алты кітап, екінші сөреге төрт кітап қойылды. Барлығы неше кітап?",
+          "options": [
+            {
+              "value": "10",
+              "label": "10"
+            },
+            {
+              "value": "9",
+              "label": "9"
+            },
+            {
+              "value": "11",
+              "label": "11"
+            },
+            {
+              "value": "16",
+              "label": "16"
+            }
+          ],
+          "answer": "10",
+          "display": null,
+          "reveal": "6 + 4 = 10"
+        },
+        {
+          "id": "composition-0",
+          "kind": "teacher",
+          "prompt": "Үлгіні тыңда. Сурет пен сандарға қарап, «барлығы» сөзін қолданып өз есебіңді құрастыр. Педагог тыңдап, орындауды белгілейді.",
+          "stimulus": "Бірінші сөреге алты кітап, екінші сөреге төрт кітап қойылды. Барлығы неше кітап?",
+          "display": "🍎 6 қызыл алма  •  🍏 4 жасыл алма",
+          "audio": "sounds/curriculum/f2db7c7f07c3c315e56d.mp3",
+          "skill": "problem-composition"
         }
       ],
       "approvedBy": "user",
@@ -12091,7 +13168,10 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.3.1.6"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Артық, кем, есе",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -12122,7 +13202,10 @@
             }
           ],
           "answer": "+",
-          "skill": "term-recognition"
+          "skill": "term-recognition",
+          "objectiveCodes": [
+            "4.3.1.6"
+          ]
         },
         {
           "id": "calculation-0",
@@ -12151,7 +13234,10 @@
           ],
           "answer": "10",
           "display": null,
-          "reveal": "8 + 2 = 10"
+          "reveal": "8 + 2 = 10",
+          "objectiveCodes": [
+            "4.3.1.6"
+          ]
         },
         {
           "id": "operation-1",
@@ -12179,7 +13265,12 @@
             }
           ],
           "answer": "×",
-          "skill": "term-recognition"
+          "skill": "term-recognition",
+          "objectiveCodes": [
+            "4.3.1.6",
+            "4.2.1.14",
+            "4.3.1.13"
+          ]
         },
         {
           "id": "calculation-1",
@@ -12208,7 +13299,12 @@
           ],
           "answer": "16",
           "display": null,
-          "reveal": "8 * 2 = 16"
+          "reveal": "8 * 2 = 16",
+          "objectiveCodes": [
+            "4.3.1.6",
+            "4.2.1.14",
+            "4.3.1.13"
+          ]
         },
         {
           "id": "operation-2",
@@ -12236,7 +13332,10 @@
             }
           ],
           "answer": "−",
-          "skill": "term-recognition"
+          "skill": "term-recognition",
+          "objectiveCodes": [
+            "4.3.1.6"
+          ]
         },
         {
           "id": "calculation-2",
@@ -12265,7 +13364,10 @@
           ],
           "answer": "9",
           "display": null,
-          "reveal": "12 - 3 = 9"
+          "reveal": "12 - 3 = 9",
+          "objectiveCodes": [
+            "4.3.1.6"
+          ]
         },
         {
           "id": "operation-3",
@@ -12293,7 +13395,12 @@
             }
           ],
           "answer": "÷",
-          "skill": "term-recognition"
+          "skill": "term-recognition",
+          "objectiveCodes": [
+            "4.3.1.6",
+            "4.2.1.14",
+            "4.3.1.13"
+          ]
         },
         {
           "id": "calculation-3",
@@ -12322,7 +13429,12 @@
           ],
           "answer": "4",
           "display": null,
-          "reveal": "12 / 3 = 4"
+          "reveal": "12 / 3 = 4",
+          "objectiveCodes": [
+            "4.3.1.6",
+            "4.2.1.14",
+            "4.3.1.13"
+          ]
         }
       ],
       "approvedBy": "user",
@@ -12333,7 +13445,11 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.2.1.14",
+        "4.3.1.13"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Көбейту · 2",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -12579,7 +13695,11 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.2.1.14",
+        "4.3.1.13"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Көбейту · 3",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -12825,7 +13945,11 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.2.1.14",
+        "4.3.1.13"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Көбейту · 4",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -13071,7 +14195,11 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.2.1.14",
+        "4.3.1.13"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Көбейту · 5",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -13317,7 +14445,11 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.2.1.14",
+        "4.3.1.13"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Көбейту · 6",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -13563,7 +14695,11 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.2.1.14",
+        "4.3.1.13"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Көбейту · 7",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -13809,7 +14945,11 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.2.1.14",
+        "4.3.1.13"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Көбейту · 8",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -14055,7 +15195,11 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.2.1.14",
+        "4.3.1.13"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Көбейту · 9",
       "card": "https://trello.com/c/2Zk3YW4f",
@@ -14301,7 +15445,10 @@
       "grade": 4,
       "table": 13,
       "strand": "speech-comprehension",
-      "objectiveCodes": [],
+      "objectiveCodes": [
+        "4.3.1.6"
+      ],
+      "progressObjectiveCodes": [],
       "category": "math",
       "title": "Қалдықсыз бөлу",
       "card": "https://trello.com/c/2Zk3YW4f",

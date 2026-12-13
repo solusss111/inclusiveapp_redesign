@@ -1,8 +1,8 @@
 import type { Locale } from '../learning/content';
 import { buildRows, normalizeInput, splitSentence, syllableAudio, type ReadingMode, type SplitItem } from './content';
-import type { ReadingPlayback } from './playback';
+import type { ReadingPlayback, ReadingResult } from './playback';
 
-export type ReadingStatus = '' | 'playing' | 'audioError' | 'needsSentence';
+export type ReadingStatus = '' | 'playing' | 'audioError' | 'notRecorded';
 export type ReadingProgress = '' | 'listenFirst' | 'heard' | 'confirmed' | 'unsaved';
 export interface ReadingRequest { host: string; mode: ReadingMode; returnScreen: string; context: 'voice' | 'breathing' | 'sounds' }
 export interface ReadingIdentity { locale: Locale; grade: number; learner: string | null }
@@ -41,7 +41,7 @@ export function createReadingStore({ player, identity, save }: Dependencies) {
     if (!snapshot) return;
     clearAttempt(); update({ input: normalizeInput(snapshot.mode, value), rows: [], split: [] });
   }
-  /** Builds the reading rows from the typed text. A single word in sentence mode asks for a whole sentence. */
+  /** Builds the reading rows from the typed text. */
   function generate() {
     if (!snapshot) return;
     clearAttempt();
@@ -49,7 +49,7 @@ export function createReadingStore({ player, identity, save }: Dependencies) {
     update({ input, rows: [], split: [] });
     if (!input) return;
     if (snapshot.mode === 'split') { update({ split: splitSentence(input) }); return; }
-    update({ rows: buildRows(snapshot.mode, input), ...(snapshot.mode === 'sentences' && !input.includes(' ') ? { status: 'needsSentence' } : {}) });
+    update({ rows: buildRows(snapshot.mode, input) });
   }
   const delay = (ms: number) => new Promise<void>(resolve => {
     const timer = setTimeout(() => { delayCancel = undefined; resolve(); }, ms);
@@ -71,12 +71,12 @@ export function createReadingStore({ player, identity, save }: Dependencies) {
       const item = selected[position];
       if (token !== audioVersion) return;
       update({ activeIndex: item.index });
-      let ok = false;
-      try { ok = await player.play(item.text, current.locale, {
+      let result: ReadingResult = 'error';
+      try { result = await player.play(item.text, current.locale, {
         path: current.mode === 'syllables' ? syllableAudio(item.text) : undefined,
       }); } catch { /* Playback failures remain retryable. */ }
       if (token !== audioVersion || !snapshot) return;
-      if (!ok) { update({ playing: false, activeIndex: null, status: 'audioError' }); return; }
+      if (result !== 'ended') { update({ playing: false, activeIndex: null, status: result === 'missing' ? 'notRecorded' : 'audioError' }); return; }
       if (current.mode === 'syllables') {
         save(current, current.context, { listened: true, repeatedWithTeacher: false, sample: item.text });
         update({ lastSample: item.text, progress: 'heard', confirmed: false });

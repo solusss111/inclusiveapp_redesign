@@ -5,6 +5,9 @@ import type { Locale } from '../learning/content';
 import type { AlphabetAudio } from '../runtime/reading';
 import { useActiveScreen } from '../navigation/navigationContext';
 
+const collapsedKey = 'alippeCollapsed';
+function readCollapsed() { try { return localStorage.getItem(collapsedKey) === 'true'; } catch { return false; } }
+
 function trapTab(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== 'Tab') return;
   const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
@@ -37,9 +40,11 @@ function WordPopup({ entry, locale, play, close, floating }: { entry: AlphabetEn
 export function AlphabetPanel({ locale, audio, wrapper }: { locale: Locale; audio: AlphabetAudio; wrapper: HTMLElement | null }) {
   const entries = alphabet[locale];
   const [index, setIndex] = useState(0), [focus, setFocus] = useState(false), [popup, setPopup] = useState(false), [failed, setFailed] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const entry = entries[index] || entries[0];
   const sequence = useRef(0), header = useRef<HTMLButtonElement>(null), card = useRef<HTMLDivElement>(null);
   const title = locale === 'ru' ? 'Азбука' : 'Әліппе';
+  const collapseLabel = locale === 'ru' ? (collapsed ? 'Показать азбуку' : 'Скрыть азбуку') : (collapsed ? 'Әліппені көрсету' : 'Әліппені жасыру');
   const closePopup = () => { sequence.current++; audio.stop(); setPopup(false); setFailed(false); };
   const closeFocus = () => { sequence.current++; audio.stop(); setFocus(false); setFailed(false); };
   function play(letter: string, word?: string) {
@@ -55,15 +60,22 @@ export function AlphabetPanel({ locale, audio, wrapper }: { locale: Locale; audi
     document.body.classList.add('alippe-focus-active'); card.current?.querySelector('button')?.focus();
     return () => { document.body.classList.remove('alippe-focus-active'); if (button?.isConnected) button.focus(); };
   }, [focus]);
+  function toggleCollapsed() {
+    if (popup) closePopup();
+    setCollapsed(!collapsed);
+    try { localStorage.setItem(collapsedKey, String(!collapsed)); } catch { /* The choice lasts until the next screen. */ }
+  }
   function move(direction: number) {
     const next = (index + direction + entries.length) % entries.length;
     setIndex(next); play(entries[next].letter);
   }
-  return <aside className={`alippe-panel${focus ? ' alippe-focus-mode' : ''}`} aria-label={title}
+  return <aside className={`alippe-panel${focus ? ' alippe-focus-mode' : ''}${collapsed ? ' alippe-collapsed' : ''}`} aria-label={title}
     data-react-owned="true" data-i18n-managed="true" data-reading-audio="true">
     <div className="alippe-header"><button type="button" ref={header} className="alippe-header-button" onClick={() => {
       setPopup(false); setFocus(true); play(entry.letter);
-    }}><span className="alippe-title">{title}</span></button></div>
+    }}><span className="alippe-title">{title}</span></button>
+      <button type="button" className="alippe-collapse-toggle" aria-expanded={!collapsed} aria-label={collapseLabel} title={collapseLabel} onClick={toggleCollapsed}>
+        <span className="alippe-collapse-icon" aria-hidden="true">‹</span><span className="alippe-collapse-label" aria-hidden="true">{title}</span></button></div>
     <div className="alippe-grid">{entries.map((item, position) => <button type="button" key={item.letter}
       className={`alippe-item${popup && position === index ? ' expanded' : ''}`} aria-label={`${item.letter} — ${item.word}`}
       onClick={() => { setIndex(position); setPopup(true); play(item.letter, locale === 'ru' ? item.word : undefined); }}>

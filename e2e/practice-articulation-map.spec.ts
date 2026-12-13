@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { acceptPraise, expect, openEntry, test, type Page } from './fixtures';
 
 // Exercise the browser media pipeline with Chromium's synthetic microphone.
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }, permissions: ['microphone'] });
@@ -48,7 +48,7 @@ test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]); });
 
 for (const locale of ['kk', 'ru']) test(`React sound map preserves rings, keyboard lessons and the menu return in ${locale}`, async ({ page }, info) => {
   await language(page, locale); await navigate(page, 'grade0Menu');
-  await page.locator('#grade0Menu').getByRole('button', { name: locale === 'kk' ? 'Дыбыс картасы' : 'Карта звуков', exact: true }).click();
+  await openEntry(page, 'articulation', 'phonetics');
   const screen = page.locator('#g0ArticulationMap');
   await expect(screen).toHaveAttribute('data-react-owned', 'true'); await expect(screen.locator('[onclick]')).toHaveCount(0);
   await expect(page.locator('.artic-map-node[tabindex="0"]')).toHaveCount(0);
@@ -70,7 +70,7 @@ for (const locale of ['kk', 'ru']) test(`React sound map preserves rings, keyboa
   await page.keyboard.press('Escape'); await expect(modal).toHaveCount(0); await expect(node(page, 2, 'Х')).toBeFocused();
   expect(await page.locator('.container').evaluate(element => element.closest('[inert]') !== null)).toBe(false);
   await page.locator('#articResetBtn').click(); await expect(page.locator('.artic-map-node[tabindex="0"]')).toHaveCount(0);
-  await page.locator('.artic-back').click(); await expect(page.locator('#grade0Menu')).toHaveClass(/active/); await expect(screen.locator('svg')).toHaveCount(0);
+  await page.locator('.artic-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/); await expect(screen.locator('svg')).toHaveCount(0);
   expect(await page.evaluate(() => ['initArticulationMap', 'closeArticulationModal', 'startMicrophoneCheck', 'playLessonAudio'].filter(name => name in window))).toEqual([]);
 });
 
@@ -94,7 +94,7 @@ test('microphone permission errors close their context and can be retried', asyn
   await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError'); }; });
   await page.locator('#articRecord').click(); await expect(page.locator('#aiFeedback')).toContainText('Разрешите доступ'); await released(page);
   await page.locator('#articRecord').click(); await expect.poll(() => page.evaluate(() => (window as App).mapContexts.length)).toBe(2);
-  await released(page); await expect(page.locator('#coinCount')).toHaveText('0'); await page.keyboard.press('Escape');
+  await released(page); await expect(page.locator('#rewardModal')).toBeHidden(); await page.keyboard.press('Escape');
 });
 
 test.describe('browser microphone', () => {
@@ -105,7 +105,6 @@ test.describe('browser microphone', () => {
     // A valid capture can contain silence; the controlled-spectrum test checks bars.
     await expect.poll(() => page.evaluate(() => (window as App).mapReads)).toBeGreaterThanOrEqual(6);
     await expect(page.locator('#articRecord')).toContainText('Попробуй', { timeout: 6000 }); await released(page);
-    const coins = await page.locator('#coinCount').innerText();
     for (const change of ['sample', 'language', 'pagehide', 'close', 'navigation']) {
       if (!await page.locator('#articulationModal').count()) await openLesson(page);
       await page.locator('#articRecord').click(); await expect(page.locator('#articRecord')).toContainText(/Завершить|Аяқтау/);
@@ -113,9 +112,8 @@ test.describe('browser microphone', () => {
       if (change === 'language') await language(page, 'kk');
       if (change === 'pagehide') await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
       if (change === 'close') await page.keyboard.press('Escape');
-      // grade0Menu has no coin counter since the junior redesign; any screen with one will do.
       if (change === 'navigation') await navigate(page, 'grade2Menu');
-      await released(page); await expect(page.locator('#coinCount')).toHaveText(coins);
+      await released(page); await expect(page.locator('#rewardModal')).toBeHidden();
     }
   });
   test('a delayed permission grant cannot restart capture after closing the lesson', async ({ page }) => {
@@ -129,9 +127,9 @@ test.describe('browser microphone', () => {
     await page.locator('#articRecord').click(); await expect(page.locator('#aiFeedback')).toContainText('қосылуда');
     await page.keyboard.press('Escape'); await page.evaluate(() => (window as App).releaseMapPermission!());
     await expect.poll(() => page.evaluate(() => (window as App).mapStreams.length)).toBe(1); await released(page);
-    await expect(page.locator('#articulationModal')).toHaveCount(0); await expect(page.locator('#coinCount')).toHaveText('0');
+    await expect(page.locator('#articulationModal')).toHaveCount(0); await expect(page.locator('#rewardModal')).toBeHidden();
   });
-  test('a controlled matching spectrum awards ten coins once and keeps the feedback visible in the lesson', async ({ page }) => {
+  test('a controlled matching spectrum is praised once and keeps the feedback visible in the lesson', async ({ page }) => {
     await language(page, 'ru'); await openLesson(page); await probeMicrophone(page);
     await page.evaluate(() => {
       const app = window as App & { mapFrames: number }; app.mapFrames = 0;
@@ -147,11 +145,9 @@ test.describe('browser microphone', () => {
     await expect.poll(() => page.evaluate(() => (window as App & { mapFrames: number }).mapFrames)).toBeGreaterThanOrEqual(6);
     await expect.poll(() => page.locator('.artic-level').evaluateAll(nodes => nodes.some(node => Number((node as HTMLElement).style.transform.match(/[\d.]+/)?.[0]) > .05))).toBe(true);
     await page.locator('#articRecord').click(); await released(page);
-    await expect(page.locator('#aiFeedback')).toContainText('Звук похож на образец'); await expect(page.locator('.artic-earned')).toHaveText('+10 🪙');
-    await expect(page.locator('#coinCount')).toHaveText('10'); await expect(page.locator('#rewardModal')).not.toHaveClass(/active/);
-    await language(page, 'kk'); await expect(page.locator('#coinCount')).toHaveText('10');
-    await page.keyboard.press('Escape'); await openLesson(page); await expect(page.locator('#coinCount')).toHaveText('10');
-    await expect(page.locator('.artic-earned')).toHaveCount(0);
+    await expect(page.locator('#aiFeedback')).toContainText('Звук похож на образец');
+    await acceptPraise(page); await language(page, 'kk'); await expect(page.locator('#rewardModal')).toBeHidden();
+    await page.keyboard.press('Escape'); await openLesson(page); await expect(page.locator('#rewardModal')).toBeHidden();
   });
 });
 

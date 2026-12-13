@@ -42,6 +42,8 @@ html body:not(#sv-a):not(#sv-b) {
     --tone-teal-a: #ddf5f3; --tone-teal-b: #b5e7e2; --tone-teal: #138a80;
     --blob-1: #dde5ff; --blob-2: #d3f1e6; --blob-3: #fff1cf;
     --hill-a: #c4dbff; --hill-b: #8db6ff;
+    /* Connector lines: the same sun-yellow wires as the home screen. */
+    --link: #ffcf66; --link-active: #f0a400;
 
     position: fixed !important;
     inset: 0;
@@ -78,6 +80,7 @@ html body:not(#sv-a):not(#sv-b) {
     --tone-teal-a: #154a4a; --tone-teal-b: #103a3a; --tone-teal: #6fe0d4;
     --blob-1: #1d2a63; --blob-2: #143a4a; --blob-3: #3a3420;
     --hill-a: #22357a; --hill-b: #2c45a0;
+    --link: #8a7430; --link-active: #ffc233;
   }
 
   /* The menu root only groups the React portal; its children are grid items. */
@@ -386,25 +389,17 @@ html body:not(#sv-a):not(#sv-b) {
   }
 
   & #grade0Menu .junior-links path {
-    --tone: var(--tone-blue);
     fill: none;
-    stroke: color-mix(in srgb, var(--tone) 38%, transparent);
+    stroke: var(--link);
     stroke-width: 2.5;
     stroke-linecap: round;
     transition: stroke .2s ease;
   }
 
-  & #grade0Menu .junior-links path[data-tone="purple"] { --tone: var(--tone-purple); }
-  & #grade0Menu .junior-links path[data-tone="pink"] { --tone: var(--tone-pink); }
-  & #grade0Menu .junior-links path[data-tone="coral"] { --tone: var(--tone-coral); }
-  & #grade0Menu .junior-links path[data-tone="green"] { --tone: var(--tone-green); }
-  & #grade0Menu .junior-links path[data-tone="orange"] { --tone: var(--tone-orange); }
-  & #grade0Menu .junior-links path[data-tone="teal"] { --tone: var(--tone-teal); }
-
   & #grade0Menu .junior-links path.is-active {
-    stroke: var(--tone);
-    stroke-width: 3.5;
-    stroke-dasharray: 9 9;
+    stroke: var(--link-active);
+    stroke-width: 4;
+    stroke-dasharray: 10 10;
     animation: junior-flow 1s linear infinite;
   }
 

@@ -45,7 +45,6 @@
 #articulationModal .btn { font-size: clamp(16px, 3vw, 20px); padding: 14px 20px; max-width: 100%; white-space: normal; }
 #aiFeedback { margin: 18px 0 0; font-weight: 600; min-height: 3em; line-height: 1.5; }
 .artic-feedback-success { color: var(--sv-mint); }
-.artic-earned { display: block; margin-top: 8px; font-size: 22px; }
 @media (max-width: 900px) {
   .artic-map-heading { padding-inline: 0; }
   .articulation-circle-wrap { display: none; }

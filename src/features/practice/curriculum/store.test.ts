@@ -13,25 +13,28 @@ function setup() {
   let learner: string | null = null;
   const pending: ((result: PlaybackResult) => void)[] = [];
   const player: CurriculumPlayback = { play: vi.fn(() => new Promise<PlaybackResult>(resolve => pending.push(resolve))), stop: vi.fn(), pause: vi.fn(), resume: vi.fn() };
-  const progress = createCurriculumProgress(() => localStorage), reward = vi.fn(), navigate = vi.fn();
-  const store = createCurriculumStore({ lessons: [lesson, { ...lesson, grade: 1 }], player, progress, reward, navigate,
+  const progress = createCurriculumProgress(() => localStorage), navigate = vi.fn();
+  const reward = vi.fn<(next: () => void) => void>(), error = vi.fn(), selectGrade = vi.fn(), openActivity = vi.fn();
+  const store = createCurriculumStore({ lessons: [lesson, { ...lesson, grade: 1 }], player, progress, reward, error, navigate, selectGrade, openActivity, items: () => [],
     getLearner: () => learner, getLocale: () => 'kk' });
   const state = () => store.getSnapshot().practice!;
-  return { store, state, pending, player, progress, reward, navigate, setLearner: (value: string | null) => { learner = value; } };
+  return { store, state, pending, player, progress, reward, error, navigate, setLearner: (value: string | null) => { learner = value; } };
 }
 beforeEach(() => localStorage.clear());
 
 describe('curriculum store', () => {
-  it('gates answers, reuses completed narration and awards one completed cycle', async () => {
-    const { store, state, pending, progress, reward } = setup();
+  it('gates answers, reuses completed narration and praises every correct answer once', async () => {
+    const { store, state, pending, progress, reward, error } = setup();
     store.openLesson(lesson); store.answer('yes'); expect(state().state.solved).toBe(false);
     const heard = store.listen(); store.answer('yes'); expect(state().state.attempts).toBe(0);
     pending[0]('ended'); await heard;
     store.answer('no', 1000); store.answer('yes', 1100); expect(state().state.attempts).toBe(1);
-    store.answer('yes', 1400); store.answer('yes', 1800); store.next();
+    expect(error).toHaveBeenCalledOnce(); expect(reward).not.toHaveBeenCalled();
+    store.answer('yes', 1400); store.answer('yes', 1800); expect(reward).toHaveBeenCalledOnce();
+    const advance = reward.mock.calls[0][0]; advance(); advance();
     expect(state().state).toMatchObject({ index: 1, heard: true });
     store.answer('no', 2000); store.next(); store.next(); store.setLocale('ru');
-    expect(reward).toHaveBeenCalledTimes(1);
+    expect(reward).toHaveBeenCalledTimes(2);
     expect(progress.read(null)[identity(lesson)]).toMatchObject({ completed: true, everCompleted: true, results: [{ attempts: 2 }, { attempts: 1 }] });
     store.restart(); expect(state().state).toMatchObject({ index: 0, heard: false, complete: false });
     expect(progress.read(null)[identity(lesson)]).toMatchObject({ completed: false, everCompleted: true, results: [] });

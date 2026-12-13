@@ -32,20 +32,21 @@ test('reads all six rows manually with keyboard, keeps completion, and repeats w
   const { exercise, errors } = await open(page); const advance = exercise.locator('.breath-go'), rows = exercise.locator('.breath-row');
   await expect(page.locator('#breathTitle')).toBeFocused(); await expect(rows).toHaveCount(6);
   await expect(rows).toHaveText(['ТА', 'ТАТА', 'ТАТАТА', 'ТАТАТАТА', 'ТАТАТАТАТА', 'ТАТАТАТАТАТА']);
-  const before = await page.evaluate(() => ({ coins: document.getElementById('coinCount')?.textContent, progress: localStorage.getItem('eduCorex.learning.v1:guest') }));
+  const review = exercise.locator('.breath-review');
   await advance.focus();
   for (let row = 1; row <= 6; row++) {
     await page.keyboard.press(row % 2 ? 'Enter' : 'Space'); await expect(exercise).toHaveAttribute('data-step', String(row));
     await expect(rows.nth(row - 1)).toHaveAttribute('aria-current', 'step');
     await expect(rows.filter({ hasText: /^\s*$/ })).toHaveCount(6 - row);
-    await expect(exercise).toHaveAttribute('data-complete', 'false'); await expect(advance).toBeFocused();
+    await expect(exercise).toHaveAttribute('data-complete', String(row === 6)); await expect(advance).toBeFocused();
+    await expect(review).toBeEnabled({ enabled: row === 6 });
   }
-  await page.keyboard.press('Enter'); await expect(exercise).toHaveAttribute('data-complete', 'true');
-  await expect(exercise.getByRole('status')).toContainText('Все шесть строк'); await expect(rows.last()).toContainText('ТАТАТАТАТАТА');
-  await expect(exercise.locator('.breath-celebration')).toBeVisible();
-  await expect(exercise.locator('.breath-celebration')).toHaveCount(0); await expect(exercise).toHaveAttribute('data-complete', 'true');
+  await expect(rows.last()).toContainText('ТАТАТАТАТАТА');
+  // The mark belongs to the teacher and is kept on the device.
+  await review.click(); await expect(review).toBeDisabled(); await expect(exercise.locator('.breath-saved')).toContainText('Сохранено');
+  await advance.focus();
   await page.keyboard.press('Space'); await expect(exercise).toHaveAttribute('data-step', '0'); await expect(exercise).toHaveAttribute('data-complete', 'false');
-  expect(await page.evaluate(() => ({ coins: document.getElementById('coinCount')?.textContent, progress: localStorage.getItem('eduCorex.learning.v1:guest') }))).toEqual(before);
+  expect(await page.evaluate(() => localStorage.getItem('eduCorex.learning.v1:guest'))).toBeNull();
   expect(await page.evaluate(() => (window as BreathApp).breathCalls)).toEqual({ microphone: 0, speech: 0, reward: 0 }); expect(errors).toEqual([]);
 });
 
@@ -57,10 +58,13 @@ test('keeps original presets, applies custom text safely, validates empty input,
   await exercise.locator('.breath-go').click(); await input.fill('   '); await input.press('Enter');
   await expect(exercise.getByRole('alert')).toContainText('Введите слог'); await expect(input).toBeFocused();
   await expect(exercise).toHaveAttribute('data-step', '1');
-  for (const [draft, result] of [['құ', 'ҚҰ'], ['өң', 'ӨҢ'], ['үй', 'ҮЙ'], ['<b>', '<B>']]) {
+  for (const [draft, result] of [['құ', 'ҚҰ'], ['өң', 'ӨҢ'], ['үй', 'ҮЙ']]) {
     await input.fill(draft); await input.press('Enter'); await expect(input).toHaveValue(result);
     await expect(chips.first()).toHaveText(result); await expect(exercise.locator('.breath-row').last()).toHaveText(result.repeat(6));
   }
+  // Anything but letters is refused instead of being shown.
+  await input.fill('<b>'); await input.press('Enter'); await expect(exercise.getByRole('alert')).toContainText('Введите слог');
+  await input.fill('үй'); await input.press('Enter');
   await expect(chips).toHaveCount(12); await expect(exercise.locator('.breath-row b')).toHaveCount(0);
   await expect(exercise).toHaveAttribute('data-step', '0');
   await exercise.getByRole('button', { name: '🎲 Случайный', exact: true }).click();
@@ -68,7 +72,7 @@ test('keeps original presets, applies custom text safely, validates empty input,
   await expect(exercise.locator('.breath-chip[aria-pressed="true"]')).toHaveCount(1); expect(errors).toEqual([]);
 });
 
-test('opens from the old address, returns to the breathing menu, and reopens a clean React session', async ({ page }) => {
+test('opens from the old address, returns to the breathing menu, and reopens the saved syllable', async ({ page }) => {
   const { exercise, screen, errors } = await open(page, 'ru', 'light', true);
   await exercise.getByLabel('Свой слог').fill('ҚҰ'); await exercise.getByLabel('Свой слог').press('Enter');
   await exercise.locator('.breath-row').last().click(); await expect(exercise.locator('.flashed')).toHaveCount(1);
@@ -76,7 +80,7 @@ test('opens from the old address, returns to the breathing menu, and reopens a c
   const menu = page.locator('#grade0TynysByMenu'); await expect(menu).toHaveClass(/active/);
   await menu.locator('[data-destination="g0TynysByOneBreath"]').click();
   await expect(screen.locator('.breath-practice')).toHaveAttribute('data-step', '0');
-  await expect(screen.locator('.breath-chip')).toHaveCount(10); await expect(screen.locator('.breath-row').first()).toHaveText('ТА');
+  await expect(screen.locator('.flashed')).toHaveCount(0); await expect(screen.locator('.breath-row').first()).toHaveText('ҚҰ');
   await expect(page.locator('#breathTitle')).toBeFocused();
   expect(await page.evaluate(() => ['openEmbeddedTask', 'closeEmbeddedTask'].some(key => key in window))).toBe(false); expect(errors).toEqual([]);
 });
@@ -85,9 +89,9 @@ test('changes language without losing a custom syllable or the current row', asy
   const { exercise, errors } = await open(page); await exercise.getByLabel('Свой слог').fill('ҚҰ'); await exercise.getByLabel('Свой слог').press('Enter');
   await exercise.locator('.breath-go').click(); await exercise.locator('.breath-go').click();
   await page.locator('#top-lang-btn-kk').click(); await expect(page.locator('#breathTitle')).toHaveText('🌬️ Бір тыныспен оқу');
-  await expect(exercise).toHaveAttribute('data-step', '2'); await expect(exercise.getByRole('status')).toContainText('Жол 2 / 6');
+  await expect(exercise).toHaveAttribute('data-step', '2'); await expect(exercise.locator('.breath-toolbar [role="status"]')).toHaveText('2 / 6');
   await expect(exercise.getByLabel('Өз буыныңыз')).toHaveValue('ҚҰ'); await expect(exercise.locator('.breath-row').nth(1)).toHaveText('ҚҰҚҰ');
-  await expect(exercise.locator('.breath-go')).toContainText('Келесі жол'); expect(errors).toEqual([]);
+  await expect(exercise.locator('.breath-go')).toContainText('Келесі'); expect(errors).toEqual([]);
 });
 
 for (const reason of ['hidden', 'pagehide', 'grade']) test(`clears temporary row highlighting on ${reason}`, async ({ page }) => {
@@ -98,7 +102,8 @@ for (const reason of ['hidden', 'pagehide', 'grade']) test(`clears temporary row
   if (reason === 'pagehide') await page.evaluate(() => dispatchEvent(new Event('pagehide')));
   if (reason === 'grade') await page.evaluate(() => (window as BreathApp).CorexGrades.selectJunior(1));
   await expect(exercise.locator('.flashed')).toHaveCount(0); await page.clock.runFor(3000);
-  await expect(exercise).toHaveAttribute('data-step', reason === 'grade' ? '0' : '2'); expect(errors).toEqual([]);
+  // Both junior classes share one record.
+  await expect(exercise).toHaveAttribute('data-step', '2'); expect(errors).toEqual([]);
 });
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) for (const locale of ['kk', 'ru']) {
@@ -119,7 +124,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
     await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: info.outputPath('breath-ready.png') });
     await exercise.locator('.breath-go').click(); await expect(exercise).toHaveAttribute('data-step', '1');
     await page.screenshot({ path: info.outputPath('breath-reading.png') });
-    for (let i = 0; i < 6; i++) await exercise.locator('.breath-go').click();
+    for (let i = 0; i < 5; i++) await exercise.locator('.breath-go').click();
     await expect(exercise).toHaveAttribute('data-complete', 'true'); await expect(exercise.locator('.breath-row').last()).toHaveText('ҚҰҢ'.repeat(6));
     await page.screenshot({ path: info.outputPath('breath-complete.png'), fullPage: true });
     await exercise.locator('.breath-row').first().click(); await expect(exercise.locator('.breath-row').first()).toHaveClass(/flashed/);

@@ -16,7 +16,8 @@ export function createCurriculumProgress(getStorage: () => Pick<Storage, 'getIte
         const data = read(learner), prior = data[identity(lesson)];
         data[identity(lesson)] = {
           grade: lesson.grade, table: lesson.table, strand: lesson.strand, objectiveCodes: lesson.objectiveCodes,
-          lessonId: lesson.id, ...(lesson.pairVariant ? { sequence: lesson.steps.map(step => step.id) } : {}),
+          lessonId: lesson.id, ...(lesson.progressScope ? { sourceGrade: lesson.sourceGrade, progressScope: lesson.progressScope } : {}),
+          ...(lesson.pairVariant ? { sequence: lesson.steps.map(step => step.id) } : {}),
           completed: state.complete, everCompleted: Boolean(state.complete || prior?.everCompleted || prior?.completed), results: state.records,
           index: state.index, solved: state.solved, attempts: state.attempts, order: state.order, supportUsed: state.supportUsed, participation,
           assessment: state.records.some(record => record.assessment === 'teacher') ? 'mixed-or-teacher' : 'choice', updatedAt: new Date().toISOString(),

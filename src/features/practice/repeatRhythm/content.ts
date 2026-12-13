@@ -36,6 +36,16 @@ export function makeRhythm(level: number, recent: string[] = [], random = Math.r
   return pattern;
 }
 
+const gapLimit = rhythmGaps[rhythmGaps.length - 1];
+/** A saved rhythm is played again only when it is whole. Records keep the original `[time, pad]` form. */
+export function readRhythm(value: unknown, level: number): RhythmBeat[] | null {
+  if (!Array.isArray(value) || value.length !== rhythmLevels[level]?.beats) return null;
+  const valid = value.every((beat, index) => Array.isArray(beat) && Number.isFinite(beat[0]) && Number.isInteger(beat[1]) && beat[1] >= 0 && beat[1] < rhythmPads.length
+    && (index ? beat[0] > value[index - 1][0] && beat[0] - value[index - 1][0] <= gapLimit : beat[0] === 0));
+  return valid ? value.map(([time, pad]) => ({ time, pad })) : null;
+}
+export const writeRhythm = (beats: RhythmBeat[]) => beats.map(beat => [beat.time, beat.pad]);
+
 export function judgeRhythm(pattern: RhythmBeat[], taps: RhythmBeat[]) {
   const matches = taps.map((tap, index) => {
     if (!pattern[index] || tap.pad !== pattern[index].pad) return false;
@@ -48,13 +58,13 @@ export function judgeRhythm(pattern: RhythmBeat[], taps: RhythmBeat[]) {
 
 const copy = {
   kk: { title: 'Ырғақты қайталау', levels: 'Деңгейлер', replay: 'Қайта тыңдау', listen: 'Тыңда', free: 'Еркін ойын', level: (n: number) => `${n}-деңгей`,
-    idle: '«Тыңда» батырмасын бас', starting: 'Дыбысты дайындау…', playing: 'Тыңда', repeat: 'Енді сен', success: 'Жарайсың!', retry: 'Тағы бір рет көрейік',
+    idle: '«Тыңда» батырмасын бас', starting: 'Дыбысты дайындау…', playing: 'Тыңда', repeat: 'Енді сен', success: 'Жарайсың!', retry: 'Қате',
     pads: ['Дүң', 'Шап', 'Дың', 'Топ'], sample: 'Үлгі', answer: 'Сенің ырғағың', back: '⬅️ Артқа',
     hint: 'Ырғақты тыңдап, батырмаларды басып қайтала. Пернетақтада: 1–4.', silent: 'Дыбыс қолжетімсіз. Түстер мен белгілер бойынша қайтала.',
     progress: (n: number) => `Орындалған тапсырмалар: ${n} / 3`, done: 'Аяқталды',
   },
   ru: { title: 'Повтори ритм', levels: 'Уровни', replay: 'Послушать ещё раз', listen: 'Слушай', free: 'Свободная игра', level: (n: number) => `Уровень ${n}`,
-    idle: 'Нажми «Слушай»', starting: 'Подготовка звука…', playing: 'Слушай', repeat: 'Теперь ты', success: 'Молодец!', retry: 'Попробуем ещё раз',
+    idle: 'Нажми «Слушай»', starting: 'Подготовка звука…', playing: 'Слушай', repeat: 'Теперь ты', success: 'Молодец!', retry: 'Ошибка',
     pads: ['Бум', 'Хлоп', 'Динь', 'Топ'], sample: 'Образец', answer: 'Твой ритм', back: '⬅️ Назад',
     hint: 'Послушай ритм и повтори его на кнопках. На клавиатуре: 1–4.', silent: 'Звук недоступен. Повторяй по цветам и значкам.',
     progress: (n: number) => `Выполнено заданий: ${n} / 3`, done: 'Завершён',

@@ -12,10 +12,10 @@ export interface PresenceSnapshot extends CardIdentity {
 export interface PresenceResult { completed: number; attempts: number; results: { id: string; attempts: number }[] }
 interface Dependencies {
   identity(): CardIdentity; player: PresencePlayer; recorder: TeacherRecorder; prepareCapture(): void;
-  save(owner: CardIdentity, result: PresenceResult): boolean; random?: () => number;
+  save(owner: CardIdentity, result: PresenceResult): boolean; reward(next: () => void): void; error(): void; random?: () => number;
 }
 
-export function createPresenceStore({ identity, player, recorder, prepareCapture, save, random = Math.random }: Dependencies) {
+export function createPresenceStore({ identity, player, recorder, prepareCapture, save, reward, error, random = Math.random }: Dependencies) {
   const blank = () => ({ ...identity(), phase: 'setup' as const, index: 0, ready: false, loading: false, playing: false, watched: false, answered: false,
     questions: [] as boolean[], attempts: [0, 0] as [number, number], message: null, capture: 'idle' as const, camera: null, saved: null });
   let snapshot: PresenceSnapshot = { ...blank(), active: false, fileReset: 0 }, version = 0, disposed = false;
@@ -65,6 +65,11 @@ export function createPresenceStore({ identity, player, recorder, prepareCapture
       results: questions.map((voiced, i) => ({ id: voiced ? 'voiced' : 'silent', attempts: attempts[i] })) }); } catch { /* Keep the completed exercise available for a retry. */ }
     update({ saved, message: saved ? null : 'saveFailed' });
   }
+  function nextQuestion() {
+    if (!active() || snapshot.phase !== 'question' || !snapshot.answered) return;
+    if (snapshot.index === 0) advance('question', 1);
+    else { advance('complete'); saveResult(); }
+  }
   return {
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
@@ -105,14 +110,14 @@ export function createPresenceStore({ identity, player, recorder, prepareCapture
       if (snapshot.phase === 'preview') advance('example');
       else if (snapshot.phase === 'example' && snapshot.index === 0) advance('example', 1);
       else if (snapshot.phase === 'example') beginQuestions();
-      else if (snapshot.phase === 'question' && snapshot.answered) advance('question', 1);
+      else nextQuestion();
     },
     answer(choice: boolean) {
       if (!active() || snapshot.phase !== 'question' || !snapshot.watched || snapshot.playing || snapshot.answered) return;
       const attempts: [number, number] = [...snapshot.attempts]; attempts[snapshot.index]++;
-      if (choice !== snapshot.questions[snapshot.index]) { update({ attempts, watched: false, message: 'wrong' }); return; }
+      if (choice !== snapshot.questions[snapshot.index]) { update({ attempts, watched: false, message: 'wrong' }); error(); return; }
       update({ attempts, answered: true, message: 'right' });
-      if (snapshot.index === 1) { advance('complete'); saveResult(); }
+      reward(nextQuestion);
     },
     dispose() {
       if (disposed) return;

@@ -1,9 +1,8 @@
-import { consonants } from './assessment';
 import type { TrainState } from './store';
 
 export const trainCopy = {
   kk: { title: 'Поезд 🚂', center: 'Дауыс созу', close: 'Жабу', begin: 'бастау', choose: 'Басқа әріп', select: 'дыбысын таңдау',
-    stop: '⏹ Тоқтату', retry: 'Қайталау', back: 'Артқа', mode: 'Дыбыс ұзақтығы', short: 'Қысқа дыбыс', long: 'Ұзақ дыбыс / 3 рет',
+    stop: '⏹ Тоқтату', retry: 'Қайталау', back: 'Артқа', mode: 'Дыбыс ұзақтығы', short: 'Қысқа дыбыс', long: 'Ұзақ дыбыс',
     note: 'Таңдалған дыбыс құрылғыда тексеріледі. Модель қателесуі мүмкін; анық әрі тыныш жерде айтыңыз. Дауыс файлға жазылмайды және жіберілмейді.',
     sample: 'Үлгіні тыңдаңыз, содан кейін ортадағы батырманы басыңыз.', sampleError: 'Үлгі ойнатылмады. Әріпті қайта таңдап, қайталаңыз.',
     loading: 'Дыбысты тану дайындалуда…', requesting: 'Микрофонға рұқсат күтілуде...', checking: 'Дыбыс тексерілуде. Микрофон өшірілді...',
@@ -14,7 +13,7 @@ export const trainCopy = {
     progress: 'Пойыздың жолы',
   },
   ru: { title: 'Поезд 🚂', center: 'Протяжный голос', close: 'Закрыть', begin: 'начать', choose: 'Другая буква', select: 'Выбрать звук',
-    stop: '⏹ Остановить', retry: 'Повторить', back: 'Назад', mode: 'Длительность звука', short: 'Короткий звук', long: 'Длинный звук / 3 повторения',
+    stop: '⏹ Остановить', retry: 'Повторить', back: 'Назад', mode: 'Длительность звука', short: 'Короткий звук', long: 'Длинный звук',
     note: 'Выбранный звук проверяется на устройстве. Модель может ошибаться; говорите отчётливо в тихом месте. Голос не сохраняется в файл и не отправляется.',
     sample: 'Послушайте образец, затем нажмите центральную кнопку.', sampleError: 'Не удалось воспроизвести образец. Выберите букву снова и повторите.',
     loading: 'Подготовка распознавания…', requesting: 'Ожидаем разрешение микрофона...', checking: 'Проверяем звук. Микрофон уже выключен...',
@@ -33,9 +32,7 @@ export function trainFeedback(state: TrainState) {
     case 'selected': return state.preview === 'error' ? copy.sampleError : copy.sample;
     case 'loading': case 'requesting': case 'checking': case 'stopped': return copy[state.status];
     case 'error': return copy[state.error || 'microphone'];
-    case 'listening': return consonants.has(letter)
-      ? kk ? `«${letter}» дыбысын ${state.mode === 'short' ? 'бір рет' : 'үш рет'} айтыңыз (мысалы, пы-пы-пы).` : `Произнесите «${letter}» ${state.mode === 'short' ? 'один раз' : 'три раза'} (например, пы-пы-пы).`
-      : kk ? `«${letter}» дыбысын ${state.mode === 'short' ? 'қысқа' : '2 секунд созып'} айтыңыз.` : `Произнесите «${letter}» ${state.mode === 'short' ? 'коротко' : 'протяжно, 2 секунды'}.`;
+    case 'listening': return kk ? `«${letter}» дыбысын ${state.mode === 'short' ? 'қысқа' : '2 секунд созып'} айтыңыз.` : `Произнесите «${letter}» ${state.mode === 'short' ? 'коротко' : 'протяжно, 2 секунды'}.`;
     case 'arriving': return kk ? `«${letter}» дыбысы расталды. Пойыз жүріп келеді!` : `Звук «${letter}» подтверждён. Поезд едет!`;
     case 'complete': return kk ? `«${letter}» дыбысы расталды. Пойыз жетті! 🎉` : `Звук «${letter}» подтверждён. Поезд доехал! 🎉`;
     case 'incorrect': {

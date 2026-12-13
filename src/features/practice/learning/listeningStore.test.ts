@@ -16,16 +16,17 @@ function setup() {
   const items: ListeningItem[] = ['drum', 'piano'].map(id => ({ id, answer: id, audio: id + '.mp3', kk: id, ru: id }));
   const sounds: SoundLibrary = {
     categories: { instruments: { labels: ['Аспаптар', 'Инструменты'], icon: '🥁', screen: 'g0Task3' } },
-    stages: () => ['start', 'extended'], profile: (_grade, category, stage = 'start') => ({ category, stage, items }), options: items => items,
+    stages: () => ['start', 'extended'], practiceStages: () => ['start', 'extended'], releasedGrade: grade => grade, choiceCount: () => 2,
+    profile: (grade, category, stage = 'start') => ({ grade, category, stage, items }), options: items => items,
   };
-  const save = vi.fn(() => true), reward = vi.fn();
-  const store = createListeningStore({ player, sounds, getLocale: () => 'kk', getLearner: () => 'learner', save, reward });
+  const save = vi.fn(() => true), reward = vi.fn<(next: () => void) => void>(), wrong = vi.fn(() => false);
+  const store = createListeningStore({ player, sounds, getLocale: () => 'kk', getLearner: () => 'learner', save, reward, wrong });
   const finish = async () => { plays.at(-1)!.resolve(); await Promise.resolve(); };
-  return { store, player, plays, samples, save, reward, finish };
+  return { store, player, plays, samples, save, reward, wrong, finish };
 }
 
 describe('React listening sessions', () => {
-  it('requires a completed recording, retains wrong questions, debounces and saves one completed cycle', async () => {
+  it('requires a completed recording, retains wrong questions, debounces and saves one completed cycle and praises each correct answer once', async () => {
     const { store, save, reward, finish } = setup();
     store.start({ host: 'learningPracticeScreen', mode: 'count', grade: 1 });
     const target = store.getSnapshot()!.target!;
@@ -43,10 +44,20 @@ describe('React listening sessions', () => {
       await finish(); store.answer(store.getSnapshot()!.target!); store.next();
     }
     expect(save).toHaveBeenCalledExactlyOnceWith('learner', 1, 'listening', 'count', expect.objectContaining({ completed: 3, attempts: 4 }));
-    expect(reward).toHaveBeenCalledTimes(1);
+    expect(reward).toHaveBeenCalledTimes(3);
     store.next(); await store.listen(); store.setLocale('ru');
-    expect(reward).toHaveBeenCalledTimes(1);
+    expect(reward).toHaveBeenCalledTimes(3);
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays silent in the text when the shared error dialog speaks, and continues from the reward', async () => {
+    const { store, reward, wrong, finish } = setup(); wrong.mockReturnValue(true);
+    store.start({ host: 'learningPracticeScreen', mode: 'count', grade: 1 }); await finish();
+    const target = store.getSnapshot()!.target!;
+    store.answer(store.getSnapshot()!.choices.find(choice => choice.value !== target)!.value, 1000);
+    expect(store.getSnapshot()!.feedback).toBe('silent'); expect(reward).not.toHaveBeenCalled();
+    store.answer(target, 2000); reward.mock.calls[0][0]();
+    expect(store.getSnapshot()).toMatchObject({ state: { index: 1 }, playing: true, ready: false });
   });
 
   it('invalidates late playback on exit, restart and language changes without changing the question or choices', async () => {

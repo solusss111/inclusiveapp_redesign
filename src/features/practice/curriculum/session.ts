@@ -1,7 +1,26 @@
-import type { Lesson, SessionState, StepResult } from './types';
+import type { ComparisonResults, Lesson, SessionState, StepResult } from './types';
 
 export function identity(lesson: Lesson) {
-  return [lesson.grade, lesson.table, lesson.strand, [...lesson.objectiveCodes].sort().join(',') || 'unmapped', lesson.id].join(':');
+  // Refining the curriculum mapping must not detach results that are already saved.
+  const codes = lesson.progressObjectiveCodes ?? lesson.objectiveCodes;
+  return [lesson.grade, lesson.table, lesson.strand, [...codes].sort().join(',') || 'unmapped', lesson.id,
+    ...(lesson.progressScope === 'junior-copy' ? [lesson.progressScope, lesson.sourceGrade] : [])].join(':');
+}
+
+const comparisonLessons = new Set(['2:g2-comparison', '3:g3-term-practice', '4:g4-comparison']);
+/** Separate results for «what does the word mean» and «calculate» in the comparison lessons. */
+export function comparisonResults(lesson: Lesson, records: StepResult[]): ComparisonResults | null {
+  if (!comparisonLessons.has(`${lesson.grade}:${lesson.id}`)) return null;
+  const count = () => ({ total: 0, completed: 0, firstTry: 0 });
+  const grouped = { recognition: count(), calculation: count() };
+  for (const step of lesson.steps) {
+    const kind = step.skill === 'term-recognition' ? 'recognition' : /^calculation-\d+$/.test(step.id) ? 'calculation' : null;
+    if (!kind || step.kind !== 'choice') continue;
+    const score = grouped[kind], record = records.find(result => result.step === step.id);
+    score.total++;
+    if (record) { score.completed++; if (record.attempts === 1) score.firstTry++; }
+  }
+  return grouped;
 }
 
 export function create(lesson: Lesson, resume?: Record<string, unknown>) {
@@ -32,6 +51,13 @@ export function create(lesson: Lesson, resume?: Record<string, unknown>) {
   return {
     restart,
     get step() { return lesson.steps[index] || null; },
+    /** After two mistakes and a new listen, grade 3 is told which sentence was spoken. */
+    get retryExplanation() {
+      const step = lesson.steps[index];
+      if (lesson.grade !== 3 || lesson.id !== 'g3-sentence-choice' || !heard || solved || attempts < 2
+        || step?.kind !== 'choice' || !step.stimulus || step.stimulus !== step.answer) return null;
+      return step.stimulus;
+    },
     get state(): SessionState { return { index, total: lesson.steps.length, complete: index === lesson.steps.length, solved, heard, attempts, supportUsed: helped, order: [...order], records: records.map(record => ({ ...record })) }; },
     hear() { const audio = lesson.steps[index]?.audio; if (!audio) return false; heard = true; heardSources.add(audio); return true; },
     model() { if (!lesson.steps[index]?.teacherModel) return false; heard = true; modelled = true; return true; },

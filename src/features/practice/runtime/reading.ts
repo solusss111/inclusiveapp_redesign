@@ -40,14 +40,17 @@ export function installPracticeReading(navigator: ScreenNavigator, grades: Grade
       return player.paths([...paths, ...letterPaths(letter)]);
     },
   };
+  let entryMenu: string | null = null;
   const releaseNavigation = navigator.register({
     name: 'react-reading', leave: () => { store.close(); player.stop(); },
     enter({ from, to }) {
       const mode = readingScreens[to];
       if (!mode) return;
-      const voice = mode === 'syllables' && ['grade0DauyspenmMenu', 'grade0VoiceMenu', 'grade0SoundsMenu'].includes(from);
-      store.start({ host: to, mode, returnScreen: voice ? from : mode === 'split' ? 'grade0VoiceMenu' : 'grade0TynysByMenu',
-        context: voice ? (from === 'grade0SoundsMenu' ? 'sounds' : 'voice') : 'breathing' });
+      // The catalog names the menu that the activity belongs to.
+      const origin = entryMenu ?? from; entryMenu = null;
+      const voice = mode === 'syllables' && ['grade0DauyspenmMenu', 'grade0VoiceMenu', 'grade0SoundsMenu'].includes(origin);
+      store.start({ host: to, mode, returnScreen: voice ? origin : mode === 'split' ? 'grade0VoiceMenu' : 'grade0TynysByMenu',
+        context: voice ? (origin === 'grade0SoundsMenu' ? 'sounds' : 'voice') : 'breathing' });
     },
   });
   let owner = identity();
@@ -62,7 +65,7 @@ export function installPracticeReading(navigator: ScreenNavigator, grades: Grade
   app.addEventListener('pagehide', stop); app.document.addEventListener('visibilitychange', hidden);
   return {
     store, alphabet,
-    openSyllables: () => navigator.navigate('g0TynysByTask2'),
+    openSyllables(from: string | null = null) { entryMenu = from; navigator.navigate('g0TynysByTask2'); },
     dispose() {
       releaseNavigation(); releaseLocale(); releaseGrade();
       app.removeEventListener('pagehide', stop); app.document.removeEventListener('visibilitychange', hidden);

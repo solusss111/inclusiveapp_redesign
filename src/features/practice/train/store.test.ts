@@ -40,8 +40,9 @@ describe('React train exercise state', () => {
     const h = setup(); h.store.open(); let done!: (result: PlaybackResult) => void;
     h.alphabet.letter.mockImplementationOnce(() => new Promise(resolve => { done = resolve; }));
     const first = h.store.select('А'); h.alphabet.letter.mockRejectedValueOnce(new Error('decode'));
-    await h.store.select('П'); done('ended'); await first;
-    expect(h.store.getSnapshot()).toMatchObject({ selected: 'П', preview: 'error' });
+    await h.store.select('П'); expect(h.store.getSnapshot().selected).toBe('А');
+    await h.store.select('О'); done('ended'); await first;
+    expect(h.store.getSnapshot()).toMatchObject({ selected: 'О', preview: 'error' });
   });
   it('does not stop its own letter sample when the audio coordinator observes playback', async () => {
     const h = setup(); h.store.open(); let done!: (value: PlaybackResult) => void;

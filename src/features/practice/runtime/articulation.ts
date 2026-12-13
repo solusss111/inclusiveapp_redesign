@@ -1,4 +1,3 @@
-import { coinStore } from '../rewards/runtime';
 import type { AudioWindow } from '../audio/types';
 import { createCardPlayback } from '../cards/playback';
 import { createArticulationRecorder } from '../articulation/recorder';
@@ -7,13 +6,13 @@ import type { GradeStore } from '../menus/gradeStore';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
-type ArticulationWindow = AudioWindow & { openArticulationMap?(from?: string): void; goBackFromArticulationMap?(): void; playSuccess?(): void; playError?(): void };
+type ArticulationWindow = AudioWindow & { openArticulationMap?(from?: string): void; goBackFromArticulationMap?(): void; showReward?(): void; playError?(): void };
 export function installPracticeArticulation(navigator: ScreenNavigator, grades: GradeStore,
   audio: { stopContentPlayback(): void; stopAllAppAudio(): void }, app = window as ArticulationWindow) {
   const store = createArticulationStore({
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
     player: createCardPlayback(app, audio.stopContentPlayback), recorder: createArticulationRecorder(app), prepareRecording: audio.stopAllAppAudio,
-    reward() { coinStore.add(10); app.playSuccess?.(); }, error: () => app.playError?.(),
+    reward: () => app.showReward?.(), error: () => app.playError?.(),
   });
   const normalize = (screen: string) => {
     if (screen === 'grade0VoiceMenu' || screen === 'grade1Menu') return 'grade0Menu';

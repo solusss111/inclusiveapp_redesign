@@ -5,7 +5,7 @@ export type JuniorGrade = 0 | 1;
 export const gradeParent = (grade: Grade) => `grade${grade < 2 ? 0 : grade}Menu`;
 
 export function createGradeStore() {
-  let snapshot = { current: 0 as Grade, junior: 0 as JuniorGrade, voiceEntry: 0 };
+  let snapshot = { current: 0 as Grade, junior: 0 as JuniorGrade };
   const listeners = new Set<() => void>();
   function update(changes: Partial<typeof snapshot>) {
     if (Object.entries(changes).every(([key, value]) => snapshot[key as keyof typeof snapshot] === value)) return;
@@ -15,15 +15,18 @@ export function createGradeStore() {
   return {
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    /** Opens a class without passing through its menu, for example from the catalog or a link. */
+    select(value: number) {
+      if (!Number.isInteger(value) || value < 0 || value > 4) return;
+      update({ current: value as Grade, ...(value < 2 && { junior: value as JuniorGrade }) });
+    },
     selectJunior(value: JuniorGrade) {
       if (value !== 0 && value !== 1) return;
       update({ current: value, junior: value });
     },
-    prepare({ from, to }: NavigationTransition) {
+    prepare({ to }: NavigationTransition) {
       const match = /^grade([0234])Menu$/.exec(to);
       if (match) update({ current: match[1] === '0' ? snapshot.junior : Number(match[1]) as Grade });
-      // Entering voice work from the main junior menu starts with its centre closed.
-      if (from === 'grade0Menu' && to === 'grade0DauyspenmMenu') update({ voiceEntry: snapshot.voiceEntry + 1 });
     },
   };
 }

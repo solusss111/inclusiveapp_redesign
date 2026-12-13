@@ -7,7 +7,7 @@ import type { PlaybackResult } from '../curriculum/playback';
 function setup() {
   let identity: CardIdentity = { locale: 'kk', grade: 0, learner: 'one' };
   const player = { recording: vi.fn(async (): Promise<PlaybackResult> => 'ended'), stop: vi.fn() };
-  const store = createVowelStore({ identity: () => identity, player, random: () => .5 });
+  const store = createVowelStore({ identity: () => identity, player, error: vi.fn(), random: () => .5 });
   return { store, player, identity(change: Partial<CardIdentity>) { identity = { ...identity, ...change }; store.syncIdentity(); } };
 }
 beforeEach(() => vi.useFakeTimers());

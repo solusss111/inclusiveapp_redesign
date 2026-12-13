@@ -21,17 +21,18 @@ export function CurriculumResponses({ practice, store, locale }: { practice: Pra
     if (!restoreFocus.current) return;
     restoreFocus.current = false; row.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
   }, [state.order]);
+  const composition = step?.skill === 'problem-composition';
   const text = (kk: string, ru: string) => locale === 'ru' ? ru : kk;
   const disabled = playing || !state.heard || state.solved;
   let items: OrbitItem[] = [];
-  const longChoices = choices.some(choice => choice.label.length > 32);
-  if (step?.kind === 'choice') items = choices.map((choice, index) => ({ key: choice.value, label: choice.label,
-    caption: longChoices ? String(index + 1) : choice.label, icon: answerIcon(choice.label), lang: 'kk',
+  if (step?.kind === 'choice') items = choices.map(choice => ({ key: choice.value, label: choice.label,
+    caption: choice.label, icon: answerIcon(choice.label), lang: 'kk',
     attributes: { 'data-choice': choice.value }, disabled, pressed: state.solved && choice.value === step.answer, onClick: () => store.answer(choice.value) }));
   if (step?.kind === 'teacher') items = [
     { key: 'model', label: text('Педагог: үлгі көрсетілді', 'Педагог: образец показан'), icon: '🧑‍🏫', caption: text('Үлгі', 'Образец'),
       hidden: !step.teacherModel, disabled: playing || state.heard, onClick: store.model },
-    { key: 'confirm', label: text('Педагог: қайталады', 'Педагог: повторил'), icon: '🗣️', caption: text('Қайталау', 'Повторение'), disabled, onClick: () => store.answer('teacher-confirmed') },
+    { key: 'confirm', label: composition ? text('Педагог: есеп құрастырылды', 'Педагог: задача составлена') : text('Педагог: қайталады', 'Педагог: повторил'), icon: '🗣️',
+      caption: composition ? text('Есеп құрастырылды', 'Задача составлена') : text('Қайталау', 'Повторение'), disabled, onClick: () => store.answer('teacher-confirmed') },
   ];
   if (step?.kind === 'order') items = state.order.map((value, index) => {
     const item = step.orderItems!.find(entry => entry.value === value)!;
@@ -41,21 +42,22 @@ export function CurriculumResponses({ practice, store, locale }: { practice: Pra
   });
   const orderItem = step?.kind === 'order' ? step.orderItems!.find(item => item.value === selected) : null;
   const index = state.order.indexOf(selected);
-  return <>
-    <div className={step?.kind === 'order' ? 'curriculum-options' : undefined}>
-      <CurriculumOrbit title={lesson.title} items={items} active={practice.active} className={step?.kind === 'order' ? '' : 'curriculum-options'} />
-      {orderItem && <>
-        <div className="curriculum-order"><div ref={row} data-order-value={selected}>
-          {orderItem.scene && <Picture scene={orderItem.scene} />}
-          <span className="curriculum-order-text">{index + 1}. {orderItem.label}</span>
-          <div className="curriculum-order-controls">{[-1, 1].map(direction => <button key={direction} type="button"
-            disabled={disabled || index + direction < 0 || index + direction >= state.order.length}
-            aria-label={text('Жоғары / төмен жылжыту: ', 'Переместить вверх / вниз: ') + orderItem.label + ' ' + (direction === -1 ? '↑' : '↓')}
-            onClick={() => { restoreFocus.current = true; store.move(index, index + direction); }}>{direction === -1 ? '↑' : '↓'}</button>)}</div>
-        </div></div>
-        <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => store.answer('check-order')}>{text('Тексеру', 'Проверить')}</button>
-      </>}
-    </div>
-    <div className="curriculum-legend" lang="kk">{longChoices && choices.map((choice, index) => <p key={choice.value}>{index + 1}. {choice.label}</p>)}</div>
-  </>;
+  if (!orderItem) return <div className="curriculum-options curriculum-simple-choices">
+    {items.map(item => <button key={item.key} type="button" {...item.attributes} lang={item.lang} aria-label={item.label} aria-pressed={item.pressed}
+      hidden={item.hidden} disabled={item.disabled} onClick={item.onClick}>
+      <span className="curriculum-orbit-icon" aria-hidden="true">{item.icon}</span><span className="curriculum-orbit-caption">{item.caption}</span>
+    </button>)}
+  </div>;
+  return <div className="curriculum-options">
+    <CurriculumOrbit title={lesson.title} items={items} active={practice.active} />
+      <div className="curriculum-order"><div ref={row} data-order-value={selected}>
+        {orderItem.scene && <Picture scene={orderItem.scene} />}
+        <span className="curriculum-order-text">{index + 1}. {orderItem.label}</span>
+        <div className="curriculum-order-controls">{[-1, 1].map(direction => <button key={direction} type="button"
+          disabled={disabled || index + direction < 0 || index + direction >= state.order.length}
+          aria-label={text('Жоғары / төмен жылжыту: ', 'Переместить вверх / вниз: ') + orderItem.label + ' ' + (direction === -1 ? '↑' : '↓')}
+          onClick={() => { restoreFocus.current = true; store.move(index, index + direction); }}>{direction === -1 ? '↑' : '↓'}</button>)}</div>
+      </div></div>
+      <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => store.answer('check-order')}>{text('Тексеру', 'Проверить')}</button>
+  </div>;
 }

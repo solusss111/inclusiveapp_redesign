@@ -43,6 +43,12 @@ describe('approved curriculum progression', () => {
     expect(session.answer('check-order', 1000).correct).toBe(false); expect(session.move(-1, 0)).toBe(false);
     session.move(0, 2); expect(session.answer('check-order', 1500).correct).toBe(true); expect(session.move(0, 1)).toBe(false);
   });
+  it('preserves the archived grade-2 and original junior progress identities', () => {
+    const legacy = engine.identity(example), junior: Lesson = { ...example, grade: 0 };
+    const copy: Lesson = { ...junior, grade: 2, progressScope: 'junior-copy', sourceGrade: 0 };
+    expect(legacy).toBe('2:9:comprehension:2.2.1.3:sample');
+    expect(new Set([legacy, engine.identity(junior), engine.identity(copy), engine.identity({ ...copy, sourceGrade: 1 })]).size).toBe(4);
+  });
   it('separates repeated source codes by table, grade, direction and lesson', () => {
     const identities = [example, { ...example, grade: 3 }, { ...example, table: 10 }, { ...example, strand: 'pronunciation' }, { ...example, id: 'another' }].map(engine.identity);
     expect(new Set(identities).size).toBe(5);
@@ -53,7 +59,7 @@ describe('published curriculum integrity', () => {
   it('has user approval, distinct identities and valid choices for every published lesson', () => {
     expect(new Set(lessons.map(engine.identity)).size).toBe(lessons.length);
     for (const lesson of lessons) {
-      expect(lesson.approvedBy).toBe('user'); expect(lesson.steps.length).toBeGreaterThan(0);
+      expect(lesson.approvedBy || lesson.integrationAuthorizedBy).toBe('user'); expect(lesson.steps.length).toBeGreaterThan(0);
       expect(new Set(lesson.steps.map(s => s.id)).size).toBe(lesson.steps.length);
       for (const step of lesson.steps) {
         expect(Boolean(step.audio || step.teacherModel)).toBe(true);
@@ -63,7 +69,7 @@ describe('published curriculum integrity', () => {
         }
       }
     }
-    expect(lessons.filter(l => l.grade === 1 && l.id.startsWith('pair-'))).toHaveLength(30);
+    expect(lessons.filter(l => l.grade === 1 && l.id.startsWith('pair-'))).toHaveLength(33);
     expect(lessons.filter(l => l.grade === 2 && l.id.startsWith('pair-'))).toHaveLength(6);
   });
   it('ships each referenced recording with the expected SHA-256', () => {

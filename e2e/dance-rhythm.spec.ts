@@ -1,4 +1,4 @@
-import { expect, selectJunior, test, type Page } from './fixtures';
+import { acceptMistake, acceptPraise, expect, openEntry, selectJunior, test, type Page } from './fixtures';
 
 async function openDance(page: Page, grade: number) {
   await page.addInitScript(() => {
@@ -8,8 +8,7 @@ async function openDance(page: Page, grade: number) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('#gradePicker .grade-card').first().click();
   await selectJunior(page, String(grade));
-  await page.locator('#grade0Menu [data-destination="grade0SoundsMenu"]').click();
-  await page.locator('#grade0SoundsMenu [data-destination="g0Task5"]').click();
+  await openEntry(page, 'g0Task5', 'listening');
   return page.locator('#g0Task5');
 }
 
@@ -38,7 +37,7 @@ for (const grade of [0, 1]) test('waltz and march retain targets, attempts and g
     const target = current.endsWith('/march.mp3') ? 'march' : 'waltz';
     if (round === 0) {
       await lesson.locator('[data-answer]:not([data-answer="' + target + '"])').click();
-      await expect(lesson.getByRole('status').first()).toContainText('ещё раз');
+      await acceptMistake(page);
       await lesson.getByRole('button', { name: /Слушать ещё раз/ }).click();
       await expect(choices.first()).toBeDisabled();
       await expect(choices.first()).toBeEnabled({ timeout: 15_000 });
@@ -48,7 +47,7 @@ for (const grade of [0, 1]) test('waltz and march retain targets, attempts and g
     const correct = lesson.locator('[data-answer="' + target + '"]');
     await correct.focus(); await page.keyboard.press('Enter');
     await expect(choices.first()).toBeDisabled();
-    await lesson.getByRole('button', { name: 'Далее', exact: true }).click();
+    await acceptPraise(page);
   }
   expect(new Set(sources).size).toBe(2);
   await expect(lesson.locator('.learning-summary')).toContainText('Выполнено: 2. Попыток: 3.');
@@ -71,6 +70,6 @@ test('missing dance audio can be retried and does not unlock answers', async ({ 
   await expect(answer).toBeEnabled({ timeout: 15_000 });
   await lesson.getByRole('button', { name: /Слушать ещё раз/ }).click();
   await lesson.getByRole('button', { name: /Назад/ }).click();
-  await expect(page.locator('#grade0SoundsMenu')).toHaveClass(/active/);
+  await expect(page.locator('#curriculumCatalog [data-activity="g0Task5"]')).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { _activeAudios: HTMLAudioElement[] })._activeAudios.filter(audio => !audio.paused && audio.currentSrc.includes('/rhythm/')).length)).toBe(0);
 });
