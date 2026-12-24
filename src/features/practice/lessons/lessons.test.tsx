@@ -1,20 +1,19 @@
 import type { ReactElement } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { NavigationContext } from '../navigation/navigationContext';
-import { errorDialog, rewardDialog } from '../rewards/runtime';
 import { pairGroups, soundPairs } from './closeSounds';
 import { MathExamples } from './MathExamples';
 import { mathExamples } from './mathTasks';
 import { Punctuation } from './Punctuation';
 import { createLocalSpeech, sentenceChains } from './sentenceChains';
-import { praiseMs, sentences } from './sentenceSigns';
+import { sentences } from './sentenceSigns';
 import { stressTopics } from './stressWords';
 
 const navigate = vi.fn();
 const show = (element: ReactElement) => render(<NavigationContext.Provider value={{ navigate } as unknown as ScreenNavigator}>{element}</NavigationContext.Provider>);
-afterEach(() => { cleanup(); rewardDialog.close(false); errorDialog.close(); vi.useRealTimers(); navigate.mockClear(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); navigate.mockClear(); });
 
 describe('lesson content', () => {
   it('has one correct answer among distinct maths cards', () => {
@@ -40,13 +39,13 @@ describe('maths examples', () => {
     const { container } = show(<MathExamples locale="kk" />);
     const card = (value: number) => container.querySelector<HTMLButtonElement>(`[data-value="${value}"]`)!;
     fireEvent.click(card(mathExamples[0].wrong[0]));
-    expect(screen.queryByRole('button', { name: /Келесі мысал/ })).toBeNull(); expect(container.querySelector('.math-slot')).toBeEmptyDOMElement();
+    expect(screen.queryByRole('button', { name: 'Келесі' })).toBeNull(); expect(container.querySelector('.math-slot')).toBeEmptyDOMElement();
     fireEvent.click(card(mathExamples[0].answer));
     expect(container.querySelector('.math-slot')).toHaveTextContent('4'); expect(container.querySelector('.lesson-stats')).toHaveTextContent('Ұпай: 0');
-    for (const { answer } of mathExamples.slice(1)) { fireEvent.click(screen.getByRole('button', { name: /Келесі мысал/ })); fireEvent.click(card(answer)); }
-    fireEvent.click(screen.getByRole('button', { name: /Нәтижені көру/ }));
+    for (const { answer } of mathExamples.slice(1)) { fireEvent.click(screen.getByRole('button', { name: 'Келесі' })); fireEvent.click(card(answer)); }
+    fireEvent.click(screen.getByRole('button', { name: 'Келесі' }));
     expect(container.querySelector('.lesson-done')).toHaveTextContent('9 / 10');
-    fireEvent.click(screen.getByRole('button', { name: /Қайтадан бастау/ })); expect(container.querySelector('.lesson-stats')).toHaveTextContent('1 / 10');
+    fireEvent.click(screen.getByRole('button', { name: /Қайтадан бастау/ })); expect(container.querySelector('.math-equation')).toHaveTextContent(mathExamples[0].task); expect(container.querySelector('.lesson-stats')).toHaveTextContent('Ұпай: 0');
   });
   it('returns to the catalog', () => {
     show(<MathExamples locale="ru" />); fireEvent.click(screen.getByRole('button', { name: /Назад/ })); expect(navigate).toHaveBeenCalledWith('curriculumCatalog');
@@ -55,15 +54,19 @@ describe('maths examples', () => {
 
 describe('punctuation', () => {
   const current = (root: Element) => sentences.find(([text]) => root.querySelector('.punctuation-sentence')!.textContent!.startsWith(text))!;
-  it('reports a mistake, praises one correct answer and continues by itself', () => {
-    vi.useFakeTimers(); const { container, unmount } = show(<Punctuation locale="kk" />), [, sign] = current(container);
-    const wrong = ['?', '!', '.'].find(value => value !== sign)!;
-    const choice = (value: string) => container.querySelector<HTMLButtonElement>(`[data-sign="${value}"]`)!;
-    fireEvent.click(choice(wrong)); expect(errorDialog.getSnapshot().open).toBe(true); expect(choice(wrong)).toBeDisabled(); errorDialog.close();
-    fireEvent.click(choice(sign)); expect(rewardDialog.getSnapshot()).toBe(true); expect(container.querySelector('.lesson-stats')).toHaveTextContent('1 / 10');
-    act(() => vi.advanceTimersByTime(praiseMs));
-    expect(rewardDialog.getSnapshot()).toBe(false); expect(container.querySelector('.lesson-stats')).toHaveTextContent('2 / 10');
-    fireEvent.click(choice(current(container)[1])); unmount(); expect(vi.getTimerCount()).toBe(0);
+  it('judges in place, counts first tries and moves on only when asked', () => {
+    vi.useFakeTimers(); const app = window as Window & { playSuccess?(): void; playError?(): void };
+    app.playSuccess = vi.fn(); app.playError = vi.fn();
+    const { container, unmount } = show(<Punctuation locale="kk" />), sentence = () => container.querySelector('.punctuation-sentence')!.textContent!;
+    const [text, sign] = current(container), wrong = ['?', '!', '.'].find(value => value !== sign)!;
+    const root = container.querySelector('.exercise')!, choice = (value: string) => container.querySelector<HTMLButtonElement>(`[data-sign="${value}"]`)!;
+    fireEvent.click(choice(wrong)); expect(root).toHaveAttribute('data-result', 'wrong'); expect(choice(wrong)).toBeDisabled(); expect(app.playError).toHaveBeenCalledOnce();
+    fireEvent.click(choice(sign)); fireEvent.click(choice(sign));
+    expect(root).toHaveAttribute('data-result', 'correct'); expect(app.playSuccess).toHaveBeenCalledOnce(); expect(container.querySelector('.lesson-stats')).toHaveTextContent('0 / 10');
+    expect(vi.getTimerCount()).toBe(0); expect(sentence()).toBe(text + sign);
+    fireEvent.click(screen.getByRole('button', { name: 'Келесі' })); expect(sentence()).not.toContain(text); expect(root).not.toHaveAttribute('data-result');
+    fireEvent.click(choice(current(container)[1])); expect(container.querySelector('.lesson-stats')).toHaveTextContent('1 / 10');
+    unmount(); delete app.playSuccess; delete app.playError;
   });
 });
 

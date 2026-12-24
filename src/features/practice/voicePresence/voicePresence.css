@@ -1,30 +1,18 @@
-#voicePresenceScreen { height: auto; overflow: visible !important; contain: layout style; content-visibility: visible; }
-#voicePresenceScreen .voice-presence { max-width: 42rem; padding: 90px clamp(1rem,4vw,2rem) 100px; margin: 1rem auto 6rem; text-align: left; line-height: 1.5; color: var(--sv-ink); }
-.voice-presence, .voice-presence * { box-sizing: border-box; }
-#voicePresenceScreen [hidden] { display: none !important; }
-.voice-presence :is(h2,p,button,label,span) { text-shadow: none; }
-.voice-presence h2 { margin: .5rem 0 1rem; color: inherit; }
-.voice-teacher { padding: 1rem; background: var(--sv-surface); border: 1px solid var(--sv-line); border-radius: 1rem; }
-.voice-teacher label { display: block; font-weight: 700; font-size: 1.13rem; }
-.voice-teacher p { margin: .5rem 0 .75rem; }
-.voice-teacher input { display: block; width: 100%; min-width: 0; min-height: 44px; padding: .5rem 0; font: inherit; }
-.voice-presence :is(input,button):focus-visible { outline: 3px solid var(--sv-wave); outline-offset: 3px; }
-.voice-step { margin: 1rem 0; text-align: center; font-size: 1.1rem; font-weight: 700; }
-.voice-presence video { display: block; width: 100%; max-height: min(48svh,22rem); border-radius: .75rem; object-fit: contain; background: #101a28; }
-.voice-controls, .voice-choices { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; margin-top: .85rem; }
-.voice-presence button { min-height: 44px; max-width: 100%; border: 2px solid var(--sv-line-strong); border-radius: 999px; padding: .55rem 1.1rem; color: var(--sv-ink); background: var(--sv-surface); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-.voice-presence button:disabled { opacity: .55; cursor: default; }
-.voice-presence .voice-back { border: 0; padding: .3rem .5rem; background: transparent; color: inherit; }
-.voice-controls [data-act="continue"] { background: var(--sv-sun); border-color: var(--sv-sun); color: #1b2559; box-shadow: var(--sv-press); }
-.voice-choices button { flex: 1 1 6.5rem; max-width: 12rem; display: grid; justify-items: center; gap: .16rem; padding: .55rem; }
-.voice-choices [aria-hidden] { font-size: 1.7rem; line-height: 1; }
-.voice-feedback { text-align: center; font-weight: 700; }
-.voice-step:empty, .voice-feedback:empty, .voice-controls:not(:has(button:not([hidden]))) { display: none; }
-@media (max-width: 600px) {
-  #voicePresenceScreen.active { position: fixed; inset: 76px 0 82px; min-height: 0; height: auto; overflow: auto !important; overscroll-behavior: contain; padding: 0 .6rem; box-sizing: border-box; }
-  #voicePresenceScreen .voice-presence { padding: .6rem; margin: 0 auto; }
-  .voice-presence video { max-height: 29svh; }
-  .voice-presence .voice-step { margin: .55rem 0; }
-  body:has(#voicePresenceScreen.active) :is(#aiChatToggle,#aiSpeechToggle) { visibility: hidden; }
+/* Parts of «Is there a voice?» that the exercise frame (exercise/exercise.css) does not have. */
+html body:not(#sv-a):not(#sv-b) {
+  & .exercise .voice-teacher { gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 20px; }
+  & .voice-teacher label { font: 700 1.25rem/1.35 var(--sv-font-text); }
+  & .voice-teacher p { margin: 0; color: var(--sv-ink-soft); font-size: 1.0625rem; line-height: 1.45; }
+  & .voice-teacher input { width: 100%; max-width: 420px; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--sv-line-strong); border-radius: 14px; color: var(--sv-ink); font: 600 1rem/1.4 var(--sv-font-display); }
+  & .voice-teacher input::file-selector-button { margin-right: 12px; padding: 5px 14px; border: 0; border-radius: 10px; background: var(--sv-wave-soft); color: var(--sv-wave-ink); font: inherit; font-weight: 700; cursor: pointer; }
+  & .voice-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  & .voice-presence video { display: block; width: auto; max-width: 100%; height: clamp(110px, 40cqh, 340px); margin: 0 auto; border-radius: 20px; object-fit: contain; background: #16142a; }
+  & .exercise .voice-teacher:not([hidden]) ~ video { height: clamp(100px, 30cqh, 260px); }
+  & .exercise .voice-teacher video { height: clamp(100px, 30cqh, 240px); }
+  & .voice-presence .learning-feedback:empty { display: none; }
+  @media (max-width: 640px), (max-height: 560px) {
+    & .exercise .voice-teacher { gap: 8px; padding: 12px; }
+    & .voice-teacher p { font-size: .9375rem; line-height: 1.35; }
+    & .voice-presence .exercise-actions .btn { padding-inline: 14px; font-size: .9375rem; line-height: 1.2; }
+  }
 }
-@media (prefers-reduced-motion: reduce) { #voicePresenceScreen, .voice-presence * { animation: none !important; transition: none !important; } }

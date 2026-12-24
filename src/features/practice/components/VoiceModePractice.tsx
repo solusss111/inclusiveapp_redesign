@@ -1,39 +1,42 @@
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain } from '../exercise/ExerciseFrame';
+import { AlphabetSheet } from '../exercise/AlphabetSheet';
+import { answerColumns } from '../exercise/text';
 import { useNavigator } from '../navigation/navigationContext';
+import type { AlphabetAudio } from '../runtime/reading';
 import { voiceAnimals, voiceModeCopy, voiceModes, voiceModeScreen, voicePicture, type VoiceMode } from '../voiceModes/content';
 import type { VoiceModeStore } from '../voiceModes/store';
 import '../voiceModes/voiceModes.css';
 
-export function VoiceModePractice({ store }: { store: VoiceModeStore }) {
+export function VoiceModePractice({ store, alphabet }: { store: VoiceModeStore; alphabet: AlphabetAudio }) {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot), navigator = useNavigator();
-  if (!state.mode) return null;
-  const mode = voiceModes[state.mode], copy = voiceModeCopy[state.locale];
-  const host = document.querySelector<HTMLElement>(`#${voiceModeScreen} [data-voice-mode-root]`);
-  if (!host) return null;
-  return createPortal(<section className="voice-mode-practice" data-react-owned="true" data-i18n-managed="true" data-card-audio="true"
-    lang={state.locale} aria-labelledby="voiceModeTitle" style={{ '--voice-mode-color': mode.color } as CSSProperties}>
-    <header><h2 id="voiceModeTitle">🎙️ {copy.title}</h2><p>{copy.subtitle}</p></header>
-    <div className="dv-modes" role="group" aria-label={copy.modes}>{(Object.keys(voiceModes) as VoiceMode[]).map(id => <button key={id} type="button" data-mode={id}
-      aria-pressed={state.mode === id} onClick={() => { if (state.mode !== id) store.start(id); }}>{voiceModes[id].icon} {voiceModes[id].title[state.locale]}</button>)}</div>
-    <div id={mode.grid} className="dv-cards">{voiceAnimals.map(animal => {
-      const playing = state.selected === animal.id && state.status === 'playing';
-      return <article key={animal.id} className="dv-card" data-animal={animal.id} data-playing={playing} aria-labelledby={`voiceAnimal-${animal.id}`}
-        style={{ '--voice-card-start': animal.color[0], '--voice-card-end': animal.color[1], '--voice-card-glow': animal.glow } as CSSProperties}>
-        <span className="dv-badge">{mode.badge[state.locale]}</span>
-        <span className={`dv-emoji dv-animal-frame ${mode.animation}`}><img className="dv-animal-animation" src={voicePicture(state.mode!, animal.id)}
-          alt={animal.name[state.locale]} decoding="async" /></span>
-        <h3 id={`voiceAnimal-${animal.id}`}>{animal.phrase[state.locale]}</h3>
-        <p className="dv-hint">{mode.icon} {mode.hint[state.locale]}</p>
-        <button type="button" aria-pressed={playing} aria-label={`${playing ? copy.stop : copy.listen}: ${animal.phrase[state.locale]}`}
-          onClick={() => { if (playing) store.stop(); else void store.play(animal.id); }}>
-          {playing ? `⏹ ${copy.stop}` : `🔊 ${copy.listen}`}
-        </button>
-      </article>;
-    })}</div>
-    <p className="dv-status" role="status" data-status={state.status}>{copy[state.status]}</p>
-    <p className="dv-instruction">{mode.icon} {mode.instruction[state.locale]}</p>
-    <button type="button" className="btn btn-secondary dv-back" data-destination="grade0DauyspenmMenu"
-      onClick={() => navigator.navigate('grade0DauyspenmMenu')}>⬅️ {copy.back}</button>
+  const host = state.mode && document.getElementById(voiceModeScreen);
+  if (!state.mode || !host) return null;
+  const { locale } = state, mode = voiceModes[state.mode], copy = voiceModeCopy[locale];
+  return createPortal(<section className="exercise voice-mode-practice" data-react-owned="true" data-i18n-managed="true" data-card-audio="true"
+    lang={locale} aria-labelledby="voiceModeTitle">
+    <ExerciseBar back={copy.back} onBack={() => navigator.navigate('grade0DauyspenmMenu')} destination="grade0DauyspenmMenu" />
+    <ExerciseMain fitKey={[state.mode, locale, state.status].join()}>
+      <div className="exercise-lead">
+        <ExerciseHead id="voiceModeTitle" locale={locale} title={copy.title} sub={copy.subtitle} />
+        <div className="exercise-row"><div className="dv-modes learning-stages" role="group" aria-label={copy.modes}>{(Object.keys(voiceModes) as VoiceMode[]).map(id => <button key={id} type="button" data-mode={id}
+          aria-pressed={state.mode === id} onClick={() => { if (state.mode !== id) store.start(id); }}>{voiceModes[id].icon} {voiceModes[id].title[locale]}</button>)}</div><AlphabetSheet locale={locale} audio={alphabet} /></div>
+        <p className="dv-status learning-feedback" role="status" data-status={state.status} data-tone={state.status === 'error' ? 'error' : undefined}>{copy[state.status]}</p>
+      </div>
+      <div className="exercise-choices">
+        <div id={mode.grid} className="exercise-answers dv-cards" style={answerColumns(voiceAnimals.length)}>{voiceAnimals.map(animal => {
+          const playing = state.selected === animal.id && state.status === 'playing', phrase = animal.phrase[locale];
+          return <div key={animal.id} className="dv-card" data-animal={animal.id} data-playing={playing}>
+            <button type="button" className="exercise-answer" aria-pressed={playing} aria-label={`${playing ? copy.stop : copy.listen}: ${phrase}`}
+              onClick={() => { if (playing) store.stop(); else void store.play(animal.id); }}>
+              <span className={`dv-animal-frame${playing ? ' ' + mode.animation : ''}`}><img src={voicePicture(state.mode!, animal.id)} alt="" decoding="async" /></span>
+              <span className="exercise-caption">{phrase}</span><span className="dv-listen" aria-hidden="true">{playing ? copy.stop : copy.listen}</span>
+            </button>
+          </div>;
+        })}</div>
+      </div>
+    </ExerciseMain>
+    <ExerciseFoot locale={locale} tip={mode.instruction[locale]} />
   </section>, host, voiceModeScreen);
 }

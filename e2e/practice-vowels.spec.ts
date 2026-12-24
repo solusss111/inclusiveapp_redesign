@@ -1,4 +1,4 @@
-import { openEntry, expect, test, type Page } from './fixtures';
+import { acceptPraise, openEntry, expect, test, type Page } from './fixtures';
 
 type App = Window & typeof globalThis & {
   showScreen(id: string): void; setLangProfile(locale: string): void; stopAllAppAudio(): void;
@@ -36,14 +36,18 @@ test('React owns both screens and retains the alphabet and keyboard-accessible c
   const { errors } = await prepare(page); await navigate(page, 'g0DShakJattugu');
   await expect(root(page)).toHaveAttribute('data-react-owned', 'true');
   await expect(page.locator('#g0DShakJattugu [onclick]')).toHaveCount(0);
-  await expect(page.locator('#g0DShakJattugu .alippe-header-button')).toBeVisible();
+  await expect(page.locator('#g0DShakJattugu .exercise-tools summary')).toHaveText('Азбука');
+  await page.locator('#g0DShakJattugu .exercise-tools summary').click(); await expect(page.locator('#g0DShakJattugu .alippe-item')).toHaveCount(33);
+  await page.locator('#g0DShakJattugu .alippe-item').first().click(); await expect(page.locator('#alippeWordDisplay')).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(page.locator('#alippeWordDisplay')).toHaveCount(0);
+  await page.locator('#g0DShakJattugu .exercise-tools summary').click(); await expect(page.locator('#g0DShakJattugu .alippe-item')).toHaveCount(0);
   await expect(page.locator('#jat-chain-btns button')).toHaveCount(6);
   await page.locator('#jat-chain-btns button').nth(3).focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#jat-chain-btns button').nth(3)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.vowel-cell')).toHaveCount(12);
   await page.locator('.vowel-cell').first().focus(); await page.keyboard.press('Enter');
   await realSound(page, 'letter-line/У.mp3');
-  await root(page).locator('.vowel-back').click(); await silent(page);
+  await root(page).locator('.exercise-back').click(); await silent(page);
   await expect(root(page)).toHaveCount(0);
   await openEntry(page, 'g0DShakTapsyrma', 'speech');
   await expect(root(page)).toHaveAttribute('data-react-owned', 'true'); await expect(page.locator('#g0DShakTapsyrma [onclick]')).toHaveCount(0);
@@ -87,11 +91,14 @@ for (const locale of ['kk', 'ru']) test(`nine picture rounds accept answers as t
     await expect(page.locator('#dshakTapRoundInfo')).toContainText(`${round + 1} / 9`);
     await realSound(page, `letter-line/${files[round % 3]}.mp3`);
     await expect(choices.first()).toBeEnabled({ timeout: 15000 });
-    const correct = ids[round % 3]; await page.locator(`.vowel-choice[data-choice="${round === 0 ? 'wolf' : correct}"]`).click();
+    const correct = ids[round % 3];
+    // The first picture is a mistake: the round stays open and gives no point.
+    if (round === 0) { await page.locator('.vowel-choice[data-choice="wolf"]').click(); await expect(page.locator('.vowel-choice[data-choice="wolf"]')).toHaveAttribute('data-tone', 'wrong'); }
+    await page.locator(`.vowel-choice[data-choice="${correct}"]`).click();
     await expect(choices.first()).toBeDisabled();
-    await expect(page.locator(`.vowel-choice[data-choice="${correct}"]`)).toHaveAttribute('data-correct', 'true');
+    await expect(page.locator(`.vowel-choice[data-choice="${correct}"]`)).toHaveAttribute('data-tone', 'correct');
     await expect(page.locator('#dshakTapScore')).toContainText(`${round} / 9`);
-    await page.locator('[data-vowel-action="next"]').click();
+    await acceptPraise(page);
   }
   await expect(page.locator('#vowelQuizResult')).toBeVisible(); await expect(choices).toHaveCount(0);
   await expect(page.locator('#dshakTapScore')).toContainText('8 / 9'); await expect(page.locator('#rewardModal')).toBeHidden();
@@ -120,12 +127,12 @@ test('an error leaves answers locked and a retry recovers the same round', async
   await expect(page.locator('.vowel-choice').first()).toBeEnabled({ timeout: 15000 }); await expect(page.locator('#dshakTapRoundInfo')).toContainText('1 / 9');
 });
 
-test('answer timers and audio are cancelled on return, language, grade and page hiding', async ({ page }) => {
+test('answers and audio are cancelled on return, language, grade and page hiding', async ({ page }) => {
   await prepare(page); await navigate(page, 'g0DShakTapsyrma');
   await expect(page.locator('.vowel-choice').first()).toBeEnabled({ timeout: 15000 }); await page.locator('[data-choice="baby"]').click();
   await page.evaluate(() => (window as App).setLangProfile('kk'));
   await page.waitForTimeout(1600); await expect(page.locator('#dshakTapRoundInfo')).toContainText('1 / 9'); await expect(page.locator('#dshakTapScore')).toContainText('1 / 9');
-  await page.locator('[data-vowel-action="next"]').click(); await realSound(page, 'letter-line/У.mp3');
+  await acceptPraise(page); await realSound(page, 'letter-line/У.mp3');
   await page.evaluate(() => (window as App).CorexGrades.selectJunior(1)); await silent(page);
   await expect(page.locator('#dshakTapRoundInfo')).toContainText('1 / 9'); await expect(page.locator('#dshakTapScore')).toContainText('0 / 9');
   await expect(page.locator('.vowel-choice').first()).toBeDisabled(); await page.locator('#dshakTapSoundBtn').click(); await realSound(page, 'letter-line/А .mp3');
@@ -133,7 +140,7 @@ test('answer timers and audio are cancelled on return, language, grade and page 
   await silent(page); await expect(page.locator('.vowel-choice').first()).toBeDisabled();
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
   await page.locator('#dshakTapSoundBtn').click(); await expect(page.locator('.vowel-choice').first()).toBeEnabled({ timeout: 15000 });
-  await page.locator('[data-choice="baby"]').click(); await root(page).locator('.vowel-back').click();
+  await page.locator('[data-choice="baby"]').click(); await root(page).locator('.exercise-back').click();
   await navigate(page, 'g0DShakTapsyrma'); await page.waitForTimeout(1700);
   await expect(page.locator('#dshakTapRoundInfo')).toContainText('1 / 9'); await expect(page.locator('#dshakTapScore')).toContainText('0 / 9');
 });
@@ -164,7 +171,7 @@ for (const [width, height, locale, theme] of [[320, 568, 'kk', 'light'], [320, 5
         await page.screenshot({ path: info.outputPath(`${screen}-play.png`), animations: 'disabled' });
       }
       await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: info.outputPath(`${screen}.png`), animations: 'disabled' });
-      await root(page).locator('.vowel-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+      await root(page).locator('.exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
     }
     expect(errors).toEqual([]);
   });

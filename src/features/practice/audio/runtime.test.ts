@@ -46,3 +46,13 @@ it('interrupts synthesized rhythm for content playback and explicit audio stops,
   service.stopContentPlayback(); expect(stopRhythm).toHaveBeenCalledTimes(2);
   (window as unknown as { stopAllAudio(): void }).stopAllAudio(); expect(stopRhythm).toHaveBeenCalledTimes(3);
 });
+
+it('does not name a card that opts out, because the name would cut off the question', () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(); vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  const service = installPracticeAudio(window as AudioWindow, document, createScreenNavigator(document), vi.fn()); disposers.push(service.dispose);
+  vi.stubGlobal('getProfileLang', () => 'ru'); vi.stubGlobal('getRuVoiceoverAudioPath', () => '/name.mp3');
+  document.body.innerHTML = '<button id="quiet" data-no-ru-voiceover="">Гитара</button><button id="named">Гитара</button>';
+  document.getElementById('quiet')!.click(); expect(play).not.toHaveBeenCalled();
+  document.getElementById('named')!.click(); expect(play).toHaveBeenCalledOnce();
+});

@@ -175,7 +175,7 @@ A cool paper-and-ink palette with one warm sun. Colour here is a vocabulary the 
 - **Vowel Red** (`vowel-red`, dark `#ff9292`) and **Consonant Blue** (`consonant-blue`, dark `#8ec5ff`) in reading and frog exercises. They belong to the teaching method, not the brand, and must not be retuned to the palette.
 
 ### New palette (from Figma «EduCorex · Redesign»)
-Moved so far: the menu and the answer exercises (listening tasks, choice exercises, programme lessons, sound quizzes). While the menu or an element with the class `exercise` is on screen, `theme/edu-tokens.css` gives the shared `--sv-*` tokens these values, so buttons, dialogs and focus rings follow. The other exercises (train, frog, vowels, articulation, reading, cards, breathing) keep the palette above until they are moved too.
+Moved so far: the menu and the answer exercises (listening tasks, choice exercises, programme lessons, sound quizzes), the small lessons (`lessons/`), vowel chains and quiz, voice strength, sentence builder, verbs and «Дауыс бар ма?». While the menu or an element with the class `exercise` is on screen, `theme/edu-tokens.css` gives the shared `--sv-*` tokens these values, so buttons, dialogs and focus rings follow. The other exercises (train, frog, articulation, reading, text recording, spatial cards, breathing, repeat the rhythm) keep the palette above until they are moved too.
 
 | Token | Light | Dark |
 |---|---|---|
@@ -199,6 +199,9 @@ In the menu, Nunito replaces Rubik for titles and controls; task names stay in A
 - **State is never colour alone.** Correct adds a tick, wrong adds a «try again» arrow.
 - **The verdict appears in place, never in a window.** The heading, the chosen card and the bottom bar change; the child presses «Келесі» or «Қайталап көр». Nothing moves on by itself.
 - **No scrolling.** The page is one screen: bar, task, bottom bar. `ExerciseMain` sizes its parts from the free height and, when a long task still does not fit, shrinks it step by step (`--fit`, not below 0.6). Extra tools open over the task as a sheet. `e2e/exercise-fit.spec.ts` checks every lesson on five screen sizes.
+- **Two buttons in the bottom bar** (for example «Барлығын тыңдау» and «Келесі»): the main one stays right and filled, the other is outlined. On phones they take the whole bar and the tip is only read aloud by a screen reader.
+- **The alphabet opens as a sheet** (`exercise/AlphabetSheet.tsx`), beside the choice of a set. A letter opens as a card above it.
+- **Touch targets keep 44px** when a task is shrunk: divide the size by `var(--fit, 1)`, as the set buttons do.
 - Exercises that have not moved yet show the verdict as a coloured bar at the bottom edge (`PracticeNotices.tsx`).
 - A letter, syllable or number is the picture itself: no emoji beside it.
 

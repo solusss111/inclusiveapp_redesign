@@ -216,25 +216,25 @@ html body:not(#sv-a):not(#sv-b) {
   &.theme-dark .menu-consonant { color: #8ec5ff; }
 
   /* ---------- alphabet ---------- */
-  & .menu .alippe-panel:not(.alippe-focus-mode) {
+  & :is(.menu, .exercise-sheet) .alippe-panel:not(.alippe-focus-mode) {
     position: static !important; display: block !important; width: auto !important; max-width: none !important; height: auto !important;
     margin: 18px 0 0 !important; padding: 0 !important; overflow: visible !important;
     border: 0 !important; background: transparent !important; box-shadow: none !important;
   }
-  & .menu .alippe-panel:not(.alippe-focus-mode) .alippe-header { display: none !important; }
-  & .menu .alippe-panel:not(.alippe-focus-mode) .alippe-grid {
+  & :is(.menu, .exercise-sheet) .alippe-panel:not(.alippe-focus-mode) .alippe-header { display: none !important; }
+  & :is(.menu, .exercise-sheet) .alippe-panel:not(.alippe-focus-mode) .alippe-grid {
     display: grid !important; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important; gap: 12px !important;
     height: auto !important; max-height: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; opacity: 1 !important; pointer-events: auto !important;
   }
-  & .menu .alippe-item {
+  & :is(.menu, .exercise-sheet) .alippe-item {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 96px; padding: 4px;
     border: 1px solid var(--sv-line) !important; border-radius: var(--sv-radius-tile);
     background: var(--sv-surface) !important; box-shadow: none !important; color: var(--sv-ink);
   }
-  & .menu .alippe-item:hover { border-color: var(--sv-wave) !important; }
-  & .menu .alippe-item-icon { font-size: 1.9rem; line-height: 1.1; }
-  & .menu .alippe-item-letter { font-size: 1.4rem; font-weight: 700; line-height: 1.1; }
-  & .menu .alippe-item .alippe-word { display: none; }
+  & :is(.menu, .exercise-sheet) .alippe-item:hover { border-color: var(--sv-wave) !important; }
+  & :is(.menu, .exercise-sheet) .alippe-item-icon { font-size: 1.9rem; line-height: 1.1; }
+  & :is(.menu, .exercise-sheet) .alippe-item-letter { font-size: 1.4rem; font-weight: 700; line-height: 1.1; }
+  & :is(.menu, .exercise-sheet) .alippe-item .alippe-word { display: none; }
 
   @media (max-width: 1100px) and (min-width: 861px) {
     & .menu { --menu-side: 220px; }

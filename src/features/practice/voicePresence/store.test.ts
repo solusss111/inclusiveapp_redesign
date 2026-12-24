@@ -9,7 +9,7 @@ function setup() {
   const player = { load: vi.fn<PresencePlayer['load']>().mockResolvedValue('ready'), play: vi.fn<PresencePlayer['play']>().mockResolvedValue({ kind: 'ended', signal: true }), stop: vi.fn(), clear: vi.fn() };
   const recorder = { available: () => true, start: vi.fn<TeacherRecorder['start']>().mockResolvedValue({ kind: 'failed' }), finish: vi.fn(), cancel: vi.fn() };
   const save = vi.fn().mockReturnValue(true), prepareCapture = vi.fn(), error = vi.fn();
-  const reward = vi.fn((next: () => void) => next());
+  const reward = vi.fn(() => {});
   const store = createPresenceStore({ identity: () => identity, player, recorder, prepareCapture, save, reward, error, random: () => 0 });
   const blob = new Blob(['local-video']);
   async function questions() {
@@ -32,7 +32,7 @@ describe('voice presence learning state', () => {
     const pending = deferred<VideoPlayResult>(); h.player.play.mockReturnValueOnce(pending.promise);
     const playing = h.store.play(); h.store.next();
     expect(h.store.getSnapshot()).toMatchObject({ phase: 'question', index: 0, attempts: [0, 0] });
-    h.player.stop.mockClear(); h.reward.mockImplementationOnce(() => {}); h.store.answer(true);
+    h.player.stop.mockClear(); h.store.answer(true);
     expect(h.player.stop).toHaveBeenCalledOnce(); pending.resolve({ kind: 'cancelled' }); await playing;
     expect(h.store.getSnapshot()).toMatchObject({ answered: true, attempts: [1, 0], message: 'right' });
     h.store.next(); expect(h.store.getSnapshot()).toMatchObject({ phase: 'question', index: 1, answered: false });
@@ -40,8 +40,8 @@ describe('voice presence learning state', () => {
   it('keeps the same question on a mistake and saves exactly once after both correct answers', async () => {
     const h = setup(); await h.questions(); await h.store.play(); h.store.answer(false); h.store.answer(true); h.store.next();
     expect(h.store.getSnapshot()).toMatchObject({ index: 0, watched: false, attempts: [1, 0], message: 'wrong' });
-    await h.store.play(); h.store.answer(true); h.store.answer(true);
-    await h.store.play(); h.store.answer(false); h.store.answer(false); h.store.saveResult();
+    await h.store.play(); h.store.answer(true); h.store.answer(true); h.store.next();
+    await h.store.play(); h.store.answer(false); h.store.answer(false); h.store.next(); h.store.saveResult();
     expect(h.store.getSnapshot()).toMatchObject({ phase: 'complete', saved: true, attempts: [2, 1] });
     expect(h.reward).toHaveBeenCalledTimes(2); expect(h.error).toHaveBeenCalledOnce();
     expect(h.save).toHaveBeenCalledOnce(); expect(h.save).toHaveBeenCalledWith({ locale: 'ru', grade: 1, learner: null },
@@ -63,7 +63,7 @@ describe('voice presence learning state', () => {
     const h = setup(); await h.questions(); h.player.play.mockResolvedValueOnce({ kind });
     await h.store.play(); h.store.answer(true);
     expect(h.store.getSnapshot()).toMatchObject({ watched: false, attempts: [0, 0], answered: false });
-    await h.store.play(); h.store.answer(true); expect(h.store.getSnapshot()).toMatchObject({ index: 1, attempts: [1, 0] });
+    await h.store.play(); h.store.answer(true); h.store.next(); expect(h.store.getSnapshot()).toMatchObject({ index: 1, attempts: [1, 0] });
   });
   for (const phase of ['load', 'play', 'record'] as const) {
     it.each(['leave', 'stop', 'language', 'grade', 'learner', 'dispose'] as const)(`ignores late ${phase} results after %s`, async action => {
@@ -83,7 +83,7 @@ describe('voice presence learning state', () => {
     });
   }
   it('keeps accepted answers on locale changes but clears private media and progress for another learner', async () => {
-    const h = setup(); await h.questions(); await h.store.play(); h.reward.mockImplementationOnce(() => {}); h.store.answer(true);
+    const h = setup(); await h.questions(); await h.store.play(); h.store.answer(true);
     h.change({ locale: 'kk' }); expect(h.store.getSnapshot()).toMatchObject({ locale: 'kk', index: 0, answered: true, attempts: [1, 0] });
     h.change({ learner: 'new' }); expect(h.store.getSnapshot()).toMatchObject({ active: true, phase: 'setup', ready: false, attempts: [0, 0] });
     h.store.answer(false); expect(h.save).not.toHaveBeenCalled(); expect(h.player.clear).toHaveBeenCalled();
@@ -111,7 +111,7 @@ describe('voice presence learning state', () => {
   });
   it('retains a completed result when storage fails and retries without counting extra answers', async () => {
     const h = setup(); h.save.mockImplementationOnce(() => { throw new Error('storage full'); });
-    await h.questions(); await h.store.play(); h.store.answer(true); await h.store.play(); h.store.answer(false);
+    await h.questions(); await h.store.play(); h.store.answer(true); h.store.next(); await h.store.play(); h.store.answer(false); h.store.next();
     expect(h.store.getSnapshot()).toMatchObject({ phase: 'complete', saved: false, message: 'saveFailed' });
     h.store.saveResult(); h.store.saveResult(); expect(h.save).toHaveBeenCalledTimes(2);
     expect(h.store.getSnapshot()).toMatchObject({ saved: true, message: null, attempts: [1, 1] });

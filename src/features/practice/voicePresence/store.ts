@@ -12,7 +12,7 @@ export interface PresenceSnapshot extends CardIdentity {
 export interface PresenceResult { completed: number; attempts: number; results: { id: string; attempts: number }[] }
 interface Dependencies {
   identity(): CardIdentity; player: PresencePlayer; recorder: TeacherRecorder; prepareCapture(): void;
-  save(owner: CardIdentity, result: PresenceResult): boolean; reward(next: () => void): void; error(): void; random?: () => number;
+  save(owner: CardIdentity, result: PresenceResult): boolean; reward(): void; error(): void; random?: () => number;
 }
 
 /** The question can be answered while its video plays. */
@@ -121,7 +121,7 @@ export function createPresenceStore({ identity, player, recorder, prepareCapture
       const attempts: [number, number] = [...snapshot.attempts]; attempts[snapshot.index]++;
       if (choice !== snapshot.questions[snapshot.index]) { update({ attempts, watched: false, message: 'wrong' }); error(); return; }
       update({ attempts, answered: true, message: 'right' });
-      reward(nextQuestion);
+      reward();
     },
     dispose() {
       if (disposed) return;

@@ -6,5 +6,3 @@ export const sentences: [string, Sign][] = [
 export const signs: { sign: Sign; labels: [string, string] }[] = [
   { sign: '?', labels: ['Сұрау белгісі', 'Вопросительный знак'] }, { sign: '!', labels: ['Леп белгісі', 'Восклицательный знак'] }, { sign: '.', labels: ['Нүкте', 'Точка'] },
 ];
-/** The praise closes by itself, so the series keeps its pace. */
-export const praiseMs = 1450;

@@ -6,18 +6,20 @@ import { chains, quizRounds, vowelIds, vowels, type Vowel, type VowelScreen } fr
 export type VowelStatus = 'idle' | 'waiting' | 'playing' | 'finished' | 'ready' | 'correct' | 'wrong' | 'error' | 'interrupted' | 'completed';
 export interface VowelSnapshot extends CardIdentity {
   screen: VowelScreen | null; chain: number; cell: string | null; playing: 'chain' | 'vowel' | 'question' | null;
-  status: VowelStatus; round: number; choices: Vowel[]; heard: boolean; answer: Vowel | null; score: number;
+  status: VowelStatus; round: number; choices: Vowel[]; heard: boolean; answer: Vowel | null;
+  /** A mistake was made in this round; the score counts first tries. */
+  missed: boolean; score: number;
 }
-interface Dependencies { identity(): CardIdentity; player: Pick<CardPlayback, 'recording' | 'stop'>; error(): void; random?: () => number }
+interface Dependencies { identity(): CardIdentity; player: Pick<CardPlayback, 'recording' | 'stop'>; reward(): void; error(): void; random?: () => number }
 
-/** Pictures open as soon as the question sounds. */
-export function canAnswer({ status, playing, heard, answer }: VowelSnapshot) {
-  return !answer && (playing === 'question' || heard && !playing && status === 'ready');
+/** Pictures open as soon as the question sounds; after a mistake another one can be chosen. */
+export function canAnswer({ status, playing, heard }: VowelSnapshot) {
+  return playing === 'question' && status === 'playing' || heard && !playing && (status === 'ready' || status === 'wrong');
 }
 
-export function createVowelStore({ identity, player, error, random = Math.random }: Dependencies) {
+export function createVowelStore({ identity, player, reward, error, random = Math.random }: Dependencies) {
   const initial = (): VowelSnapshot => ({ ...identity(), screen: null, chain: 0, cell: null, playing: null,
-    status: 'idle', round: 0, choices: [], heard: false, answer: null, score: 0 });
+    status: 'idle', round: 0, choices: [], heard: false, answer: null, missed: false, score: 0 });
   let snapshot = initial(), version = 0, disposed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
@@ -31,10 +33,10 @@ export function createVowelStore({ identity, player, error, random = Math.random
     return choices;
   }
   function active(screen: VowelScreen) { return !disposed && snapshot.screen === screen; }
-  function feedback(): VowelStatus { return snapshot.answer === quizRounds[snapshot.round] ? 'correct' : 'wrong'; }
+  const solved = () => snapshot.answer !== null && snapshot.answer === quizRounds[snapshot.round];
   function stop() {
     const interrupted = snapshot.playing !== null || snapshot.status === 'waiting';
-    cancel(); update({ playing: null, cell: null, ...(interrupted ? { status: snapshot.answer ? feedback() : 'interrupted', heard: false } : {}) });
+    cancel(); update({ playing: null, cell: null, ...(interrupted ? { status: 'interrupted', heard: false } : {}) });
   }
   function schedule(action: () => void, milliseconds: number) {
     clearTimeout(timer); const token = version;
@@ -61,21 +63,22 @@ export function createVowelStore({ identity, player, error, random = Math.random
     try { result = await player.recording(path); } catch { result = 'error'; }
     if (token !== version || disposed) return;
     update({ playing: null, cell: null,
-      status: result === 'ended' ? (kind === 'question' ? snapshot.answer ? feedback() : 'ready' : 'finished') : result === 'error' ? 'error' : 'interrupted',
+      status: result === 'ended' ? (kind === 'question' ? 'ready' : 'finished') : result === 'error' ? 'error' : 'interrupted',
       ...(kind === 'question' ? { heard: result === 'ended' } : {}) });
   }
   async function playQuestion() {
     syncIdentity();
-    if (!active('g0DShakTapsyrma') || snapshot.status === 'completed') return;
+    if (!active('g0DShakTapsyrma') || snapshot.status === 'completed' || solved()) return;
+    update({ answer: null });
     await play(vowels[quizRounds[snapshot.round]].audio, 'question');
   }
   function next() {
     syncIdentity();
-    if (!active('g0DShakTapsyrma') || !snapshot.answer || snapshot.status === 'completed') return;
+    if (!active('g0DShakTapsyrma') || !solved() || snapshot.status === 'completed') return;
     cancel();
     if (snapshot.round === quizRounds.length - 1) update({ status: 'completed', playing: null });
     else {
-      update({ round: snapshot.round + 1, choices: shuffle(), heard: false, answer: null, status: 'waiting', playing: null });
+      update({ round: snapshot.round + 1, choices: shuffle(), heard: false, answer: null, missed: false, status: 'waiting', playing: null });
       schedule(() => { void playQuestion(); }, 400);
     }
   }
@@ -101,12 +104,12 @@ export function createVowelStore({ identity, player, error, random = Math.random
     },
     answer(answer: Vowel) {
       syncIdentity();
-      if (!active('g0DShakTapsyrma') || !canAnswer(snapshot) || !snapshot.choices.includes(answer)) return;
+      if (!active('g0DShakTapsyrma') || !canAnswer(snapshot) || answer === snapshot.answer || !snapshot.choices.includes(answer)) return;
       cancel();
       const correct = answer === quizRounds[snapshot.round];
-      update({ answer, playing: null, heard: true, score: snapshot.score + Number(correct), status: correct ? 'correct' : 'wrong' });
-      if (!correct) error();
-      schedule(next, 1400);
+      update({ answer, playing: null, heard: true, missed: snapshot.missed || !correct,
+        score: snapshot.score + Number(correct && !snapshot.missed), status: correct ? 'correct' : 'wrong' });
+      if (correct) reward(); else error();
     },
     dispose() { cancel(); disposed = true; snapshot = { ...snapshot, screen: null, playing: null }; listeners.clear(); },
   };

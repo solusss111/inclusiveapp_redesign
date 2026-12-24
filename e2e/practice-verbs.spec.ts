@@ -52,7 +52,7 @@ for (const locale of ['kk', 'ru']) test(`verb module retains both pictogram page
   await expect(root.locator('#g2VerbPaneButtons')).toBeHidden(); await expect(root.locator('.verb-bank-card')).toHaveCount(12);
   await expect(root.locator('.verb-bank-card').first()).toBeDisabled(); await page.keyboard.press('Home');
   await expect(root.locator('#g2VerbTabButtons')).toBeFocused(); await expect(root.locator('#g2VerbPageBadge')).toHaveText('2 / 2');
-  await root.locator('.verb-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+  await root.locator('.exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   await expect(root.locator('.verb-exercise')).toHaveCount(0);
   expect(await page.evaluate(() => ['g2VerbState', 'g2VerbInit', 'g2VerbStopPlayback'].filter(name => name in window))).toEqual([]);
 });
@@ -67,11 +67,12 @@ test('real Kazakh sentence recording unlocks the bank as it starts and is praise
     await page.locator(`[data-verb-bank-id="${id}"]`).focus(); await page.keyboard.press('Enter');
     await page.locator(`[data-slot-index="${index}"]`).focus(); await page.keyboard.press('Space');
   }
-  await acceptPraise(page); await language(page, 'ru');
-  await expect(page.locator('#g2VerbDragStatus')).toContainText('Правильно'); await expect(page.locator('#rewardModal')).toBeHidden();
+  await expect(page.locator('.verb-exercise')).toHaveAttribute('data-result', 'correct'); await language(page, 'ru');
+  await expect(page.locator('#g2VerbDragStatus')).toContainText('Правильно');
+  await expect(page.locator('#rewardModal')).toBeHidden();
   await navigate(page, 'sentenceModuleScreen'); await navigate(page); await expect(page.locator('#rewardModal')).toBeHidden();
-  await expect(page.locator('#g2VerbStartDragBtn')).toHaveText('Далее'); await language(page, 'kk');
-  await page.locator('#g2VerbStartDragBtn').click(); await expect(page.locator('#g2VerbRoundBadge')).not.toHaveText(round);
+  await expect(page.locator('#g2VerbStartDragBtn')).toHaveText('Дальше'); await language(page, 'kk');
+  await acceptPraise(page); await expect(page.locator('#g2VerbRoundBadge')).not.toHaveText(round);
   await navigate(page, 'sentenceModuleScreen');
   await expect.poll(() => page.evaluate(() => (window as unknown as App)._activeAudios.filter(audio => audio.src.includes('/sounds/kk-human/') && !audio.paused).length)).toBe(0);
   await expect(page.locator('#rewardModal')).not.toHaveClass(/active/);
@@ -147,6 +148,6 @@ for (const locale of ['kk', 'ru']) test(`verb cards and controls fit a 320 px ph
   expect(cells.every(cell => cell.x >= 0 && cell.right <= 320 && cell.width >= 44)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath('verbs-arrangement.png'), fullPage: true, animations: 'disabled' });
-  await page.locator('.verb-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+  await page.locator('.exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
 });
 });

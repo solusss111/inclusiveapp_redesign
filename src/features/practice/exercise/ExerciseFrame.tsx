@@ -12,9 +12,9 @@ import type { Locale } from '../learning/content';
 
 const pick = (locale: Locale, kk: string, ru: string) => locale === 'ru' ? ru : kk;
 
-export function ExerciseBar({ back, backLabel, onBack, note, index, total, className = '', destination, countClass = '' }: {
+export function ExerciseBar({ back, backLabel, onBack, note, index, total, className = '', destination, countClass = '', countId }: {
   /** Visible text; `backLabel` is the full accessible name. */
-  back: string; backLabel?: string; onBack(): void; note?: string; className?: string; countClass?: string; destination?: string;
+  back: string; backLabel?: string; onBack(): void; note?: string; className?: string; countClass?: string; countId?: string; destination?: string;
   /** Zero-based number of the current task; the bar shows no progress without `total`. */
   index?: number; total?: number;
 }) {
@@ -24,7 +24,7 @@ export function ExerciseBar({ back, backLabel, onBack, note, index, total, class
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6" /></svg><span>{back}</span></button>
     {note && <span className="exercise-note">{note}</span>}
     {Boolean(total) && <div className="exercise-progress">
-      <p className={`exercise-count ${countClass}`}>{current} / {total}</p>
+      <p id={countId} className={`exercise-count ${countClass}`}>{current} / {total}</p>
       <div className="exercise-steps" aria-hidden="true">{total! <= 12
         ? Array.from({ length: total! }, (_, step) => <i key={step} className={step < current ? 'is-done' : undefined} />)
         : <i className="is-part" style={{ '--part': current / total! } as CSSProperties} />}</div>
@@ -59,16 +59,16 @@ export function ExerciseMain({ children, fitKey, className = '', ...rest }: { ch
 
 /** The task's heading. After an answer it says how it went, as the design does. */
 export const ExerciseHead = forwardRef<HTMLHeadingElement, {
-  locale: Locale; index?: number; result?: Result; title: string; lang?: string; eyebrow?: string; sub?: string; subClass?: string;
+  id?: string; locale: Locale; index?: number; result?: Result; title: string; lang?: string; eyebrow?: string; sub?: string; subClass?: string;
   /** The right answer in words, or true when a teacher confirmed the work. */
   answer?: string | boolean; retry?: string;
-}>(({ locale, index, result, title, lang, eyebrow, sub, subClass = 'instruction', answer, retry }, ref) => {
+}>(({ id, locale, index, result, title, lang, eyebrow, sub, subClass = 'instruction', answer, retry }, ref) => {
   const number = (index ?? 0) + 1;
   return <div className="exercise-head">
     <p className="exercise-eyebrow" lang={!result && eyebrow ? 'kk' : undefined}>{result === 'wrong' ? pick(locale, 'Қате — бұл қорқынышты емес', 'Ошибаться не страшно')
       : result === 'correct' ? pick(locale, `${number}-тапсырма аяқталды`, `Задание ${number} выполнено`)
       : eyebrow || (index !== undefined && pick(locale, `${number}-тапсырма`, `Задание ${number}`))}</p>
-    <h2 ref={ref} tabIndex={-1} lang={result ? undefined : lang}>{result === 'wrong' ? pick(locale, 'Тағы бір рет ойланып көр', 'Подумай ещё раз')
+    <h2 id={id} ref={ref} tabIndex={-1} lang={result ? undefined : lang}>{result === 'wrong' ? pick(locale, 'Тағы бір рет ойланып көр', 'Подумай ещё раз')
       : result === 'correct' ? answer === true ? pick(locale, 'Жарайсың!', 'Молодец!') : pick(locale, 'Жарайсың, дұрыс таптың!', 'Молодец, правильно!') : title}</h2>
     {(sub || retry) && <p className={subClass}>{result === 'wrong' && retry ? retry
       : result === 'correct' && typeof answer === 'string' ? pick(locale, `Дұрыс жауап — ${answer}.`, `Правильный ответ — ${answer}.`) : sub}</p>}
@@ -113,9 +113,9 @@ export const Verdict = ({ result, children }: { result: Result; children: ReactN
 export type SourceState = 'idle' | 'playing' | 'listened';
 /** The round sound button. Its rings move only while the recording plays. */
 export const SoundSource = forwardRef<HTMLButtonElement, {
-  label: string; state: SourceState; disabled?: boolean; onClick(): void; className?: string; restart?: boolean; speech?: boolean;
-}>(({ label, state, disabled, onClick, className = '', restart, speech }, ref) =>
-  <button ref={ref} type="button" className={`exercise-source ${className}`} data-state={state} aria-label={label} aria-busy={state === 'playing'}
+  id?: string; label: string; state: SourceState; disabled?: boolean; onClick(): void; className?: string; restart?: boolean; speech?: boolean;
+}>(({ id, label, state, disabled, onClick, className = '', restart, speech }, ref) =>
+  <button ref={ref} id={id} type="button" className={`exercise-source ${className}`} data-state={state} aria-label={label} aria-busy={state === 'playing'}
     disabled={disabled} data-speech-play={speech ? '' : undefined} onClick={onClick}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{restart
       ? <><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5" /><path d="M4 3.5v5h5" /></>

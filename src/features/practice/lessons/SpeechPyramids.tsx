@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { ExerciseFoot } from '../exercise/ExerciseFrame';
+import { answerColumns } from '../exercise/text';
 import type { Locale } from '../learning/content';
 import { LessonScreen } from './LessonScreen';
 import { localized } from './localized';
@@ -32,21 +34,22 @@ export function SpeechPyramids({ locale }: { locale: Locale }) {
   }
   function stop() { speech.stop(); setSpeaking(null); setStatus('ended'); }
   function show(chainIndex: number, index: number) { setSelected(chainIndex); setStep(index); void say(chainIndex, index); }
-  return <LessonScreen title={text('Сөйлем құрау', 'Составляем предложения')} icon="🧩" locale={locale} className="speech-pyramids" actions={<>
-    <button type="button" className="btn btn-secondary" onClick={() => { stop(); setSelected(-1); setStep(0); }}>{text('Қайта бастау', 'Начать заново')}</button>
-    <button type="button" className="btn btn-secondary" disabled={speaking === null} onClick={stop}>{text('Тоқтату', 'Остановить')}</button></>}>
-    <p>{text('Сөзді таңдаңыз. Әр жолды басып тыңдаңыз. «Келесі» сөйлемді толықтырады.', 'Выберите слово. Нажмите на строку, чтобы прослушать её. «Далее» дополняет предложение.')}</p>
-    <div className="radial-menu-container exercise-orbit active" role="group" aria-label={text('Сөйлемдерді таңдау', 'Выбор предложения')}>
-      {sentenceChains.map((item, index) => <button key={item[0]} type="button" className="radial-item" lang="kk" aria-pressed={index === selected} data-chain={index}
-        style={{ '--angle': `${-90 + index * 360 / sentenceChains.length}deg`, '--orbit': '34cqw' } as CSSProperties} onClick={() => show(index, 0)}>{item[0]}</button>)}
-      <button type="button" className="radial-center-btn" disabled={!chain} onClick={() => show(selected, (step + 1) % chain.length)}>
-        {!chain ? text('Сөзді таңда', 'Выберите слово') : step === chain.length - 1 ? text('Қайтадан', 'Сначала') : text('Келесі', 'Далее')}</button>
-    </div>
-    <p className="speech-pyramids-status" role="status">{text(...statuses[status])}</p>
-    <ol className="speech-pyramids-rows">{chain?.slice(0, step + 1).map((sentence, index) => {
-      const previous = (chain[index - 1] ?? '').split(' ');
-      return <li key={sentence}><button type="button" lang="kk" aria-label={sentence} className={speaking === index ? 'is-speaking' : undefined} onClick={() => void say(selected, index)}>
-        {sentence.split(' ').map(word => previous.includes(word) ? <span key={word}>{word}</span> : <mark key={word}>{word}</mark>)}</button></li>;
-    })}</ol>
+  const last = Boolean(chain) && step === chain.length - 1;
+  const words = (className: string) => sentenceChains.map((item, index) => <button key={item[0]} type="button" className={className} lang="kk" aria-pressed={index === selected} data-chain={index}
+    onClick={() => show(index, 0)}>{item[0]}</button>);
+  return <LessonScreen title={text('Сөйлемді өсір!', 'Собери предложение!')} note={text('Сөйлем құрау', 'Составляем предложения')} locale={locale} className="speech-pyramids"
+    numbered={false} index={chain && step} total={chain?.length} fitKey={`${selected}:${step}:${status}`}
+    sub={chain ? text('Жолды басып тыңда да, қайтала.', 'Нажми на строку, послушай и повтори.') : text('Бірінші сөзді таңда.', 'Выбери первое слово.')}
+    lead={<>{chain && <div className="learning-stages" role="group" aria-label={text('Сөйлемдерді таңдау', 'Выбор предложения')}>{words('')}</div>}
+      <p className="speech-pyramids-status" role="status">{text(...statuses[status])}</p></>}
+    foot={<ExerciseFoot locale={locale} tip={chain ? text('Жаңа сөз түспен белгіленген.', 'Новое слово выделено цветом.') : text('Әр қадамда бір сөз қосылады.', 'С каждым шагом добавляется слово.')}>
+      {speaking !== null && <button type="button" className="btn btn-secondary" onClick={stop}>{text('Тоқтату', 'Остановить')}</button>}
+      <button type="button" className="btn exercise-next speech-pyramids-next" disabled={!chain} onClick={() => show(selected, (step + 1) % chain.length)}>{last ? text('Қайтадан', 'Сначала') : text('Келесі', 'Дальше')}</button></ExerciseFoot>}>
+    {!chain ? <div className="exercise-answers" style={answerColumns(sentenceChains.length)} role="group" aria-label={text('Сөйлемдерді таңдау', 'Выбор предложения')}>{words('exercise-answer')}</div>
+      : <ol className="exercise-card speech-pyramids-rows">{chain.slice(0, step + 1).map((sentence, index) => {
+        const previous = (chain[index - 1] ?? '').split(' ');
+        return <li key={sentence}><button type="button" lang="kk" aria-label={sentence} className={speaking === index ? 'is-speaking' : undefined} onClick={() => void say(selected, index)}>
+          {sentence.split(' ').map(word => previous.includes(word) ? <span key={word}>{word}</span> : <mark key={word}>{word}</mark>)}</button></li>;
+      })}</ol>}
   </LessonScreen>;
 }

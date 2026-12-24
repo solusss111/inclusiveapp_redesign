@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type DragEvent } from 'react';
 import { sentenceCard } from '../cards/content';
 import type { SentenceSnapshot, SentenceStore } from '../cards/sentenceStore';
 import { playPracticeClick } from '../runtime/bridge';
+import { ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain } from '../exercise/ExerciseFrame';
 import { useNavigator } from '../navigation/navigationContext';
 
 export function SentenceBuilder({ snapshot, store }: { snapshot: SentenceSnapshot; store: SentenceStore }) {
@@ -37,33 +38,31 @@ export function SentenceBuilder({ snapshot, store }: { snapshot: SentenceSnapsho
       <span className="sb-card-emoji" aria-hidden="true">{item.emoji}</span><span className="sb-card-text">{item[locale]}</span>
     </button>;
   }
-  return <div ref={root} className="task-flex-container card-exercise sentence-builder" data-react-owned="true" data-i18n-managed="true" data-card-audio="true">
-    <div className="task-content-wrapper">
-      <div className="card-exercise-heading">
-        <h2>{text('🧩 Сөйлем құрастыру', '🧩 Составление предложения')}</h2>
-        <p>{text('Карталарды төменге сүйреп әкеліңіз немесе басыңыз!', 'Перетащите карточки вниз или нажмите на них!')}</p>
+  const title = text('Сөйлем құрастыру', 'Составление предложения');
+  return <div ref={root} className="exercise card-exercise sentence-builder" data-react-owned="true" data-i18n-managed="true" data-card-audio="true">
+    <ExerciseBar back={text('Артқа', 'Назад')} onBack={() => navigator.navigate('sentenceModuleScreen')} />
+    <ExerciseMain fitKey={[sentence.length, status, locale].join()}>
+      <div className="exercise-lead">
+        <ExerciseHead locale={locale} title={title} sub={text('Карталарды сөйлем алаңына сүйре немесе бас.', 'Перетащи карточки в поле предложения или нажми на них.')} />
+        <div className="exercise-card sb-sentence-panel">
+          <p id="sbSentenceLabel" className="exercise-answers-label">{text('Сөйлем алаңы', 'Поле предложения')}</p>
+          <div id="sbSentenceArea" role="group" aria-labelledby="sbSentenceLabel" onDrop={event => drop(event, true)} onDragOver={event => event.preventDefault()}>
+            {sentence.map(id => card(id, true))}
+          </div>
+          <p id="sbPlaybackStatus" className="learning-feedback" data-tone={status === 'audioError' ? 'error' : undefined} role="status">{status === 'playing' ? text('Тыңдаңыз…', 'Слушайте…') : status === 'audioError' ? text('Дыбыс жүктелмеді. Қайталап көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.') : ''}</p>
+        </div>
       </div>
-      <div className="sb-available-panel">
-        <h3 id="sbAvailableLabel">{text('Карталар:', 'Карточки:')}</h3>
+      <div className="exercise-choices">
+        <p id="sbAvailableLabel" className="exercise-answers-label">{text('Карталар', 'Карточки')}</p>
         <div id="sbAvailableCards" role="group" aria-labelledby="sbAvailableLabel" onDrop={event => drop(event, false)} onDragOver={event => event.preventDefault()}>
           {available.map(id => card(id, false))}
         </div>
       </div>
-      <div className="sb-sentence-panel">
-        <h3 id="sbSentenceLabel">{text('Сөйлем алаңы:', 'Поле предложения:')}</h3>
-        <div id="sbSentenceArea" role="group" aria-labelledby="sbSentenceLabel" onDrop={event => drop(event, true)} onDragOver={event => event.preventDefault()}>
-          {sentence.map(id => card(id, true))}
-        </div>
-        <p id="sbPlaybackStatus" role="status">{status === 'playing' ? text('Тыңдаңыз…', 'Слушайте…') : status === 'audioError' ? text('Дыбыс жүктелмеді. Қайталап көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.') : ''}</p>
-        <div className="sb-actions">
-          <button type="button" id="sbPlay" className="btn btn-success" disabled={!sentence.length}
-            onClick={() => { if (status === 'playing') store.stop(); else void store.play(); }}>
-            {status === 'playing' ? text('⏹ Тоқтату', '⏹ Остановить') : text('🔊 Оқу', '🔊 Читать')}
-          </button>
-          <button type="button" id="sbReset" className="btn btn-secondary" onClick={() => { store.reset(); setDragged(null); }}>{text('🔄 Қайталау', '🔄 Повторить')}</button>
-        </div>
-      </div>
-      <button type="button" className="btn btn-secondary card-exercise-back" onClick={() => navigator.navigate('sentenceModuleScreen')}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
-    </div>
+    </ExerciseMain>
+    <ExerciseFoot locale={locale} tip={sentence.length ? text('Сөзді басса, ол орнына қайтады.', 'Нажми на слово в предложении, и оно вернётся.') : text('Бірінші сөзді таңда.', 'Выбери первое слово.')}>
+      <button type="button" id="sbReset" className="btn btn-secondary" onClick={() => { store.reset(); setDragged(null); }}>{text('Тазарту', 'Очистить')}</button>
+      <button type="button" id="sbPlay" className="btn exercise-next" disabled={!sentence.length}
+        onClick={() => { if (status === 'playing') store.stop(); else void store.play(); }}>{status === 'playing' ? text('Тоқтату', 'Остановить') : text('Тыңдау', 'Послушать')}</button>
+    </ExerciseFoot>
   </div>;
 }

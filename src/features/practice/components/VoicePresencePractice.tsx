@@ -1,10 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { AnswerMark, AnswersLabel, ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, Verdict, type Result } from '../exercise/ExerciseFrame';
+import { answerColumns } from '../exercise/text';
 import { useNavigator } from '../navigation/navigationContext';
 import type { PresenceRuntime } from '../runtime/voicePresence';
 import { canAnswer, type PresenceSnapshot } from '../voicePresence/store';
 import { presenceCopy } from '../voicePresence/content';
 import '../voicePresence/voicePresence.css';
+
+const problems: (string | null)[] = ['unsupported', 'noVideo', 'noVoice', 'failed', 'cameraFailed', 'saveFailed'];
 
 function PresenceLesson({ runtime, state }: { runtime: PresenceRuntime; state: PresenceSnapshot }) {
   const { store, video, recorder } = runtime, copy = presenceCopy[state.locale], navigator = useNavigator();
@@ -21,41 +25,53 @@ function PresenceLesson({ runtime, state }: { runtime: PresenceRuntime; state: P
     const action = state.phase === 'complete' || state.answered ? 'continue' : 'play';
     root.current?.querySelector<HTMLButtonElement>(`[data-act="${action}"]:not([hidden])`)?.focus({ preventScroll: true });
   }, [state.phase, state.index, state.answered, state.ready, wrong]);
-  const step = state.phase === 'preview' ? copy.preview : state.phase === 'example' ? (state.index === 0 ? copy.exampleVoice : copy.exampleSilent)
-    : state.phase === 'question' ? `${state.index + 1} / 2 · ${copy.question}` : state.phase === 'complete' ? copy.complete : '';
-  const next = state.phase === 'complete' ? copy.restart : state.phase === 'preview' ? copy.confirm
-    : state.phase === 'example' ? (state.index === 0 ? copy.nextExample : copy.begin) : copy.next;
-  return <section ref={root} className="learning-wrap voice-presence" data-react-owned="true" data-i18n-managed="true" data-card-audio="true"
-    aria-labelledby="voicePresenceTitle" lang={state.locale}>
-    <button type="button" className="voice-back" data-act="back" data-destination="grade0SoundsMenu" onClick={() => navigator.navigate('grade0SoundsMenu')}>{copy.back}</button>
-    <h2 id="voicePresenceTitle">{copy.title}</h2>
-    <div className="voice-teacher" data-part="setup" hidden={state.phase !== 'setup' && state.phase !== 'preview'}>
-      <label htmlFor="voicePresenceFile">{copy.choose}</label>
-      <p id="voicePresenceGuide">{copy.guide}</p>
-      <input key={state.fileReset} id="voicePresenceFile" type="file" accept="video/*" aria-describedby="voicePresenceGuide"
-        disabled={state.capture !== 'idle'} onChange={event => void store.loadSource(event.currentTarget.files?.[0])} />
-      <div className="voice-controls">
-        <button type="button" data-act="record" hidden={state.capture !== 'idle' || !recorder.available()} onClick={() => void store.record()}>{copy.record}</button>
-        <button type="button" data-act="finishRecording" hidden={state.capture !== 'recording'} onClick={store.finishRecording}>{copy.finishRecording}</button>
-        <button type="button" data-act="cancelRecording" hidden={state.capture === 'idle'} onClick={store.cancelRecording}>{copy.cancelRecording}</button>
+  const { phase, index, locale } = state, question = phase === 'question', complete = phase === 'complete', guided = phase === 'example' || question;
+  const step = phase === 'preview' ? copy.preview : phase === 'example' ? (index === 0 ? copy.exampleVoice : copy.exampleSilent)
+    : question ? copy.question : complete ? copy.complete : '';
+  const next = complete ? copy.restart : phase === 'preview' ? copy.confirm : phase === 'example' ? (index === 0 ? copy.nextExample : copy.begin) : copy.next;
+  const result: Result = question ? state.answered ? 'correct' : wrong ? 'wrong' : undefined : undefined, open = canAnswer(state);
+  const showNext = complete || (state.watched && !state.playing && (!question || state.answered)), voiced = state.questions[index];
+  return <section ref={root} className="exercise voice-presence" data-result={result} data-react-owned="true" data-i18n-managed="true" data-card-audio="true"
+    aria-labelledby="voicePresenceTitle" lang={locale}>
+    <ExerciseBar back={locale === 'ru' ? 'Назад' : 'Артқа'} backLabel={copy.back} onBack={() => navigator.navigate('grade0SoundsMenu')} destination="grade0SoundsMenu"
+      index={guided ? index : undefined} total={guided ? 2 : undefined} />
+    <ExerciseMain fitKey={[phase, index, locale, state.message, state.ready, state.capture, Boolean(state.camera), result].join()}>
+      <div className="exercise-lead">
+        <ExerciseHead id="voicePresenceTitle" locale={locale} index={question ? index : undefined} result={result} title={copy.title} answer={(voiced ? copy.yes : copy.no).toLowerCase()} retry={copy.again} />
+        <p className="instruction" data-part="step" aria-live="polite" hidden={!step || Boolean(result)}>{step}</p>
+        <div className="exercise-card voice-teacher" data-part="setup" hidden={phase !== 'setup' && phase !== 'preview'}>
+          <label htmlFor="voicePresenceFile">{copy.choose}</label>
+          <p id="voicePresenceGuide">{copy.guide}</p>
+          <input key={state.fileReset} id="voicePresenceFile" type="file" accept="video/*" aria-describedby="voicePresenceGuide"
+            disabled={state.capture !== 'idle'} onChange={event => void store.loadSource(event.currentTarget.files?.[0])} />
+          <div className="voice-controls">
+            <button type="button" className="btn btn-secondary" data-act="record" hidden={state.capture !== 'idle' || !recorder.available()} onClick={() => void store.record()}>{copy.record}</button>
+            <button type="button" className="btn" data-act="finishRecording" hidden={state.capture !== 'recording'} onClick={store.finishRecording}>{copy.finishRecording}</button>
+            <button type="button" className="btn btn-secondary" data-act="cancelRecording" hidden={state.capture === 'idle'} onClick={store.cancelRecording}>{copy.cancelRecording}</button>
+          </div>
+          <video ref={cameraRef} data-part="camera" aria-label={copy.camera} muted playsInline hidden={!state.camera} />
+        </div>
+        <video ref={playerRef} data-part="video" aria-label={copy.video} preload="metadata" playsInline disablePictureInPicture hidden={!state.ready || complete} />
+        <p className="learning-feedback" data-part="feedback" data-message={state.message ?? ''} data-tone={problems.includes(state.message) ? 'error' : undefined} role="status">
+          <Verdict result={result}>{state.message ? copy[state.message] : ''}</Verdict></p>
       </div>
-      <video ref={cameraRef} data-part="camera" aria-label={copy.camera} muted playsInline hidden={!state.camera} />
-    </div>
-    <p className="voice-step" data-part="step" aria-live="polite">{step}</p>
-    <video ref={playerRef} data-part="video" aria-label={copy.video} preload="metadata" playsInline disablePictureInPicture hidden={!state.ready} />
-    <div className="voice-controls">
-      <button type="button" data-act="play" hidden={!state.ready || state.answered || state.phase === 'complete'} aria-pressed={state.playing}
+      <div className="exercise-choices" data-part="choices" hidden={!question}>
+        <AnswersLabel locale={locale} locked={!open && !result} result={result} />
+        <div className="exercise-answers" style={answerColumns(2)}>{([true, false] as const).map(choice => {
+          const tone = result === 'correct' ? choice === voiced ? result : undefined : result === 'wrong' && choice !== voiced ? result : undefined;
+          return <button key={String(choice)} type="button" className="exercise-answer" data-act={choice ? 'yes' : 'no'} data-tone={tone} disabled={!open} onClick={() => store.answer(choice)}>
+            <span className="exercise-picture" aria-hidden="true">{choice ? '🔊' : '🔇'}</span><span className="exercise-caption">{choice ? copy.yes : copy.no}</span><AnswerMark tone={tone} /></button>;
+        })}</div>
+      </div>
+    </ExerciseMain>
+    <ExerciseFoot locale={locale} result={result} locked={question && !open && !result} tip={question ? copy.lips : phase === 'setup' || phase === 'preview' ? copy.teacher : complete ? undefined : copy.lips}>
+      {state.saved === false && <button type="button" className="btn btn-secondary" data-act="save" onClick={store.saveResult}>{copy.retrySave}</button>}
+      <button type="button" className={`btn ${showNext ? 'btn-secondary' : 'exercise-next'}`} data-act="play" hidden={!state.ready || state.answered || complete} aria-pressed={state.playing}
         onClick={() => { if (state.playing) store.stop(); else void store.play(); }}>
-        {state.playing ? copy.stop : state.watched || wrong ? copy.replay : state.phase === 'preview' ? copy.previewPlay : copy.watch}
+        {state.playing ? copy.stop : state.watched || wrong ? copy.replay : phase === 'preview' ? copy.previewPlay : copy.watch}
       </button>
-      <button type="button" data-act="continue" hidden={!(state.phase === 'complete' || (state.watched && !state.playing && (state.phase !== 'question' || state.answered)))} onClick={store.next}>{next}</button>
-      {state.saved === false && <button type="button" data-act="save" onClick={store.saveResult}>{copy.retrySave}</button>}
-    </div>
-    <div className="voice-choices" data-part="choices" hidden={state.phase !== 'question'}>
-      <button type="button" data-act="yes" disabled={!canAnswer(state)} onClick={() => store.answer(true)}><span aria-hidden="true">🔊</span><span>{copy.yes}</span></button>
-      <button type="button" data-act="no" disabled={!canAnswer(state)} onClick={() => store.answer(false)}><span aria-hidden="true">🔇</span><span>{copy.no}</span></button>
-    </div>
-    <p className="voice-feedback" data-part="feedback" data-message={state.message ?? ''} role="status">{state.message ? copy[state.message] : ''}</p>
+      <button type="button" className="btn exercise-next" data-act="continue" hidden={!showNext} onClick={store.next}>{next}</button>
+    </ExerciseFoot>
   </section>;
 }
 

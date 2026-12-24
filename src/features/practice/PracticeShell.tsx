@@ -84,12 +84,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 <div id="grade0SpatialMatrixScreen" className={"screen" + (active === "grade0SpatialMatrixScreen" ? " active" : "")} data-card-screen="spatial" data-react-owned="true" data-i18n-managed="true">
 </div>
 <div id="g0DauyspTask1" className={"screen" + (active === "g0DauyspTask1" ? " active" : "")} data-i18n-managed="true">
-<div className="task-flex-container voice-mode-layout">
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper voice-mode-content" data-voice-mode-root="">
-</div>
-</div>
 </div>
 <section id="g0ArticulationLessons" className={"screen art-module-screen" + (active === "g0ArticulationLessons" ? " active" : "")} aria-labelledby="artModuleTitle" data-react-owned="true" data-i18n-managed="true">
 </section>
@@ -98,20 +92,8 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 <section id="g0AutumnStory" className={"screen art-module-screen" + (active === "g0AutumnStory" ? " active" : "")} aria-labelledby="artAutumnTitle" data-react-owned="true" data-i18n-managed="true">
 </section>
 <section id="g0DShakJattugu" className={"screen" + (active === "g0DShakJattugu" ? " active" : "")} aria-labelledby="vowelPracticeTitle">
-<div className="task-flex-container vowel-practice-layout">
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper vowel-content-wrapper" data-vowel-practice-root="" data-react-owned="true" data-i18n-managed="true">
-</div>
-</div>
 </section>
 <section id="g0DShakTapsyrma" className={"screen" + (active === "g0DShakTapsyrma" ? " active" : "")} aria-labelledby="vowelPracticeTitle">
-<div className="task-flex-container vowel-practice-layout">
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper vowel-content-wrapper" data-vowel-practice-root="" data-react-owned="true" data-i18n-managed="true">
-</div>
-</div>
 </section>
 <div id="g0TynysByTask" className={"screen" + (active === "g0TynysByTask" ? " active" : "")} data-reading-mode="split" data-react-owned="true" data-i18n-managed="true">
 </div>

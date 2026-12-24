@@ -1,31 +1,33 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { AnswerMark, AnswersLabel, ExerciseFoot, ResultButton, type Result } from '../exercise/ExerciseFrame';
+import { answerColumns } from '../exercise/text';
 import { shuffle } from '../learning/session';
 import type { Locale } from '../learning/content';
 import { LessonScreen } from './LessonScreen';
+import { effects } from './effects';
 import { localized } from './localized';
 import { mathExamples, tryAgain } from './mathTasks';
 
 const cards = (index: number) => shuffle([mathExamples[index].answer, ...mathExamples[index].wrong]);
-const effects = () => window as Window & { playSuccess?(): void; playError?(): void };
 interface Drag { value: number; x: number; y: number; width: number; height: number }
 
 /** «Математика мысалдары»: drag or press the card with the right answer. */
 export function MathExamples({ locale }: { locale: Locale }) {
   const text = localized(locale), total = mathExamples.length;
-  const [round, setRound] = useState(() => ({ index: 0, cards: cards(0), mistakes: 0, solved: false }));
+  const [round, setRound] = useState(() => ({ index: 0, cards: cards(0), mistakes: 0, solved: false, picked: undefined as number | undefined }));
   const [score, setScore] = useState(0), [drag, setDrag] = useState<Drag | null>(null), [over, setOver] = useState(false);
-  const slot = useRef<HTMLSpanElement>(null), next = useRef<HTMLButtonElement>(null), release = useRef<(() => void) | null>(null), suppressClick = useRef(false);
+  const slot = useRef<HTMLSpanElement>(null), release = useRef<(() => void) | null>(null), suppressClick = useRef(false);
   useEffect(() => () => release.current?.(), []);
-  useEffect(() => { if (round.solved) next.current?.focus({ preventScroll: true }); }, [round.solved]);
   const done = round.index === total, example = mathExamples[round.index];
-  function open(index: number) { setRound({ index, cards: index < total ? cards(index) : [], mistakes: 0, solved: false }); }
+  function open(index: number) { setRound({ index, cards: index < total ? cards(index) : [], mistakes: 0, solved: false, picked: undefined }); }
   function restart() { setScore(0); open(0); }
   function check(value: number) {
     if (done || round.solved) return;
-    if (value !== example.answer) { effects().playError?.(); setRound({ ...round, mistakes: round.mistakes + 1 }); return; }
+    if (value !== example.answer) { effects().playError?.(); setRound({ ...round, mistakes: round.mistakes + 1, picked: value }); return; }
     effects().playSuccess?.();
     if (!round.mistakes) setScore(score + 1);
-    setRound({ ...round, solved: true });
+    setRound({ ...round, solved: true, picked: value });
   }
   function insideSlot(event: PointerEvent) {
     const box = slot.current?.getBoundingClientRect(), gap = 24;
@@ -55,29 +57,29 @@ export function MathExamples({ locale }: { locale: Locale }) {
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
-  const message = round.solved ? (round.mistakes ? text('✅ Дұрыс! Енді дұрыс таптың.', '✅ Верно! Теперь всё правильно.') : text('✅ Дұрыс! Жарайсың! 🎉', '✅ Верно! Молодец! 🎉'))
-    : round.mistakes ? '❌ ' + text(...tryAgain[(round.mistakes - 1) % tryAgain.length])
-      : text('Дұрыс жауап карточкасын жолаққа сүйреңіз', 'Перетащите карточку с правильным ответом в окошко');
-  return <LessonScreen title={text('Математика мысалдары', 'Математические примеры')} icon="🧮" locale={locale} className="math-examples">
-    {!done && <p>{text('Карталарды жолаққа сүйреп әкеліңіз немесе басыңыз!', 'Перетащите карточку в окошко или нажмите на неё!')}</p>}
-    <div className="lesson-stats"><span>{done ? text('Аяқталды', 'Завершено') : `${text('Мысал', 'Пример')} ${round.index + 1} / ${total}`}</span>
-      <span>⭐ {text('Ұпай', 'Очки')}: {score}</span></div>
-    <progress className="lesson-progress" max={total} value={round.index + Number(round.solved)} aria-label={text('Ойын барысы', 'Ход упражнения')} />
-    {done ? <div className="lesson-done"><h3>🏆 {text('Тамаша жұмыс!', 'Отличная работа!')}</h3>
-      <p>{text('Бірден дұрыс жауап', 'Верно с первого раза')}: {score} / {total}</p>
-      <button type="button" className="btn btn-success" onClick={restart}>🔄 {text('Қайтадан бастау', 'Начать заново')}</button></div> : <>
-      <div className="math-cards" role="group" aria-label={text('Карталар', 'Карточки')}>{round.cards.map(value => <button key={value} type="button"
-        className={`math-card${drag?.value === value || (round.solved && value === example.answer) ? ' is-taken' : ''}`} disabled={round.solved} data-value={value}
-        onPointerDown={event => startDrag(event, value)}
-        onClick={() => { if (suppressClick.current) suppressClick.current = false; else check(value); }}>{value}</button>)}</div>
-      <p className="math-equation">{example.task} = <span ref={slot} key={round.mistakes}
-        className={`math-slot${over ? ' is-over' : ''}${round.solved ? ' is-correct' : round.mistakes ? ' is-wrong' : ''}`}>{round.solved ? example.answer : ''}</span></p>
-      <p className={`math-message${round.solved ? ' is-correct' : round.mistakes ? ' is-wrong' : ''}`} role="status">{message}</p>
-      <div className="lesson-actions">
-        <button type="button" className="btn btn-secondary" onClick={restart}>🔄 {text('Қайталау', 'Повторить')}</button>
-        {round.solved && <button ref={next} type="button" className="btn btn-success" onClick={() => open(round.index + 1)}>
-          {round.index < total - 1 ? text('Келесі мысал ➜', 'Следующий пример ➜') : text('Нәтижені көру ➜', 'Посмотреть результат ➜')}</button>}
-      </div></>}
-    {drag && <span className="math-card math-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y, width: drag.width, height: drag.height }}>{drag.value}</span>}
+  const note = text('Математика мысалдары', 'Математические примеры');
+  const stats = <p className="lesson-stats">⭐ {text('Ұпай', 'Очки')}: {score}</p>;
+  if (done) return <LessonScreen title={text('Тамаша жұмыс!', 'Отличная работа!')} note={note} locale={locale} className="math-examples" fitKey="done"
+    lead={<p className="lesson-done">{text('Бірден дұрыс жауап', 'Верно с первого раза')}: {score} / {total}</p>}
+    foot={<ExerciseFoot locale={locale} tip={text('Барлық мысал шығарылды.', 'Все примеры решены.')}>
+      <button type="button" className="btn exercise-next" onClick={restart}>{text('Қайтадан бастау', 'Начать заново')}</button></ExerciseFoot>} />;
+  const result: Result = round.solved ? 'correct' : round.picked === undefined ? undefined : 'wrong';
+  const retry = text(...tryAgain[Math.max(0, round.mistakes - 1) % tryAgain.length]);
+  return <LessonScreen title={text('Дұрыс жауапты тап!', 'Найди правильный ответ!')} sub={text('Карточканы бос орынға сүйре немесе оны бас.', 'Перетащи карточку в окошко или нажми на неё.')}
+    note={note} locale={locale} className="math-examples" index={round.index} total={total} result={result} fitKey={String(round.index)}
+    answer={`${example.task} = ${example.answer}`} retry={retry}
+    lead={<><p className="exercise-card math-equation"><span>{example.task} = </span><span ref={slot} key={round.mistakes}
+      className={`math-slot${over ? ' is-over' : ''}${round.solved ? ' is-correct' : ''}`}>{round.solved ? example.answer : ''}</span></p>
+      {stats}<p className="exercise-sr-only" role="status">{result === 'correct' ? text('Дұрыс!', 'Верно!') : result === 'wrong' ? retry : ''}</p></>}
+    foot={<ExerciseFoot locale={locale} result={result} tip={result === 'wrong' ? retry : text('Асықпай сана.', 'Считай не спеша.')}>
+      <ResultButton locale={locale} result={round.solved ? result : undefined} onNext={() => open(round.index + 1)} /></ExerciseFoot>}>
+    <AnswersLabel locale={locale} locked={false} result={result} />
+    <div className="exercise-answers math-cards" style={answerColumns(round.cards.length)} role="group" aria-label={text('Карталар', 'Карточки')}>{round.cards.map(value => {
+      const tone = round.picked !== value ? undefined : round.solved ? 'correct' : 'wrong';
+      return <button key={value} type="button" className={`exercise-answer math-card${drag?.value === value ? ' is-taken' : ''}`} data-plain="" data-short="" data-tone={tone}
+        disabled={round.solved} data-value={value} onPointerDown={event => startDrag(event, value)}
+        onClick={() => { if (suppressClick.current) suppressClick.current = false; else check(value); }}>{value}<AnswerMark tone={tone} /></button>;
+    })}</div>
+    {drag && createPortal(<span className="math-ghost" data-react-owned="true" data-i18n-managed="true" aria-hidden="true" style={{ left: drag.x, top: drag.y, width: drag.width, height: drag.height }}>{drag.value}</span>, document.body)}
   </LessonScreen>;
 }

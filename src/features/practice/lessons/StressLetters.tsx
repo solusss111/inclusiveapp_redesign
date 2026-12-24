@@ -1,10 +1,16 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { ExerciseFoot } from '../exercise/ExerciseFrame';
+import { answerColumns } from '../exercise/text';
 import type { Locale } from '../learning/content';
 import { LessonScreen } from './LessonScreen';
 import { localized } from './localized';
 import { stressTopics, type StressWord } from './stressWords';
 
 const all = stressTopics.flatMap(topic => topic.words);
+/** A page holds at most eight cards, so every page fits the screen. */
+const pageSize = 8;
+const pages = stressTopics.flatMap((topic, index) => Array.from({ length: Math.ceil(topic.words.length / pageSize) }, (_, part) =>
+  ({ topic: index, words: topic.words.slice(part * pageSize, (part + 1) * pageSize) })));
 const spelling = (word: StressWord) => word.before + word.stressed + word.after;
 function Word({ word }: { word: StressWord }) {
   // The length lets CSS fit the longest word into its card without measuring.
@@ -14,7 +20,7 @@ function Word({ word }: { word: StressWord }) {
 
 /** «Екпінді әріп»: picture cards that show where the stress falls, and a self-check without hints. */
 export function StressLetters({ locale }: { locale: Locale }) {
-  const [hidden, setHidden] = useState(false), [current, setCurrent] = useState<number | null>(null);
+  const [hidden, setHidden] = useState(false), [current, setCurrent] = useState<number | null>(null), [page, setPage] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null), text = localized(locale), open = current !== null;
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -22,18 +28,18 @@ export function StressLetters({ locale }: { locale: Locale }) {
     if (!open && element.open) element.close();
   }, [open]);
   const move = (step: number) => setCurrent(value => value === null ? value : (value + step + all.length) % all.length);
-  const word = open ? all[current] : null;
-  return <LessonScreen title={text('Екпінді әріпті біл!', 'Узнай ударную букву!')} icon="🔠" locale={locale} back="sentenceModuleScreen">
-    <p className="stress-rule"><Word word={all[0]} /><span>{text('Түсті әріп — екпінді әріп. Қазақ тілінде екпін көбіне соңғы буынға түседі.',
-      'Цветная буква — ударная. В казахском языке ударение чаще всего падает на последний слог.')}</span></p>
-    <button type="button" className="btn btn-secondary" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>
-      {hidden ? text('Түсті әріптерді көрсету', 'Показать цветные буквы') : text('Өзіңді тексер: әріптерді жасыру', 'Проверь себя: скрыть буквы')}</button>
-    <p role="status">{hidden && text('Алдымен екпінді әріпті ойша тап, содан кейін сөзді басып тексер!', 'Сначала найди ударную букву сам, затем нажми на слово и проверь!')}</p>
-    <div className={hidden ? 'stress-hidden' : undefined}>{stressTopics.map(topic => <section key={topic.icon}>
-      <h3><span aria-hidden="true">{topic.icon} </span>{topic.labels[locale === 'ru' ? 1 : 0]} <small>· {topic.words.length} {text('сөз', 'слов')}</small></h3>
-      <div className="stress-grid">{topic.words.map(item => <button key={spelling(item)} type="button" className="stress-card" aria-label={spelling(item)}
-        onClick={() => setCurrent(all.indexOf(item))}><span className="stress-picture" aria-hidden="true">{item.picture}</span><Word word={item} /></button>)}</div>
-    </section>)}</div>
+  const word = open ? all[current] : null, { topic, words } = pages[page], last = page === pages.length - 1;
+  return <LessonScreen title={text('Екпінді әріпті біл!', 'Узнай ударную букву!')} locale={locale} back="sentenceModuleScreen" className="stress-letters"
+    note={text('Екпін', 'Ударение')} numbered={false} index={page} total={pages.length} fitKey={`${page}${hidden}`}
+    sub={hidden ? text('Екпінді әріпті ойша тап, содан кейін сөзді басып тексер.', 'Найди ударную букву сам, затем нажми на слово и проверь.')
+      : text('Түсті әріп — екпінді әріп. Екпін көбіне соңғы буынға түседі.', 'Цветная буква — ударная. Ударение чаще всего падает на последний слог.')}
+    lead={<div className="learning-stages" role="group" aria-label={text('Тақырыптар', 'Темы')}>{stressTopics.map((item, index) => <button key={item.icon} type="button" aria-pressed={topic === index}
+      onClick={() => setPage(pages.findIndex(value => value.topic === index))}>{item.labels[locale === 'ru' ? 1 : 0]}</button>)}</div>}
+    foot={<ExerciseFoot locale={locale} tip={text('Карточканы басса, сөз үлкейеді.', 'Нажми на карточку, и слово станет большим.')}>
+      <button type="button" className="btn btn-secondary stress-toggle" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>{hidden ? text('Әріптерді көрсету', 'Показать буквы') : text('Әріптерді жасыру', 'Скрыть буквы')}</button>
+      <button type="button" className="btn exercise-next" onClick={() => setPage(last ? 0 : page + 1)}>{last ? text('Басынан', 'Сначала') : text('Келесі', 'Дальше')}</button></ExerciseFoot>}>
+    <div className={`exercise-answers stress-grid${hidden ? ' stress-hidden' : ''}`} style={answerColumns(words.length)}>{words.map(item => <button key={spelling(item)} type="button" className="exercise-answer stress-card" aria-label={spelling(item)}
+      onClick={() => setCurrent(all.indexOf(item))}><span className="exercise-picture" aria-hidden="true">{item.picture}</span><Word word={item} /></button>)}</div>
     <dialog ref={dialog} className="stress-dialog" aria-label={word ? spelling(word) : undefined} onClose={() => setCurrent(null)}
       onClick={event => { if (event.target === event.currentTarget) setCurrent(null); }}
       onKeyDown={event => { if (event.key === 'ArrowLeft') move(-1); if (event.key === 'ArrowRight') move(1); }}>

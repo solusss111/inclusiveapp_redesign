@@ -1,49 +1,26 @@
-/* Sentence Builder */
-.sb-card {
-  background: var(--sv-surface);
-  border: 3px solid var(--sv-line-strong);
-  border-radius: 12px;
-  padding: clamp(5px, 1vw, 10px) clamp(8px, 1.5vw, 15px);
-  font-weight: bold;
-  color: var(--sv-ink);
-  cursor: grab;
-  user-select: none;
-  box-shadow: 0 3px 0 var(--sv-line);
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(2px, 0.5vw, 6px);
-  min-width: clamp(60px, 7vw, 90px);
-  flex: 1 1 auto;
-  max-width: 120px;
-}
-
-.sb-card:active {
-  cursor: grabbing;
-  transform: scale(0.95);
-}
-
-.sb-card:hover {
-  border-color: var(--sv-wave);
-  box-shadow: 0 5px 0 var(--sv-line);
-  transform: translateY(-3px);
-}
-
-.sb-card-inserted {
-  animation: sbPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes sbPopIn {
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
+/* Sentence Builder: parts that the exercise frame (exercise/exercise.css) does not have. */
+html body:not(#sv-a):not(#sv-b) {
+  & .exercise .sb-sentence-panel { padding: 12px 16px; }
+  & .exercise .sb-sentence-panel .exercise-answers-label { margin: 0; }
+  & #sbPlaybackStatus:empty { display: none; }
+  & #sbSentenceArea { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: clamp(64px, 18cqh, 104px); box-sizing: border-box; padding: 8px; border: 3px dashed var(--sv-wave); border-radius: 20px; background: var(--sv-wave-soft); }
+  & #sbAvailableCards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; min-height: 64px; }
+  & .exercise button.sb-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: clamp(64px, 17cqh, 116px); padding: 6px; border: 2px solid var(--sv-line); border-radius: 20px; background: var(--sv-surface); color: var(--sv-ink); cursor: grab; user-select: none; font: 700 1.25rem/1.25 var(--sv-font-text); }
+  & .exercise button.sb-card:hover { border-color: var(--sv-wave); }
+  & .exercise button.sb-card.sb-card-inserted { flex-direction: row; min-height: 52px; padding: 6px 14px; border-radius: 16px; font-size: 1.375rem; }
+  & .exercise button.sb-card.card-dragging { opacity: .4; }
+  & .sb-card-emoji { font-size: clamp(1.625rem, 7cqh, 2.75rem); line-height: 1.15; }
+  & .sb-card-inserted .sb-card-emoji { font-size: 1.5rem; }
+  & .sb-card-text { max-width: 100%; overflow-wrap: break-word; }
+  @media (max-width: 640px) {
+    & #sbAvailableCards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    & .exercise button.sb-card { font-size: 1.0625rem; }
+    & .exercise button.sb-card.sb-card-inserted { gap: 6px; padding: 4px 10px; font-size: 1.125rem; }
   }
-
-  100% {
-    transform: scale(1);
-    opacity: 1;
+  @media (max-height: 560px) and (min-width: 560px) {
+    & #sbAvailableCards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    & .exercise button.sb-card { min-height: 60px; font-size: 1.0625rem; }
+    & .exercise .sb-sentence-panel .exercise-answers-label { display: none; }
   }
 }
 
@@ -144,20 +121,7 @@
 .card-exercise-heading p { color: var(--sv-ink-soft); font-size: clamp(16px, 2.5vw, 22px); margin: 10px 0; }
 .card-exercise h3 { color: inherit; margin: 0 0 12px; font-size: clamp(20px, 3vw, 24px); }
 .card-exercise .card-exercise-back { position: static; align-self: flex-start; margin-top: 20px; font-size: 20px; }
-.sb-available-panel, .sb-sentence-panel { border-radius: 20px; padding: clamp(10px, 1.5vw, 20px); }
-.sb-available-panel { border: 3px dashed var(--sv-line-strong); min-height: 100px; margin-bottom: 20px; }
-.sb-sentence-panel { background: transparent; border: 4px solid var(--sv-line); display: flex; flex-direction: column; min-height: 150px; }
-#sbAvailableCards, #sbSentenceArea { display: flex; gap: clamp(8px, 1vw, 15px); flex-wrap: wrap; align-items: center; min-height: 70px; }
-#sbSentenceArea { flex: 1; align-content: flex-start; padding: clamp(8px, 1vw, 15px); min-height: 120px; border-radius: 15px; background: var(--sv-paper); box-shadow: inset 0 0 0 2px var(--sv-line); }
-.sb-card { font-family: inherit; }
-.sb-card-emoji { font-size: clamp(24px, 3.5vw, 36px); line-height: 1.1; }
-.sb-card-text { font-size: clamp(12px, 1.8vw, 20px); text-align: center; overflow-wrap: anywhere; line-height: 1.2; width: 100%; }
-.sb-card:focus-visible { outline: 3px solid var(--sv-wave); outline-offset: 2px; }
 .card-dragging { opacity: .4; }
-#sbPlaybackStatus { min-height: 1.4em; text-align: center; }
-.sb-actions { display: flex; justify-content: center; gap: clamp(12px, 3vw, 30px); margin-top: 16px; flex-wrap: wrap; }
-.sb-actions .btn { font-size: clamp(18px, 3vw, 24px); padding: 15px clamp(16px, 4vw, 40px); border-radius: 999px; }
-.sb-actions #sbReset { background: transparent; color: var(--sv-ink); border: 2px solid var(--sv-line); box-shadow: none; }
 .card-exercise button:disabled { opacity: .55; cursor: default; }
 .spatial-matrix .task-content-wrapper { align-items: center; }
 #grade0SpatialMatrixScreen .spatial-scroll { width: 100%; max-width: 800px; box-sizing: border-box; border-radius: 20px; padding: 4px; margin-bottom: 15px; overflow-x: auto; border: 1px solid var(--sv-line); }
@@ -177,6 +141,6 @@
 .spatial-drag-ghost img { max-width: 100%; min-height: 0; flex: 1; object-fit: contain; }
 body.theme-dark .card-exercise .spatial-header { color: var(--sv-ink); }
 @media (prefers-reduced-motion: reduce) {
-  .sb-card, .spatial-card, .spatial-audio-trigger { transition: none; animation: none !important; }
+  .spatial-card, .spatial-audio-trigger { transition: none; animation: none !important; }
 }
 

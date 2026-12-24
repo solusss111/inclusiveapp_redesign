@@ -2,16 +2,18 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom';
 import { findVerbCard, pagePictograms, rounds, sheets, verbCards, type Pictogram, type VerbCard } from '../verbs/content';
 import { canPlace, type VerbSnapshot, type VerbStore } from '../verbs/store';
+import { AnswerMark, ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, Verdict, type Result } from '../exercise/ExerciseFrame';
+import { answerColumns } from '../exercise/text';
 import { useNavigator } from '../navigation/navigationContext';
 import { playPracticeClick } from '../runtime/bridge';
 import '../verbs/verbs.css';
 
 function VerbArt({ item, className }: { item: Pictogram | VerbCard; className: string }) {
-  if ('src' in item) return <div className={className}><img className="verb-direct-image" src={item.src} alt="" draggable={false} /></div>;
+  if ('src' in item) return <span className={className}><img className="verb-direct-image" src={item.src} alt="" draggable={false} /></span>;
   const sheet = sheets[item.sheet];
-  return <div className={className}><div className="verb-sheet-crop" style={{ aspectRatio: `${item.w} / ${item.h}` }}>
+  return <span className={className}><span className="verb-sheet-crop" style={{ aspectRatio: `${item.w} / ${item.h}` }}>
     <img src={sheet.src} alt="" draggable={false} style={{ width: `${sheet.width / item.w * 100}%`, height: `${sheet.height / item.h * 100}%`, left: `${-item.x / item.w * 100}%`, top: `${-item.y / item.h * 100}%` }} />
-  </div></div>;
+  </span></span>;
 }
 
 function VerbScreen({ store, snapshot }: { store: VerbStore; snapshot: VerbSnapshot }) {
@@ -33,13 +35,13 @@ function VerbScreen({ store, snapshot }: { store: VerbStore; snapshot: VerbSnaps
     interrupted: text('Тыңдау тоқтатылды. Қайта тыңдауға болады.', 'Прослушивание остановлено. Можно повторить.'),
   }[snapshot.buttonsStatus];
   const roundMessage = {
-    idle: text('Алдымен Ойнау батырмасын басып, дыбысты тыңдаңыз.', 'Сначала нажмите кнопку «Играть» и послушайте звук.'),
+    idle: text('Алдымен сөйлемді тыңдаңыз.', 'Сначала послушайте предложение.'),
     listening: `${text('Тыңдаңыз:', 'Слушайте:')} ${prompt}`,
     ready: text('Енді карточкаларды дұрыс ретпен қойыңыз.', 'Теперь поставьте карточки в правильном порядке.'),
     wrong: text('Қате', 'Ошибка'),
     correct: text('Дұрыс! Керемет орналастырдыңыз.', 'Правильно! Отлично расположили.'),
-    audioError: text('Дыбыс жүктелмеді. Ойнау батырмасын қайта басыңыз.', 'Звук не загрузился. Нажмите «Играть» ещё раз.'),
-    interrupted: text('Үлгіні қайта тыңдаңыз. Ойнау батырмасын басыңыз.', 'Послушайте образец ещё раз. Нажмите «Играть».'),
+    audioError: text('Дыбыс жүктелмеді. Қайталап көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.'),
+    interrupted: text('Үлгіні қайта тыңдаңыз.', 'Послушайте образец ещё раз.'),
   }[roundStatus];
   // The end of the sentence must not drop a card that is being dragged.
   useEffect(() => { setDragging(null); setHovered(null); }, [locale, pane, locked, snapshot.grade, snapshot.learner]);
@@ -52,7 +54,7 @@ function VerbScreen({ store, snapshot }: { store: VerbStore; snapshot: VerbSnaps
   useLayoutEffect(() => {
     if (focusSlot.current === null) return;
     if (canPlace(roundStatus)) root.current?.querySelector<HTMLButtonElement>(`[data-slot-index="${focusSlot.current}"]`)?.focus({ preventScroll: true });
-    if (roundStatus === 'wrong') root.current?.querySelector<HTMLButtonElement>('#g2VerbStartDragBtn')?.focus({ preventScroll: true });
+    if (roundStatus === 'wrong' || roundStatus === 'correct') root.current?.querySelector<HTMLButtonElement>('#g2VerbStartDragBtn')?.focus({ preventScroll: true });
     focusSlot.current = null;
   }, [slots, roundStatus]);
   /** A press already has its sound; only a dropped card needs one here. */
@@ -66,87 +68,66 @@ function VerbScreen({ store, snapshot }: { store: VerbStore; snapshot: VerbSnaps
     if (next === null) return;
     event.preventDefault(); store.switchPane(next ? 'drag' : 'buttons'); tabs.current[next]?.focus();
   }
-  return <div ref={root} className="task-flex-container verb-exercise" data-react-owned="true" data-i18n-managed="true" data-card-audio="true">
-    <div className="task-content-wrapper">
-      <div className="verb-module-shell">
-        <div className="verb-module-header">
-          <div>
-            <div className="verb-badge">{text('1-деңгей', '1 уровень')}</div>
-            <h2>{text('Етістік', 'Глагол')}</h2>
-            <p>{text('Суретке басып тыңдаймыз және карточкаларды дұрыс ретке қоямыз.', 'Нажимаем на картинку, слушаем и ставим карточки в правильном порядке.')}</p>
-          </div>
-          <div className="verb-task-switcher" role="tablist" aria-label={text('Тапсырмалар', 'Задания')}>
-            {(['buttons', 'drag'] as const).map((value, index) => <button key={value} type="button" role="tab"
-              id={index ? 'g2VerbTabDrag' : 'g2VerbTabButtons'} ref={button => { tabs.current[index] = button; }}
-              className={`verb-tab-btn${pane === value ? ' active' : ''}`} aria-selected={pane === value} tabIndex={pane === value ? 0 : -1}
-              aria-controls={index ? 'g2VerbPaneDrag' : 'g2VerbPaneButtons'} onKeyDown={event => changeTab(event, index)}
-              onClick={() => store.switchPane(value)}>{text(`${index + 1}-тапсырма`, `${index + 1}-задание`)}</button>)}
-          </div>
+  const arranging = pane === 'drag', result: Result = arranging && (roundStatus === 'correct' || roundStatus === 'wrong') ? roundStatus : undefined;
+  const listening = text('Тоқтату', 'Остановить');
+  return <div ref={root} className="exercise verb-exercise" data-result={result} data-react-owned="true" data-i18n-managed="true" data-card-audio="true">
+    <ExerciseBar back={text('Артқа', 'Назад')} note={text('1-деңгей', '1 уровень')} onBack={() => navigator.navigate('sentenceModuleScreen')}
+      index={arranging ? roundIndex ?? 0 : page} total={arranging ? rounds.length : 2} countId={arranging ? 'g2VerbRoundBadge' : 'g2VerbPageBadge'} />
+    <ExerciseMain fitKey={[pane, page, locale, roundStatus, snapshot.buttonsStatus, activeCard, slots].join()}>
+      <div className="exercise-lead">
+        <ExerciseHead locale={locale} index={result && (roundIndex ?? 0)} result={result} title={text('Етістік', 'Глагол')} answer={prompt} retry={result && text('Сөйлемді қайта тыңдап, карточкаларды басқаша қой.', 'Послушай предложение ещё раз и поставь карточки иначе.')} />
+        <div className="learning-stages verb-task-switcher" role="tablist" aria-label={text('Тапсырмалар', 'Задания')}>
+          {(['buttons', 'drag'] as const).map((value, index) => <button key={value} type="button" role="tab"
+            id={index ? 'g2VerbTabDrag' : 'g2VerbTabButtons'} ref={button => { tabs.current[index] = button; }}
+            aria-selected={pane === value} tabIndex={pane === value ? 0 : -1}
+            aria-controls={index ? 'g2VerbPaneDrag' : 'g2VerbPaneButtons'} onKeyDown={event => changeTab(event, index)}
+            onClick={() => store.switchPane(value)}>{text(`${index + 1}-тапсырма`, `${index + 1}-задание`)}</button>)}
         </div>
-        <div id="g2VerbPaneButtons" className="verb-pane" role="tabpanel" aria-labelledby="g2VerbTabButtons" hidden={pane !== 'buttons'}>
-          <div className="verb-toolbar">
-            <div id="g2VerbButtonsStatus" role="status" className={`verb-status${snapshot.buttonsStatus === 'audioError' ? ' error' : snapshot.buttonsStatus === 'finished' ? ' success' : ''}`}>{buttonStatus}</div>
-            <div className="verb-action-group">
-              <span id="g2VerbPageBadge" className="verb-round-badge">{page + 1} / 2</span>
-              <button id="g2VerbPlayPageBtn" className="btn btn-primary" type="button" onClick={() => { if (playing) store.stop(); else void store.playCards(); }}>
-                {playing ? text('⏹ Тоқтату', '⏹ Остановить') : text('Ойнау', 'Играть')}
-              </button>
-              <button id="g2VerbNextPageBtn" className="btn btn-secondary" type="button" onClick={() => store.nextPage()}>{text('Келесі', 'Далее')}</button>
-            </div>
-          </div>
-          <div id="g2VerbButtonGrid" className="verb-card-grid">{items.map(item => <button key={item.id} type="button" data-verb-card-id={item.id}
-            className={`verb-picto-card${activeCard === item.id ? ' speaking' : ''}`} aria-label={item.label[locale]}
-            onClick={() => void store.playCards(item.id)}>
-            <VerbArt item={item} className="verb-picto-frame" />
-            <div className="verb-card-meta"><div className="verb-card-title">{item.label[locale]}</div><div className="verb-card-badge">{text('Тыңдау', 'Слушать')}</div></div>
-          </button>)}</div>
-        </div>
-        <div id="g2VerbPaneDrag" className="verb-pane" role="tabpanel" aria-labelledby="g2VerbTabDrag" hidden={pane !== 'drag'}>
-          <div className="verb-toolbar">
-            <div id="g2VerbDragStatus" role="status" className={`verb-status${['wrong', 'audioError'].includes(roundStatus) ? ' error' : roundStatus === 'correct' ? ' success' : ''}`}>{roundMessage}</div>
-            <div className="verb-action-group">
-              <span id="g2VerbRoundBadge" className="verb-round-badge">{(roundIndex ?? 0) + 1} / {rounds.length}</span>
-              <button id="g2VerbStartDragBtn" className="btn btn-primary" type="button" onClick={() => { if (playing) store.stop(); else void store.startRound(); }}>
-                {playing ? text('⏹ Тоқтату', '⏹ Остановить') : roundStatus === 'correct' ? text('Келесі', 'Далее') : text('Ойнау', 'Играть')}
-              </button>
-            </div>
-          </div>
-          <div id="g2VerbDropGrid" className={`verb-drop-grid${roundStatus === 'wrong' ? ' verb-shake' : ''}`}>{slots.map((id, index) => {
-            const item = id ? findVerbCard(id)! : null;
-            const label = text(`${index + 1}-сөз`, `${index + 1}-е слово`);
-            return <button type="button" key={index} data-slot-index={index} disabled={locked}
-              className={`verb-drop-slot${hovered === index && !locked ? ' hovered' : ''}`}
-              aria-label={item ? `${label}: ${item.label[locale]}. ${locked ? text('Дайын', 'Готово') : text('Алып тастау', 'Убрать')}` : label}
-              onClick={() => {
-                if (item) store.remove(index);
-                else if (selected) place(selected, index);
-              }}
-              onDragOver={event => { if (!locked) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setHovered(index); } }}
-              onDragLeave={() => setHovered(null)} onDrop={event => {
-                event.preventDefault(); const value = event.dataTransfer.getData('text/plain');
-                if (value.startsWith('verb:')) place(value.slice(5), index, true); else { setDragging(null); setHovered(null); }
-              }}>
-              <span className="verb-drop-slot-label">{index + 1}</span>
-              {item ? <div className="verb-drop-card" data-verb-placed-id={item.id}>
-                <VerbArt item={item} className="verb-drop-frame" />
-                <div className="verb-card-meta"><div className="verb-card-title">{item.label[locale]}</div><div className="verb-card-badge">{locked ? text('Дайын', 'Готово') : text('Алып тастау', 'Убрать')}</div></div>
-              </div> : <span className="verb-slot-placeholder">{label}</span>}
-            </button>;
-          })}</div>
-          <div id="g2VerbBankGrid" className="verb-bank-grid">{verbCards.filter(item => !slots.includes(item.id)).map(item => <button key={item.id} type="button"
-            data-verb-bank-id={item.id} aria-label={item.label[locale]} aria-pressed={selected === item.id} disabled={locked} draggable={!locked}
-            className={`verb-bank-card${locked ? ' locked' : ''}${selected === item.id ? ' selected' : ''}${dragging === item.id ? ' dragging' : ''}`}
-            onClick={() => store.select(item.id)}
-            onDragStart={event => { event.dataTransfer.setData('text/plain', `verb:${item.id}`); event.dataTransfer.effectAllowed = 'move'; setDragging(item.id); }}
-            onDragEnd={() => { setDragging(null); setHovered(null); }}>
-            <VerbArt item={item} className="verb-bank-frame" />
-            <div className="verb-card-meta"><div className="verb-card-title">{item.label[locale]}</div><div className="verb-card-badge">{locked ? text('Құлыптаулы', 'Закрыто') : text('Таңдау', 'Выбрать')}</div></div>
-            {locked && <span className="verb-bank-lock" aria-hidden="true">🔒</span>}
-          </button>)}</div>
-        </div>
+        {arranging ? <p id="g2VerbDragStatus" role="status" className="learning-feedback" data-tone={roundStatus === 'audioError' ? 'error' : undefined}><Verdict result={result}>{roundMessage}</Verdict></p>
+          : <p id="g2VerbButtonsStatus" role="status" className="learning-feedback" data-tone={snapshot.buttonsStatus === 'audioError' ? 'error' : undefined}>{buttonStatus}</p>}
       </div>
-      <button className="btn btn-secondary verb-back" type="button" onClick={() => navigator.navigate('sentenceModuleScreen')}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
-    </div>
+      <div id="g2VerbPaneButtons" className="exercise-choices" role="tabpanel" aria-labelledby="g2VerbTabButtons" hidden={arranging}>
+        <div id="g2VerbButtonGrid" className="exercise-answers verb-card-grid" style={answerColumns(items.length)}>{items.map(item => <button key={item.id} type="button" data-verb-card-id={item.id}
+          className={`exercise-answer verb-picto-card${activeCard === item.id ? ' speaking' : ''}`} aria-label={item.label[locale]} onClick={() => void store.playCards(item.id)}>
+          <VerbArt item={item} className="verb-frame" /><span className="exercise-caption">{item.label[locale]}</span>
+        </button>)}</div>
+      </div>
+      <div id="g2VerbPaneDrag" className="exercise-choices" role="tabpanel" aria-labelledby="g2VerbTabDrag" hidden={!arranging}>
+        <div id="g2VerbDropGrid" className="verb-drop-grid">{slots.map((id, index) => {
+          const item = id ? findVerbCard(id)! : null;
+          const label = text(`${index + 1}-сөз`, `${index + 1}-е слово`);
+          return <button type="button" key={index} data-slot-index={index} disabled={locked} data-tone={result === 'correct' ? result : undefined}
+            className={`verb-drop-slot${hovered === index && !locked ? ' hovered' : ''}${item ? ' is-filled' : ''}`}
+            aria-label={item ? `${label}: ${item.label[locale]}. ${locked ? text('Дайын', 'Готово') : text('Алып тастау', 'Убрать')}` : label}
+            onClick={() => {
+              if (item) store.remove(index);
+              else if (selected) place(selected, index);
+            }}
+            onDragOver={event => { if (!locked) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setHovered(index); } }}
+            onDragLeave={() => setHovered(null)} onDrop={event => {
+              event.preventDefault(); const value = event.dataTransfer.getData('text/plain');
+              if (value.startsWith('verb:')) place(value.slice(5), index, true); else { setDragging(null); setHovered(null); }
+            }}>
+            {item ? <span className="verb-drop-card" data-verb-placed-id={item.id}><VerbArt item={item} className="verb-frame" /><span className="exercise-caption">{item.label[locale]}</span></span>
+              : <span className="verb-slot-placeholder">{label}</span>}
+            <AnswerMark tone={result === 'correct' ? result : undefined} />
+          </button>;
+        })}</div>
+        <div id="g2VerbBankGrid" className="verb-bank-grid">{verbCards.filter(item => !slots.includes(item.id)).map(item => <button key={item.id} type="button"
+          data-verb-bank-id={item.id} aria-label={item.label[locale]} aria-pressed={selected === item.id} disabled={locked} draggable={!locked}
+          className={`verb-bank-card${dragging === item.id ? ' dragging' : ''}`} onClick={() => store.select(item.id)}
+          onDragStart={event => { event.dataTransfer.setData('text/plain', `verb:${item.id}`); event.dataTransfer.effectAllowed = 'move'; setDragging(item.id); }}
+          onDragEnd={() => { setDragging(null); setHovered(null); }}>
+          <VerbArt item={item} className="verb-frame" /><span className="exercise-caption">{item.label[locale]}</span>
+        </button>)}</div>
+      </div>
+    </ExerciseMain>
+    {arranging ? <ExerciseFoot locale={locale} result={result} locked={locked && !result} tip={locked ? undefined : text('Карточканы таңда, сосын орнын бас.', 'Выбери карточку, затем нажми на её место.')}>
+      <button id="g2VerbStartDragBtn" className="btn exercise-next" type="button" onClick={() => { if (playing) store.stop(); else void store.startRound(); }}>
+        {playing ? listening : result === 'correct' ? text('Келесі', 'Дальше') : result === 'wrong' ? text('Қайталап көр', 'Попробовать ещё') : text('Тыңдау', 'Послушать')}</button></ExerciseFoot>
+      : <ExerciseFoot locale={locale} tip={text('Сөзді тыңдап, қайтала.', 'Послушай слово и повтори.')}>
+        <button id="g2VerbPlayPageBtn" className="btn btn-secondary" type="button" onClick={() => { if (playing) store.stop(); else void store.playCards(); }}>{playing ? listening : text('Барлығын тыңдау', 'Послушать все')}</button>
+        <button id="g2VerbNextPageBtn" className="btn exercise-next" type="button" onClick={() => store.nextPage()}>{text('Келесі', 'Дальше')}</button></ExerciseFoot>}
   </div>;
 }
 

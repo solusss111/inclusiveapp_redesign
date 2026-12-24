@@ -46,7 +46,7 @@ test('React owns the three modes, retains the alphabet and supports keyboard pla
     await choose(page, mode.id); await expect(root(page).locator('.dv-modes [aria-pressed="true"]')).toHaveAttribute('data-mode', mode.id);
     await expect(root(page)).toHaveAttribute('data-react-owned', 'true');
     await expect(page.locator(`#${screen} [onclick]`)).toHaveCount(0);
-    await expect(page.locator(`#${screen} .alippe-header-button`)).toBeVisible();
+    await expect(page.locator(`#${screen} .exercise-tools summary`)).toBeVisible();
     await expect(root(page).locator('.dv-card')).toHaveCount(4);
     await card(page, 'bear').focus(); await page.keyboard.press('Enter');
     await realSound(page, `${mode.folder}/Топ-топ ${mode.suffix}.mp4`);
@@ -54,7 +54,7 @@ test('React owns the three modes, retains the alphabet and supports keyboard pla
     await page.keyboard.press('Space'); await silent(page);
     await expect(card(page, 'bear')).toHaveAttribute('aria-pressed', 'false');
   }
-  await root(page).locator('.dv-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+  await root(page).locator('.exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   await expect(root(page)).toHaveCount(0);
   expect(await page.evaluate(() => ['dvCards', 'dvPlayCard', 'dvRenderAll', 'dvCurrentAudio'].some(key => key in window))).toBe(false);
   expect(errors).toEqual([]);
@@ -114,12 +114,11 @@ test('the alphabet interrupts a card and labels survive repeated language change
   await page.setViewportSize({ width: 1440, height: 900 }); const { errors } = await prepare(page); await navigate(page, screen); await choose(page, 'zhay');
   for (const locale of ['kk', 'ru', 'kk', 'ru'] as const) {
     await page.locator(`#top-lang-btn-${locale}`).click();
-    await expect(root(page).locator('h2')).toHaveText(locale === 'kk' ? '🎙️ Дауыстап, жай, сыбырлап' : '🎙️ Громко, обычно, шёпотом');
-    await expect(root(page).locator('.dv-badge').first()).toHaveText(locale === 'kk' ? 'ЖАЙ 🗣️' : 'ОБЫЧНО 🗣️');
-    await expect(root(page).locator('.dv-hint').first()).toHaveText(locale === 'kk' ? '🗣️ Жай айт!' : '🗣️ Говори обычным голосом!');
+    await expect(root(page).locator('h2')).toHaveText(locale === 'kk' ? 'Дауыстап, жай, сыбырлап' : 'Громко, обычно, шёпотом');
+    await expect(root(page).locator('.exercise-tip')).toContainText(locale === 'kk' ? 'Жай айт' : 'обычным голосом');
   }
   await card(page, 'bear').click(); await realSound(page, 'normal/Топ-топ жай.mp4');
-  await page.locator('#g0DauyspTask1 .alippe-item').first().click(); await silent(page);
+  await page.locator('#g0DauyspTask1 .exercise-tools summary').click(); await page.locator('#g0DauyspTask1 .alippe-item').first().click(); await silent(page);
   await expect(root(page).getByRole('status')).toHaveAttribute('data-status', 'interrupted');
   expect(errors).toEqual([]);
 });
@@ -145,9 +144,7 @@ for (const [width, height, locale, theme] of [[320, 568, 'kk', 'light'], [320, 5
       await page.screenshot({ path: info.outputPath(`${mode.id}.png`), fullPage: true, animations: 'disabled' });
       await card(page, 'dog').evaluate(element => element.scrollIntoView({ block: 'center' }));
       await page.screenshot({ path: info.outputPath(`${mode.id}-last-card.png`), animations: 'disabled' });
-      await root(page).locator('.dv-instruction').evaluate(element => element.scrollIntoView({ block: 'center' }));
-      await page.screenshot({ path: info.outputPath(`${mode.id}-instruction.png`), animations: 'disabled' });
-      await root(page).locator('.dv-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+      await root(page).locator('.exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
     }
     expect(errors).toEqual([]);
   });

@@ -5,12 +5,12 @@ import type { GradeStore } from '../menus/gradeStore';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
-type VerbWindow = AudioWindow & { showReward?(): void; playError?(): void };
+type VerbWindow = AudioWindow & { playSuccess?(): void; playError?(): void };
 export function installPracticeVerbs(navigator: ScreenNavigator, grades: GradeStore, stopContent: () => void, app = window as VerbWindow) {
   const player = createCardPlayback(app, stopContent, { exactMatch: true });
   const store = createVerbStore({ player,
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
-    reward: () => app.showReward?.(), error: () => app.playError?.(),
+    reward: () => app.playSuccess?.(), error: () => app.playError?.(),
   });
   const releaseNavigation = navigator.register({ name: 'react-verbs', leave: store.close,
     enter({ to }) { if (to === 'g2VerbModule') store.start(); },

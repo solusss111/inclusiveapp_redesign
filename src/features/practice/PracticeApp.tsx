@@ -76,8 +76,8 @@ export function PracticeApp({ topControlsRoot, learning, curriculum, grades, rea
     <VerbPractice store={verbs} />
     <ArticulationMap store={articulation} />
     <ArticulationLessons store={articulationLessons} />
-    <VowelPractice store={vowels} />
-    <VoiceModePractice store={voiceModes} />
+    <VowelPractice store={vowels} alphabet={reading.alphabet} />
+    <VoiceModePractice store={voiceModes} alphabet={reading.alphabet} />
     <VoicePresencePractice runtime={voicePresence} />
     <TrainPractice store={train} />
     <FrogPractice runtime={frog} />

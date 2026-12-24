@@ -16,9 +16,9 @@ for (const locale of ['kk', 'ru']) test(`card exercises use React and retain men
   await language(page, locale); await openEntry(page, 'sentenceBuilderScreen', 'sentence');
   const sentence = page.locator('#sentenceBuilderScreen');
   await expect(sentence).toHaveAttribute('data-react-owned', 'true'); await expect(sentence.locator('#sbAvailableCards button')).toHaveCount(9);
-  await expect(sentence.locator('h2')).toHaveText(locale === 'kk' ? '🧩 Сөйлем құрастыру' : '🧩 Составление предложения');
+  await expect(sentence.locator('h2')).toHaveText(locale === 'kk' ? 'Сөйлем құрастыру' : 'Составление предложения');
   await expect(sentence.locator('[onclick], [ondrop], [ondragover]')).toHaveCount(0);
-  await sentence.locator('.card-exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+  await sentence.locator('.exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   await expect(sentence.locator('.card-exercise')).toHaveCount(0);
   await navigate(page, 'grade0Menu'); await openModule(page, 'spatial');
   await page.locator('[data-activity="grade0SpatialMatrixScreen"]').click();
@@ -41,7 +41,7 @@ test('sentence cards support keyboard, drag and drop, translation, return and re
   await area.locator('#sb-card-2').press('Space'); await expect(page.locator('#sbAvailableCards #sb-card-2')).toBeFocused();
   await area.locator('#sb-card-8').dragTo(page.locator('#sbAvailableCards'));
   await expect(area.locator('.sb-card')).toHaveCount(1);
-  await page.locator('.card-exercise-back').click(); await navigate(page, 'sentenceBuilderScreen');
+  await page.locator('.exercise-back').click(); await navigate(page, 'sentenceBuilderScreen');
   await expect(area.locator('.sb-card-text')).toHaveText(['Мама']);
   await page.locator('#sbReset').click(); await expect(area.locator('.sb-card')).toHaveCount(0); await expect(page.locator('#sbAvailableCards .sb-card')).toHaveCount(9);
 });
@@ -136,6 +136,6 @@ for (const locale of ['kk', 'ru']) test(`card exercises fit a narrow phone in ${
       await root.locator('#spcard_0_3').click(); await root.locator('#spatial_0_3').click(); await expect(root.locator('#spatial_0_3 #spcard_0_3')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
-    await root.locator('.card-exercise-back').click();
+    await root.locator('.card-exercise-back, .exercise-back').click();
   }
 });

@@ -32,7 +32,7 @@ test('stressed letters can be hidden for a self-check and opened one by one', as
   await openLink(page, '0-1'); await openEntry(page, 'g0SentenceEkpin', 'sentence');
   const screen = page.locator('#g0SentenceEkpin'), cards = screen.locator('.stress-card');
   await expect(cards.first()).toBeVisible();
-  const toggle = screen.locator('button[aria-pressed]');
+  const toggle = screen.locator('.stress-toggle');
   await toggle.click(); await expect(toggle).toHaveAttribute('aria-pressed', 'true'); await expect(screen.locator('.stress-hidden')).toBeVisible();
   const word = await cards.first().getAttribute('aria-label');
   await cards.first().click();
@@ -46,21 +46,21 @@ test('maths cards answer by click and by dragging; a mistake allows another try'
   await page.setViewportSize({ width: 390, height: 844 });
   await openLink(page, '2'); await openEntry(page, 'math-misaldary', 'math');
   const screen = page.locator('#g2MathMisaldary'), card = (value: number) => screen.locator(`[data-value="${value}"]`);
-  const status = screen.getByRole('status'), next = screen.locator('.lesson-actions .btn-success');
+  const status = screen.getByRole('status'), next = screen.locator('.exercise-next');
   const [first, second] = mathExamples;
-  await card(first.wrong[0]).click(); await expect(status).toContainText('❌'); await expect(next).toHaveCount(0);
-  await card(first.answer).click(); await expect(status).toContainText('✅'); await next.click();
+  await card(first.wrong[0]).click(); await expect(status).toContainText('Ошибка'); await expect(next).toHaveCount(0);
+  await card(first.answer).click(); await expect(status).toContainText('Верно'); await next.click();
   await expect(screen.locator('.math-equation')).toContainText(second.task);
   await card(second.answer).scrollIntoViewIfNeeded();
   const from = (await card(second.answer).boundingBox())!, to = (await screen.locator('.math-slot').boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await page.mouse.down();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 }); await page.mouse.up();
-  await expect(status).toContainText('✅'); await expect(screen.locator('.math-slot')).toHaveText(String(second.answer));
+  await expect(status).toContainText('Верно'); await expect(screen.locator('.math-slot')).toHaveText(String(second.answer));
   // Only the second example was right at once.
   await expect(screen.locator('.lesson-stats')).toContainText('1');
 });
 
-test('punctuation keeps Kazakh sentences and closes the praise by itself', async ({ page }) => {
+test('punctuation keeps Kazakh sentences and moves on when asked', async ({ page }) => {
   await openLink(page, '2'); await openEntry(page, 'g2-punctuation', 'speech');
   const screen = page.locator('#g2Punctuation'), sentence = screen.locator('.punctuation-sentence');
   const text = await sentence.innerText(), answer = sentences.find(([value]) => value === text)![1];
@@ -68,21 +68,20 @@ test('punctuation keeps Kazakh sentences and closes the praise by itself', async
   await screen.locator(`[data-sign="${wrong}"]`).click(); await acceptMistake(page);
   await expect(screen.locator(`[data-sign="${wrong}"]`)).toBeDisabled(); await expect(sentence).toHaveText(text);
   await screen.locator(`[data-sign="${answer}"]`).click();
-  await expect(page.locator('#rewardModal')).toBeVisible(); await expect(page.locator('#rewardModal')).toBeHidden();
-  await expect(sentence).not.toHaveText(text); await expect(screen.locator('.lesson-stats')).toContainText('2 / ');
+  await expect(sentence).toHaveText(text + answer); await acceptPraise(page);
+  await expect(sentence).not.toHaveText(text); await expect(screen.locator('.lesson-stats')).toContainText('0 / '); await expect(screen.locator('.exercise-count')).toHaveText('2 / 10');
 });
 
 test('close sounds open the answer with the recording and reach the praise in four rounds', async ({ page }) => {
   test.setTimeout(90_000);
   await openLink(page, '0-1'); await openEntry(page, 'dybys-azhyratu', 'speech');
   const screen = page.locator('#g0TaskDybysAzhyratu'), answers = screen.locator('[data-answer]');
-  const stars = screen.locator('h3 [role="img"]');
   for (let round = 1; round <= 4; round++) {
     await expect(answers.first()).toBeEnabled({ timeout: 15_000 });
-    const before = await stars.getAttribute('aria-label');
+    await expect(screen.locator('.exercise-count')).toHaveText(`${round} / 4`);
     await answers.first().click();
-    if (await stars.getAttribute('aria-label') === before) await answers.last().click();
-    if (round < 4) await expect(stars).toHaveAttribute('aria-label', `${round} / 4`);
+    if (!await screen.locator('.exercise[data-result="correct"]').count()) await answers.last().click();
+    if (round < 4) await acceptPraise(page);
   }
   const pair = await screen.locator('.sound-pairs-current strong').innerText();
   await acceptPraise(page); await expect(screen.locator('.sound-pairs-current strong')).not.toHaveText(pair);
@@ -91,7 +90,7 @@ test('close sounds open the answer with the recording and reach the praise in fo
 test('sentences grow word by word and the silence of the device is explained', async ({ page }) => {
   await openLink(page, '0-1'); await openEntry(page, 'speech-pyramids', 'speech');
   const screen = page.locator('#speechPyramids'), rows = screen.locator('.speech-pyramids-rows li');
-  const centre = screen.locator('.radial-center-btn');
+  const centre = screen.locator('.speech-pyramids-next');
   await expect(centre).toBeDisabled();
   await screen.locator('[data-chain="0"]').click(); await expect(rows).toHaveCount(1);
   await centre.click(); await expect(rows).toHaveCount(2);
@@ -107,7 +106,12 @@ async function solve(page: Page, screen: string) {
   for (const id of ids) {
     if (await root.locator('.sound-quiz-listen:not(:disabled)').count() && await cards.first().isDisabled()) await root.locator('.sound-quiz-listen').click();
     await expect(cards.first()).toBeEnabled({ timeout: 30_000 });
-    await root.locator(`[data-answer="${id}"]`).click(); await root.locator('.sound-quiz-submit').click();
+    await root.locator(`[data-answer="${id}"]`).click();
+    // The lesson ignores a second answer within 350 ms as a double tap.
+    await expect(async () => {
+      if (!await root.locator('.exercise[data-result]').count()) await root.locator('.sound-quiz-submit').click({ timeout: 1000 });
+      await expect(root.locator('.exercise[data-result]')).toHaveCount(1, { timeout: 200 });
+    }).toPass({ timeout: 8000 });
     if (await root.locator('.exercise[data-result="correct"]').count()) { await acceptPraise(page); return mistakes; }
     await acceptMistake(page); await expect(cards.first()).toBeDisabled(); mistakes++;
   }
