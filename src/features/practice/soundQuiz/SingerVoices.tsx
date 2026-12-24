@@ -4,6 +4,7 @@ import type { Locale } from '../learning/content';
 import { useNavigator } from '../navigation/navigationContext';
 import { findClipProblem, type ClipProblem } from './clips';
 import { SoundQuiz, type QuizClip, type QuizTexts } from './SoundQuiz';
+import { ExerciseBar } from '../exercise/ExerciseFrame';
 
 // The links are listening references, not recordings licensed for redistribution.
 const singers: { id: string; labels: [string, string]; sample: string; song: string; url: string }[] = [
@@ -79,9 +80,9 @@ export function SingerVoices({ locale }: { locale: Locale }) {
   </div>;
   const current = ownPack ? clips : readyClips;
   if (current) return <SoundQuiz key={ownPack ? 'own' : 'ready'} clips={current} texts={texts} locale={locale} back="grade3Menu">{teacher}</SoundQuiz>;
-  return <div className="sound-quiz" data-react-owned="true" data-i18n-managed="true">
-    <header><button type="button" className="btn btn-secondary" onClick={() => navigator.navigate('grade3Menu')}>{text(['⬅ Артқа', '⬅ Назад'])}</button>
-      <h2><span aria-hidden="true">{texts.icon} </span>{text(texts.title)}</h2></header>
-    {teacher}
+  return <div className="exercise" data-react-owned="true" data-i18n-managed="true">
+    <ExerciseBar back={text(['Артқа', 'Назад'])} onBack={() => navigator.navigate('grade3Menu')} />
+    <main className="exercise-main sound-quiz"><h2>{text(texts.title)}</h2>
+    {teacher}</main>
   </div>;
 }

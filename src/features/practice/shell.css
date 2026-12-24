@@ -123,16 +123,6 @@
       cursor: wait !important;
     }
 
-    #sentenceModuleScreen,
-    #sentenceModuleScreen .task-flex-container,
-    #sentenceModuleScreen .task-content-wrapper {
-      background: transparent !important;
-    }
-
-    #sentenceModuleScreen .radial-menu-container {
-      margin: 0 auto;
-    }
-
     /* Reward and error dialogs are native <dialog>; .modal supplies the overlay. */
     dialog.notice-dialog {
       width: 100%;

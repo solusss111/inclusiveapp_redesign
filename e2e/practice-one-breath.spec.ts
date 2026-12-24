@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { openEntry, expect, test, type Page } from './fixtures';
 
 type BreathApp = Window & typeof globalThis & {
   showScreen(screen: string): void;
@@ -72,13 +72,13 @@ test('keeps original presets, applies custom text safely, validates empty input,
   await expect(exercise.locator('.breath-chip[aria-pressed="true"]')).toHaveCount(1); expect(errors).toEqual([]);
 });
 
-test('opens from the old address, returns to the breathing menu, and reopens the saved syllable', async ({ page }) => {
+test('opens from the old address, returns to the menu, and reopens the saved syllable', async ({ page }) => {
   const { exercise, screen, errors } = await open(page, 'ru', 'light', true);
   await exercise.getByLabel('Свой слог').fill('ҚҰ'); await exercise.getByLabel('Свой слог').press('Enter');
   await exercise.locator('.breath-row').last().click(); await expect(exercise.locator('.flashed')).toHaveCount(1);
   await exercise.getByRole('button', { name: /Назад/ }).click(); await expect(exercise).toHaveCount(0);
-  const menu = page.locator('#grade0TynysByMenu'); await expect(menu).toHaveClass(/active/);
-  await menu.locator('[data-destination="g0TynysByOneBreath"]').click();
+  await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+  await openEntry(page, 'one-breath', 'breathing');
   await expect(screen.locator('.breath-practice')).toHaveAttribute('data-step', '0');
   await expect(screen.locator('.flashed')).toHaveCount(0); await expect(screen.locator('.breath-row').first()).toHaveText('ҚҰ');
   await expect(page.locator('#breathTitle')).toBeFocused();

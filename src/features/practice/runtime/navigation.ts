@@ -1,5 +1,6 @@
 import { createScreenNavigator, type NavigationHook, type ScreenNavigator } from '../navigation/screenNavigator';
 import { flushSync } from 'react-dom';
+import { resolveScreen } from '../menus/screens';
 
 /** Public navigation compatibility API. The React shell owns screen visibility;
  * services register cancellation and initialization hooks on the navigator. */
@@ -14,7 +15,7 @@ type NavigationWindow = Window & {
 
 export function installPracticeNavigation(win: Window, root: Document): ScreenNavigator {
   const target = win as NavigationWindow;
-  const navigator = createScreenNavigator(root, { commit: flushSync });
+  const navigator = createScreenNavigator(root, { commit: flushSync, resolve: resolveScreen });
   const pending = target.practiceNavigationHooks;
   target.practiceNavigationHooks = {
     push(...hooks) {

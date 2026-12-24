@@ -4,10 +4,10 @@ import { choiceScreenIds } from '../choiceExercises/content';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import type { ProgressScope } from '../learning/progress';
 import type { AudioWindow } from '../audio/types';
-export function installChoiceExercises(navigator: ScreenNavigator, app = window as AudioWindow & { showReward?(next?: () => void): void; playError?(): void;
+export function installChoiceExercises(navigator: ScreenNavigator, app = window as AudioWindow & { playSuccess?(): void; playError?(): void;
   CorexGrades?: { recordListening(objective: string, result: Record<string, unknown>, scope?: ProgressScope): boolean } }) {
   const playback = createChoicePlayback(app);
-  const store = createChoiceStore({ ...playback, reward: next => app.showReward?.(next), error: () => app.playError?.(),
+  const store = createChoiceStore({ ...playback, reward: () => app.playSuccess?.(), error: () => app.playError?.(),
     record(mode, result, teacher) {
       // Table 12 (phonetics) shares objective numbers with table 11 (listening).
       if (mode === 'intonation') app.CorexGrades?.recordListening(teacher ? '3.1.1.2:teacher' : '3.1.1.2', result, { grade: 3, table: 12 });

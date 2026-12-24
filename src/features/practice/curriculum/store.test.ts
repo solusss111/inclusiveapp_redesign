@@ -14,8 +14,8 @@ function setup() {
   const pending: ((result: PlaybackResult) => void)[] = [];
   const player: CurriculumPlayback = { play: vi.fn(() => new Promise<PlaybackResult>(resolve => pending.push(resolve))), stop: vi.fn(), pause: vi.fn(), resume: vi.fn() };
   const progress = createCurriculumProgress(() => localStorage), navigate = vi.fn();
-  const reward = vi.fn<(next: () => void) => void>(), error = vi.fn(), selectGrade = vi.fn(), openActivity = vi.fn();
-  const store = createCurriculumStore({ lessons: [lesson, { ...lesson, grade: 1 }], player, progress, reward, error, navigate, selectGrade, openActivity, items: () => [],
+  const reward = vi.fn(), error = vi.fn(), selectGrade = vi.fn(), openActivity = vi.fn();
+  const store = createCurriculumStore({ lessons: [lesson, { ...lesson, grade: 1 }], player, progress, reward, error, navigate, selectGrade, openActivity, items: () => [], recallModule: () => undefined, rememberModule: vi.fn(),
     getLearner: () => learner, getLocale: () => 'kk' });
   const state = () => store.getSnapshot().practice!;
   return { store, state, pending, player, progress, reward, error, navigate, setLearner: (value: string | null) => { learner = value; } };
@@ -31,7 +31,7 @@ describe('curriculum store', () => {
     store.answer('no', 1000); store.answer('yes', 1100); expect(state().state.attempts).toBe(1);
     expect(error).toHaveBeenCalledOnce(); expect(reward).not.toHaveBeenCalled();
     store.answer('yes', 1400); store.answer('yes', 1800); expect(reward).toHaveBeenCalledOnce();
-    const advance = reward.mock.calls[0][0]; advance(); advance();
+    store.next(); store.next();
     expect(state().state).toMatchObject({ index: 1, heard: true });
     store.answer('no', 2000); store.next(); store.next(); store.setLocale('ru');
     expect(reward).toHaveBeenCalledTimes(2);

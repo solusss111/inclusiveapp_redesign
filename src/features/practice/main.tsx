@@ -33,6 +33,8 @@ import { PracticeShell } from './PracticeShell';
 import './shell.css';
 import './theme/sound-theme.css';
 import './theme/viewport-fit.css';
+import './theme/edu-tokens.css';
+import './exercise/exercise.css';
 import { installLocale } from './locale/store';
 import { installAccessibility } from './settings/accessibility';
 import './settings/accessibility.css';

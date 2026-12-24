@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { openEntry, expect, test, type Page } from './fixtures';
 
 type App = Window & typeof globalThis & {
   showScreen(id: string): void; setLangProfile(locale: string): void; stopAllAppAudio(): void;
@@ -45,7 +45,7 @@ test('React owns both screens and retains the alphabet and keyboard-accessible c
   await realSound(page, 'letter-line/У.mp3');
   await root(page).locator('.vowel-back').click(); await silent(page);
   await expect(root(page)).toHaveCount(0);
-  await page.locator('#grade0DauysShakMenu [data-destination="g0DShakTapsyrma"]').click();
+  await openEntry(page, 'g0DShakTapsyrma', 'speech');
   await expect(root(page)).toHaveAttribute('data-react-owned', 'true'); await expect(page.locator('#g0DShakTapsyrma [onclick]')).toHaveCount(0);
   expect(await page.evaluate(() => ['jatPlayAll', 'jatSpeakVowel', 'dshakTapStart', 'dshakTapCheck'].some(key => key in window))).toBe(false);
   expect(errors).toEqual([]);
@@ -164,7 +164,7 @@ for (const [width, height, locale, theme] of [[320, 568, 'kk', 'light'], [320, 5
         await page.screenshot({ path: info.outputPath(`${screen}-play.png`), animations: 'disabled' });
       }
       await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: info.outputPath(`${screen}.png`), animations: 'disabled' });
-      await root(page).locator('.vowel-back').click(); await expect(page.locator('#grade0DauysShakMenu')).toHaveClass(/active/);
+      await root(page).locator('.vowel-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
     }
     expect(errors).toEqual([]);
   });

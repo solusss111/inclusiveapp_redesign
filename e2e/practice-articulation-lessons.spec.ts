@@ -1,4 +1,4 @@
-import { acceptPraise, expect, test, toggleHomeTheme, type Page } from './fixtures';
+import { acceptPraise, expect, openEntry, test, toggleTheme, type Page } from './fixtures';
 
 type App = Window & typeof globalThis & {
   showScreen(id: string): void; setLangProfile(locale: string): void; CorexGrades: { selectJunior(grade: number): void };
@@ -12,17 +12,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
 });
 
-test('React owns the voice menu and all three screens without legacy lesson controllers', async ({ page }) => {
-  await navigate(page, 'grade0DauysShakMenu');
-  const menu = page.locator('#grade0DauysShakMenu [data-grade-menu-root]');
-  await expect(menu.locator('button.radial-item')).toHaveCount(5);
-  await expect(menu.locator('[onclick]')).toHaveCount(0);
-  await menu.locator('.radial-center-btn').click();
-  await expect(menu.locator('.radial-item').first()).toHaveAttribute('tabindex', '-1');
-  await menu.locator('.radial-center-btn').click();
-  for (const id of ['g0ArticulationLessons', 'g0QSoundAdventure', 'g0AutumnStory']) {
-    const entry = menu.locator(`[data-destination="${id}"]`);
-    await expect(entry).toHaveAttribute('tabindex', '0'); await entry.focus(); await page.keyboard.press('Enter');
+test('React owns all three screens without legacy lesson controllers', async ({ page }) => {
+  const lessons = [['g0ArticulationLessons', 'phonetics'], ['g0QSoundAdventure', 'phonetics'], ['g0AutumnStory', 'comprehension']] as const;
+  for (const [id, module] of lessons) {
+    await openEntry(page, id, module);
     await expect(page.locator(`#${id} [data-react-owned="true"]`)).toBeVisible();
     await page.locator(`#${id} .art-module-back`).click();
     await expect(page.locator(`#${id} .art-module-wrap`)).toHaveCount(0);
@@ -72,7 +65,7 @@ for (const [width, height, theme] of [[320, 568, 'light'], [844, 390, 'dark'], [
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error' && /Each child|Invalid|Warning:/.test(message.text())) errors.push(message.text()); });
     await page.setViewportSize({ width, height }); await page.emulateMedia({ reducedMotion: 'reduce' });
-    if (theme === 'dark') await toggleHomeTheme(page);
+    if (theme === 'dark') await toggleTheme(page);
     expect(await page.evaluate(() => document.body.classList.contains('theme-dark'))).toBe(theme === 'dark');
     for (const id of ['g0ArticulationLessons', 'g0QSoundAdventure', 'g0AutumnStory']) {
       await navigate(page, id); const screen = page.locator('#' + id);

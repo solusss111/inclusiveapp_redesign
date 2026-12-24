@@ -1,27 +1,25 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { ThemeSwitch } from '../components/ThemeSwitch';
 import { usePracticeTheme } from '../hooks/usePracticeTheme';
 import { setPracticeLocale } from '../runtime/bridge';
 import { languageName } from '../locale/store';
 import { accessibilityOptions, getAccessibility, setAccessibility, subscribeToAccessibility } from '../settings/accessibility';
-import { homeText, type HomeLocale } from './homeText';
-
-const homeHref = '/';
+import { menuText, type MenuLocale } from './menuText';
 
 function BrandMark() {
   return (
-    <svg className="home-brand-mark" viewBox="0 0 60 48" aria-hidden="true" focusable="false">
-      <rect x="3" y="16" width="10" height="16" rx="5" fill="#4c7dff" />
-      <path d="M22 11a15 15 0 0 1 0 26" stroke="#7b6cf6" />
-      <path d="M32 5a23 23 0 0 1 0 38" stroke="#ff9f43" />
-      <path d="M42 1a30 30 0 0 1 0 46" stroke="#ffc233" />
-    </svg>
+    <span className="menu-brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path d="M11 5 6.5 9H3v6h3.5l4.5 4z" />
+        <path d="M15 9a4.2 4.2 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12" />
+      </svg>
+    </span>
   );
 }
 
-/** «Баптаулар»: theme and accessibility. Shared by the home and grade top bars. */
-export function SettingsMenu({ locale, active, buttonId }: { locale: HomeLocale; active: boolean; buttonId: string }) {
-  const text = homeText[locale];
+/** «Баптаулар»: theme and accessibility. Lives in the menu bar. */
+export function SettingsMenu({ locale, active, buttonId }: { locale: MenuLocale; active: boolean; buttonId: string }) {
+  const text = menuText[locale];
   const [open, setOpen] = useState(false);
   const { dark, changeTheme } = usePracticeTheme();
   const access = useSyncExternalStore(subscribeToAccessibility, getAccessibility);
@@ -53,8 +51,8 @@ export function SettingsMenu({ locale, active, buttonId }: { locale: HomeLocale;
   }, [open]);
 
   return (
-    <div className="home-settings" ref={rootRef}>
-      <button ref={buttonRef} type="button" id={buttonId} className="home-settings-button"
+    <div className="menu-settings" ref={rootRef}>
+      <button ref={buttonRef} type="button" id={buttonId} className="menu-settings-button"
         aria-expanded={open} aria-controls={panelId} aria-label={text.settings}
         onClick={() => setOpen(value => !value)}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -62,29 +60,29 @@ export function SettingsMenu({ locale, active, buttonId }: { locale: HomeLocale;
           <circle cx="15" cy="7" r="2.3" />
           <circle cx="9" cy="17" r="2.3" />
         </svg>
-        <span className="home-settings-label" aria-hidden="true">{text.settings}</span>
+        <span className="menu-settings-label" aria-hidden="true">{text.settings}</span>
       </button>
       {open && (
-        <div ref={panelRef} id={panelId} className="home-settings-panel" role="dialog" aria-labelledby={titleId}>
-          <h2 id={titleId} className="home-settings-title">{text.settings}</h2>
-          <div className="home-settings-group">
+        <div ref={panelRef} id={panelId} className="menu-settings-panel" role="dialog" aria-labelledby={titleId}>
+          <h2 id={titleId} className="menu-settings-title">{text.settings}</h2>
+          <div className="menu-settings-group">
             <h3>{text.theme}</h3>
-            <div className="home-setting-row">
-              <span className="home-setting-text"><b>{text.darkTheme}</b></span>
+            <div className="menu-setting-row">
+              <span className="menu-setting-text"><b>{text.darkTheme}</b></span>
               <ThemeSwitch id="theme_toggle_input" dark={dark} onChange={changeTheme} locale={locale} />
             </div>
           </div>
-          <div className="home-settings-group">
+          <div className="menu-settings-group">
             <h3>{text.accessibility}</h3>
             {accessibilityOptions.map(option => (
               <button key={option} type="button" role="switch" aria-checked={access[option]}
-                className="home-setting-row home-setting-switch" data-accessibility={option}
+                className="menu-setting-row menu-setting-switch" data-accessibility={option}
                 onClick={() => setAccessibility(option, !access[option])}>
-                <span className="home-setting-text">
+                <span className="menu-setting-text">
                   <b>{text.options[option].label}</b>
                   <small>{text.options[option].hint}</small>
                 </span>
-                <span className="home-switch-track" aria-hidden="true"><span /></span>
+                <span className="menu-switch-track" aria-hidden="true"><span /></span>
               </button>
             ))}
           </div>
@@ -95,10 +93,10 @@ export function SettingsMenu({ locale, active, buttonId }: { locale: HomeLocale;
 }
 
 /** ҚАЗ / РУС. The `top-lang-btn-*` ids belong to whichever bar is on screen. */
-export function LanguageToggle({ locale, active }: { locale: HomeLocale; active: boolean }) {
-  const text = homeText[locale];
+export function LanguageToggle({ locale, active }: { locale: MenuLocale; active: boolean }) {
+  const text = menuText[locale];
   return (
-    <div className="home-lang" role="group" aria-label={text.language}>
+    <div className="menu-lang" role="group" aria-label={text.language}>
       {(['kk', 'ru'] as const).map(lang => (
         // The ids move to TopControls on the other screens; never both at once.
         <button key={lang} type="button" id={active ? `top-lang-btn-${lang}` : undefined} data-lang={lang}
@@ -110,32 +108,11 @@ export function LanguageToggle({ locale, active }: { locale: HomeLocale; active:
   );
 }
 
-export function HomeTopBar({ locale, active, onHome }: { locale: HomeLocale; active: boolean; onHome: () => void }) {
-  const text = homeText[locale];
-  const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    onHome();
-  };
-
+export function Brand({ locale }: { locale: MenuLocale }) {
   return (
-    <header className="home-bar">
-      <a className="home-brand" href={homeHref} aria-label={text.brandHome} onClick={goHome}>
-        <BrandMark />
-        <span className="home-brand-name" aria-hidden="true">Edu CoreX</span>
-      </a>
-      <span className="home-divider" aria-hidden="true" />
-      <nav className="home-nav" aria-label={text.nav}>
-        <a className="home-nav-link" href={homeHref} aria-current="page" onClick={goHome}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M3.5 10.6 12 3.5l8.5 7.1V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z" />
-          </svg>
-          <span>{text.home}</span>
-        </a>
-      </nav>
-      <div className="home-actions">
-        <LanguageToggle locale={locale} active={active} />
-        <SettingsMenu locale={locale} active={active} buttonId="homeSettingsButton" />
-      </div>
-    </header>
+    <div className="menu-brand">
+      <BrandMark />
+      <span>{menuText[locale].title}</span>
+    </div>
   );
 }

@@ -352,7 +352,7 @@ src/features/practice/
 
 Что изменилось в поведении:
 
-- Ученик всегда гость (`learner: null`); прогресс хранится только в `localStorage`. Монет нет: `rewards/runtime.ts` показывает похвалу и окно «Қате / Ошибка».
+- Ученик всегда гость (`learner: null`); прогресс хранится только в `localStorage`. Монет нет: `rewards/runtime.ts` показывает похвалу и сообщение «Қате / Ошибка» полосой внизу экрана. Упражнения на каркасе `exercise/` показывают результат прямо на странице (`data-result`), без окна; дальше ученик переходит кнопкой «Келесі / Дальше».
 - `ttsClient.ts` воспроизводит только записи из казахской и русской аудиокарт. Для текста без записи возвращается `{ ok: false, reason: 'not_recorded' }`, и упражнение показывает «Звук не загрузился». Так сейчас звучат, например, русские предложения в «Составь предложение» и русские задания перетаскивания в модуле глаголов: для них нужны записи.
 - «Сөйлем» строит пирамиду из введённого предложения; для одного слова просит ввести целое предложение (статус `needsSentence`). ИИ не используется.
 - Страница «Байланыс» показывает только контактные данные, формы нет.
@@ -384,6 +384,7 @@ npm run test:ui -- e2e/practice-audio.spec.ts
 npm run test:ui -- e2e/practice-listening.spec.ts e2e/learning-work.spec.ts e2e/grade-sounds.spec.ts e2e/dance-rhythm.spec.ts
 npm run test:ui -- e2e/new-lessons.spec.ts e2e/practice-grade-menus.spec.ts
 npm run test:ui -- e2e/practice-curriculum.spec.ts e2e/curriculum.spec.ts e2e/phonetic-pairs.spec.ts e2e/exercise-orbits.spec.ts
+npm run test:ui -- e2e/exercise-fit.spec.ts   # упражнения помещаются на экран без прокрутки
 npm run test:ui -- e2e/ui.spec.ts
 ```
 
@@ -401,3 +402,19 @@ Remove-Item Env:UI_TEST_PORT
 В этом режиме Playwright запускает `server/production-server.mjs` и не переиспользует dev-сервер. `node tools/verify-production-learning-assets.mjs` отдельно проверяет совпадение статических ресурсов и наличие скомпилированного React-входа; исходный HTML больше не сравнивается с выходным побайтово.
 
 Фикстура Playwright подменяет загрузчик фонемной модели для обычных UI-проверок; успешное прохождение этих тестов само по себе не подтверждает реальный инференс модели. Для перенесённых упражнений дополнительно проверяются завершение аудио перед ответом, повторная попытка, однократное начисление результата и остановка при выходе. Сценарии SpeechRecognition и записи используют подменённые устройства: они проверяют интерфейс и жизненный цикл, но не доступность внешнего сервиса и не физический микрофон.
+
+## Одно меню вместо трёх уровней
+
+Главный экран с выбором класса, меню классов и страницы тем заменены одним экраном `#curriculumCatalog`. Описанные выше `home/`, `junior/`, `GradeMenus.tsx` и `CurriculumCatalog.tsx` удалены.
+
+- `menu/MenuScreen.tsx` — класс сверху, разделы слева (на телефоне — строка, которая листается вбок), справа все задания раздела под заголовками тем. Поиск идёт по всему классу на двух языках. Азбука — последний пункт списка разделов.
+- `menu/menu.css` — вид по макету Figma «EduCorex · Redesign» (фреймы 11, 12, 25). Цвета — в `theme/edu-tokens.css`: они действуют, пока открыто меню или упражнение с классом `exercise`; остальные экраны остаются в палитре «Видимый звук».
+- `exercise/` — общий каркас упражнений с выбором ответа (фреймы 13–24, 26, 27): шапка, кнопка звука, карточки ответов. На нём работают `ListeningPractice`, `ChoicePractice`, `CurriculumLesson` и `SoundQuiz`. Круговая раскладка ответов, `CurriculumOrbit` и `useRadialMenu` удалены. Проверки: `exercise/text.test.ts`, `e2e/exercise-orbits.spec.ts`. `menu/Mascot.tsx` — рисунок в баннере.
+- `menu/MenuControls.tsx` — язык (`#top-lang-btn-kk`, `#top-lang-btn-ru`) и настройки (`#menuSettingsButton`).
+- `menus/catalog.ts` — порядок разделов одинаков во всех классах; `moduleTopics` раскладывает задания по темам без вложенных страниц.
+- `menus/screens.ts` — прежние адреса меню (`levelsScreen`, `grade3Menu`, `grade0SoundsMenu` и другие) открывают это же меню, `gradeNMenu` ещё и выбирает класс.
+- `menus/menuMemory.ts` — класс и раздел сохраняются в `localStorage` (`eduCorex.menu.v1`).
+- `menus/lessonTitles.ts` — русские названия уроков; их должен проверить методист.
+- Отметок о выполнении в меню нет. Возврат из задания сохраняет место в списке и фокус.
+
+Проверки: `MenuScreen.test.tsx`, `catalog.test.ts`, `menuMemory.test.ts`, `e2e/practice-grade-menus.spec.ts`, `e2e/voice-navigation.spec.ts`, `e2e/ui.spec.ts`.

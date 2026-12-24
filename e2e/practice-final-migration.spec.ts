@@ -32,9 +32,9 @@ test('math requires full real playback and rewards one answer', async ({ page })
   const answer = src.match(/math\/(\w+)\.mp3/)![1];
   await expect(page.locator('#g2Task4 [data-speech-answer]').first()).toBeEnabled({ timeout: 15000 });
   await page.locator(`#g2Task4 [data-speech-answer="${answer}"]`).click();
-  await expect(page.locator('#rewardModal')).toBeVisible();
-  await page.locator('#rewardModal button').click();
-  // Closing the praise opens the next question.
+  await expect(page.locator('#g2Task4 h2')).toHaveText(/^(Жарайсың|Молодец)/); await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await page.locator('#g2Task4 [data-speech-next]').click();
+  // «Next» opens the next question.
   await expect(page.locator('#g2Task4 [data-speech-answer]').first()).toBeDisabled();
   await expect(page.locator('#g2Task4 [data-speech-play]')).toBeEnabled(); expect(errors).toEqual([]);
 });

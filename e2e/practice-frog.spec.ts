@@ -1,4 +1,4 @@
-import { test, expect, type Page } from './fixtures';
+import { openModule, test, expect, type Page } from './fixtures';
 
 type FrogApp = Window & typeof globalThis & {
   showScreen(screen: string): void; showReward(): void; frogRewards: number; frogCaptures: number;
@@ -58,12 +58,13 @@ test('real browser jumps leave markers and reset cancels an in-flight animation'
 
 test('entering from the voice menu and returning during a jump leaves a fresh exercise', async ({ page }) => {
   const { errors } = await open(page);
-  await page.locator('.frog-back').click(); await expect(page.locator('#grade0VoiceMenu')).toHaveClass(/active/);
-  await page.locator('#grade0VoiceMenu [data-destination="g0TaskFrog"]').click();
+  await page.locator('.frog-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+  await openModule(page, 'speech');
+  await page.locator('#curriculumCatalog [data-activity="g0TaskFrog"]').click();
   await page.locator('#frogActionBtn').click(); await expect(page.locator('.frog-practice')).toHaveAttribute('data-status', 'running');
   await page.locator('.frog-back').click(); await expect(page.locator('.frog-practice')).toHaveCount(0);
   await page.waitForTimeout(1200);
-  await page.locator('#grade0VoiceMenu [data-destination="g0TaskFrog"]').click();
+  await page.locator('#curriculumCatalog [data-activity="g0TaskFrog"]').click();
   await expect(page.locator('.frog-practice')).toHaveAttribute('data-status', 'idle');
   await expect(page.locator('.frog-syllable-drop.visible')).toHaveCount(0); expect(errors).toEqual([]);
 });
@@ -120,6 +121,6 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
       return top === node || node.contains(top);
     })).toBe(true);
     await page.screenshot({ path: info.outputPath('frog-reading.png') });
-    await page.locator('.frog-back').click(); await expect(page.locator('#grade0VoiceMenu')).toHaveClass(/active/); expect(errors).toEqual([]);
+    await page.locator('.frog-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/); expect(errors).toEqual([]);
   });
 }

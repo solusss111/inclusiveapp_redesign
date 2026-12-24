@@ -37,7 +37,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
       const box = element.getBoundingClientRect();
       return box.height <= 32 && box.top > innerHeight * 0.65;
     })).toBe(true);
-    expect(await page.locator('#gradePicker .home-orb').evaluate(element => {
+    expect(await page.locator('.menu-bar').evaluate(element => {
       const a = element.getBoundingClientRect(), b = document.getElementById('trainModelStatus')!.getBoundingClientRect();
       return a.top < b.bottom && b.top < a.bottom && a.left < b.right && b.left < a.right;
     })).toBe(false);

@@ -10,10 +10,10 @@ import type { AudioWindow } from '../audio/types';
 type LearningWindow = AudioWindow & {
   CorexGradeSounds: SoundLibrary;
   CorexGrades?: { current: number };
-  showWrongAnswer?(returnTo?: string): void;
+  playError?(): void;
   CorexLearning?: unknown;
   practiceListening?: { open(mode: Exclude<ListeningMode, 'recognition'>): void; saveProgress(grade: number, context: string, objective: string, result: Record<string, unknown>, scope?: ProgressScope): boolean };
-  showReward?(next?: () => void): void;
+  playSuccess?(): void;
 };
 
 export function installPracticeLearning(navigator: ScreenNavigator, app = window as LearningWindow) {
@@ -24,8 +24,8 @@ export function installPracticeLearning(navigator: ScreenNavigator, app = window
   };
   const store = createListeningStore({
     player: createListeningPlayback(app), sounds: app.CorexGradeSounds, getLocale: getPracticeLocale,
-    getLearner: () => null, save, reward: next => { if (app.showReward) app.showReward(next); else next(); },
-    wrong() { app.showWrongAnswer?.('.learning-orbit-listen'); return Boolean(app.showWrongAnswer); },
+    getLearner: () => null, save, reward: () => app.playSuccess?.(),
+    wrong: () => app.playError?.(),
   });
   app.practiceListening = {
     open(mode) {

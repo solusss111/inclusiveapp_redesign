@@ -1,4 +1,4 @@
-import { acceptPraise, expect, test, type Page } from './fixtures';
+import { openEntry, acceptPraise, expect, test, type Page } from './fixtures';
 import type { TtsOptions, TtsResult } from '../src/features/practice/audio/types';
 
 type App = { showScreen(id: string): void; setLangProfile(locale: string): void; _activeAudios: HTMLAudioElement[] };
@@ -37,8 +37,7 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]); });
 
 for (const locale of ['kk', 'ru']) test(`verb module retains both pictogram pages, tabs and menu routes in ${locale}`, async ({ page }, info) => {
-  await page.setViewportSize({ width: 1440, height: 1000 }); await language(page, locale); await navigate(page, 'sentenceModuleScreen');
-  await page.locator('#sentenceModuleScreen [data-destination="g2VerbModule"]').click();
+  await page.setViewportSize({ width: 1440, height: 1000 }); await language(page, locale); await openEntry(page, 'g2VerbModule', 'sentence');
   const root = page.locator('#g2VerbModule[data-react-owned="true"]');
   await expect(root.locator('h2')).toHaveText(locale === 'kk' ? 'Етістік' : 'Глагол');
   await expect(root.locator('[onclick], [ondrop], [ondragover]')).toHaveCount(0);
@@ -53,7 +52,7 @@ for (const locale of ['kk', 'ru']) test(`verb module retains both pictogram page
   await expect(root.locator('#g2VerbPaneButtons')).toBeHidden(); await expect(root.locator('.verb-bank-card')).toHaveCount(12);
   await expect(root.locator('.verb-bank-card').first()).toBeDisabled(); await page.keyboard.press('Home');
   await expect(root.locator('#g2VerbTabButtons')).toBeFocused(); await expect(root.locator('#g2VerbPageBadge')).toHaveText('2 / 2');
-  await root.locator('.verb-back').click(); await expect(page.locator('#sentenceModuleScreen')).toHaveClass(/active/);
+  await root.locator('.verb-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   await expect(root.locator('.verb-exercise')).toHaveCount(0);
   expect(await page.evaluate(() => ['g2VerbState', 'g2VerbInit', 'g2VerbStopPlayback'].filter(name => name in window))).toEqual([]);
 });
@@ -148,6 +147,6 @@ for (const locale of ['kk', 'ru']) test(`verb cards and controls fit a 320 px ph
   expect(cells.every(cell => cell.x >= 0 && cell.right <= 320 && cell.width >= 44)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath('verbs-arrangement.png'), fullPage: true, animations: 'disabled' });
-  await page.locator('.verb-back').click(); await expect(page.locator('#sentenceModuleScreen')).toHaveClass(/active/);
+  await page.locator('.verb-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
 });
 });

@@ -23,7 +23,7 @@ export function PairTools({ practice, store, locale }: { practice: PracticeSnaps
   ];
   return <details className="curriculum-pair-tools">
     <summary>{text('Жұп пен деңгейді таңдау', 'Выбрать пару и уровень')}</summary>
-    <div>
+    <div className="exercise-sheet">
       <label><span>{text('Жұпты іздеу', 'Поиск пары')}</span><input type="search" value={query}
         aria-label={text('Жұпты іздеу', 'Поиск пары')} aria-describedby="curriculum-pair-search-status" onChange={event => change(setQuery)(event.target.value)} /></label>
       <label><span>{text('Дыбыс жұбы', 'Пара звуков')}</span><select value={pair?.id || ''} disabled={!bank.length} aria-label={text('Дыбыс жұбы', 'Пара звуков')} onChange={event => change(setSelected)(event.target.value)}>
@@ -41,7 +41,7 @@ export function PairTools({ practice, store, locale }: { practice: PracticeSnaps
           : text('Дыбыс жұбы табылмады. Басқа әріптерді енгізіңіз.', 'Пара не найдена. Введите другие буквы.'))}</p>
       <div className="curriculum-pair-samples">{pair?.steps.filter(step => step.id.startsWith(level + '-')).map(step =>
         <button key={step.id} type="button" className="btn btn-secondary" lang="kk" onClick={() => void store.sample(step.audio!)}>🔊 {step.stimulus}</button>)}</div>
-      <button type="button" className="btn btn-secondary" disabled={!pair} onClick={() => store.startPair(pair, level, mode)}>{text('Бастау', 'Начать')}</button>
+      <button type="button" className="btn btn-secondary" disabled={!pair} onClick={event => { event.currentTarget.closest('details')!.open = false; store.startPair(pair, level, mode); }}>{text('Бастау', 'Начать')}</button>
     </div>
   </details>;
 }

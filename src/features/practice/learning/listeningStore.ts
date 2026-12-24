@@ -13,7 +13,7 @@ export interface SoundLibrary {
 }
 export interface ListeningRequest { host: string; mode: ListeningMode; grade: number; category?: string; stage?: string }
 export interface ListeningChoice { value: Answer; kk: string; ru: string; icon?: string; angle: number; orbit: number; tilt: number }
-export type Feedback = 'prompt' | 'listening' | 'choose' | 'silent' | 'correct' | 'wrong' | 'error' | 'sample' | 'compare' | 'sampleError';
+export type Feedback = 'prompt' | 'listening' | 'choose' | 'correct' | 'wrong' | 'error' | 'sample' | 'compare' | 'sampleError';
 export interface ListeningSnapshot {
   request: ListeningRequest; profile: SoundProfile | null; locale: Locale; learner: string | null;
   state: LearningState; choices: ListeningChoice[]; target: Answer | null; round: number;
@@ -22,10 +22,8 @@ export interface ListeningSnapshot {
 interface Dependencies {
   player: ListeningPlayback; sounds: SoundLibrary; getLocale(): Locale; getLearner(): string | null;
   save(learner: string | null, grade: number, context: string, objective: string, result: Record<string, unknown>): boolean;
-  /** Praises one answer; `next` runs when the learner closes the dialog. */
-  reward(next: () => void): void;
-  /** False when the shared error dialog is unavailable and the text must say it. */
-  wrong(): boolean;
+  /** Sounds for a right and a wrong answer; the exercise shows the verdict itself. */
+  reward(): void; wrong(): void;
 }
 
 export function createListeningStore(deps: Dependencies) {
@@ -94,10 +92,10 @@ export function createListeningStore(deps: Dependencies) {
     if (!snapshot?.ready || snapshot.playing || !session || !snapshot.choices.some(choice => choice.value === value)) return;
     const verdict = session.answer(value, now);
     if (!verdict.accepted) return;
-    if (!verdict.correct) { patch({ state: session.state, feedback: deps.wrong() ? 'silent' : 'wrong' }); return; }
+    if (!verdict.correct) { patch({ state: session.state, feedback: 'wrong' }); deps.wrong(); return; }
     patch({ state: session.state, feedback: 'correct' });
     if (snapshot.profile) patch({ persisted: save() });
-    deps.reward(next);
+    deps.reward();
   }
   function next() { if (session?.next()) { prepareRound(); if (session.current) void listen(); } }
   async function compare(value: Answer) {

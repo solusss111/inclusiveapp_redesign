@@ -17,7 +17,7 @@ test('text recording is React-owned, handles microphone denial, translates and e
   await expect(screen.locator('section')).toHaveAttribute('lang', 'kk');
   await page.setViewportSize({ width: 320, height: 568 });
   expect(await screen.evaluate(el => el.scrollWidth <= window.innerWidth)).toBe(true);
-  await screen.locator('button').last().click(); await expect(page.locator('#grade4Menu')).toHaveClass(/active/);
+  await screen.locator('button').last().click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   expect(errors).toEqual([]);
 });
 

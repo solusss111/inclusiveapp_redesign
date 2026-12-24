@@ -6,15 +6,14 @@ import type { TextRecordingStore } from './textRecording/store';
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { TopControls } from "./components/TopControls";
-import { HomeScreen } from "./home/HomeScreen";
 import { getPracticeLocale, subscribeToPracticeLocale } from "./runtime/bridge";
-import { useActiveScreen, useNavigator } from "./navigation/navigationContext";
+import { useActiveScreen } from "./navigation/navigationContext";
 import { ListeningPractice } from './components/ListeningPractice';
 import type { ListeningStore, SoundLibrary } from './learning/listeningStore';
 import { Lessons } from './components/Lessons';
 import { CurriculumPractice } from './components/CurriculumPractice';
 import type { CurriculumStore } from './curriculum/store';
-import { GradeMenus } from './components/GradeMenus';
+import { menuScreen } from './menus/screens';
 import type { GradeRuntime } from './runtime/grades';
 import type { ReadingRuntime } from './runtime/reading';
 import { ReadingPractice } from './components/ReadingPractice';
@@ -65,17 +64,13 @@ export function PracticeApp({ topControlsRoot, learning, curriculum, grades, rea
   textRecording: TextRecordingStore;
   choiceExercises: ChoiceStore;
 }) {
-  const navigator = useNavigator();
   const locale = useSyncExternalStore(subscribeToPracticeLocale, getPracticeLocale);
   const screen = useActiveScreen();
-  const active = screen === "levelsScreen";
-  // The home and the junior class menu have their own bar with language and settings.
-  const ownBar = active || screen === "grade0Menu";
+  // The menu has its own bar with language and settings.
+  const ownBar = screen === menuScreen;
 
   return <>
     <PracticeNotices />
-    {createPortal(<HomeScreen locale={locale} active={active} onNavigate={navigator.navigate} />, document.getElementById('levelsScreen')!)}
-    <GradeMenus runtime={grades} curriculum={curriculum} locale={locale} openSyllables={reading.openSyllables} />
     <ReadingPractice runtime={reading} grades={grades.store} />
     <CardPractice runtime={cards} />
     <VerbPractice store={verbs} />
@@ -94,7 +89,7 @@ export function PracticeApp({ topControlsRoot, learning, curriculum, grades, rea
     <AlphabetPractice locale={locale} audio={reading.alphabet} />
     <ListeningPractice store={learning.store} sounds={learning.sounds} />
     <Lessons locale={locale} grades={grades.store} sounds={learning.sounds} />
-    <CurriculumPractice store={curriculum} />
+    <CurriculumPractice store={curriculum} alphabet={reading.alphabet} />
     {!ownBar && createPortal(<TopControls locale={locale} />, topControlsRoot)}
   </>;
 }

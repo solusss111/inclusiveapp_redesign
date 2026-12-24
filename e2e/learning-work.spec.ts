@@ -23,11 +23,11 @@ for (const locale of ['kk', 'ru']) test(`ten numbers play real bundled audio, pr
     const url = await page.evaluate(() => (window as unknown as { _activeAudios: HTMLAudioElement[] })._activeAudios.find(a => a.currentSrc.includes('find-number'))!.currentSrc);
     const answer = Number(url.match(new RegExp(locale + '-(\\d+)\\.mp3'))![1]); heard.add(answer);
     await expect(page.locator('.learning-number-grid button').first()).toBeEnabled({ timeout: 15000 });
-    const before = await page.locator('#learningPracticeScreen > div > p').first().textContent();
+    const before = await page.locator('#learningPracticeScreen .exercise-count').textContent();
     if (round === 0) {
       await page.locator('.learning-number-grid button').filter({ hasText: new RegExp('^' + (answer === 1 ? 2 : 1) + '$') }).click();
       await acceptMistake(page);
-      await expect(page.locator('#learningPracticeScreen > div > p').first()).toHaveText(before!);
+      await expect(page.locator('#learningPracticeScreen .exercise-count')).toHaveText(before!);
       await page.waitForTimeout(400);
     }
     await page.locator('.learning-number-grid button').filter({ hasText: new RegExp('^' + answer + '$') }).click();
@@ -38,21 +38,13 @@ for (const locale of ['kk', 'ru']) test(`ten numbers play real bundled audio, pr
 });
 
 for (const locale of ['kk', 'ru']) {
-  test(`radial entries and all syllable contexts remain reachable in ${locale}`, async ({ page }) => {
+  test(`syllable reading opens from its module and returns there in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 }); await enter(page, locale);
-    for (const parent of ['grade0VoiceMenu', 'grade0DauyspenmMenu']) {
-      await page.evaluate(id => (window as unknown as { showScreen(id: string): void }).showScreen(id), parent);
-      const section = page.locator('#' + parent);
-      const entry = section.getByRole('button', { name: locale === 'kk' ? 'Буындап оқу' : 'Чтение по слогам', exact: true, includeHidden: true });
-      if (!await section.locator('.radial-menu-container').evaluate(node => node.classList.contains('active'))) await section.locator('.radial-center-btn').click();
-      if (!await entry.isVisible()) await section.locator('.grade-menu-pages button').last().click();
-      await entry.click();
-      await expect(page.locator('#g0TynysByTask2')).toHaveClass(/active/);
-      await expect(page.locator('#learningSyllableContext')).toBeVisible();
-      await page.locator('#g0TynysByTask2 > .task-flex-container > .task-content-wrapper > button').click();
-      await expect(page.locator('#' + parent)).toHaveClass(/active/);
-    }
-    await page.screenshot({ path: `docs/trello-verification/contexts-${locale}.png`, fullPage: true });
+    await openEntry(page, 'syllables', 'speech');
+    await expect(page.locator('#g0TynysByTask2')).toHaveClass(/active/);
+    await expect(page.locator('#learningSyllableContext')).toBeVisible();
+    await page.locator('#g0TynysByTask2 > .task-flex-container > .task-content-wrapper > button').click();
+    await expect(page.locator('#curriculumCatalog [data-activity="syllables"]')).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
@@ -61,21 +53,16 @@ test('replaying an acoustic question retains the target and navigating away stop
   await enter(page);
   await openEntry(page, 'count', 'math');
   await expect(page.locator('#learningPracticeScreen .learning-sound-options button').first()).toBeEnabled();
-  const counter = await page.locator('#learningPracticeScreen > div > p').first().textContent();
+  const counter = await page.locator('#learningPracticeScreen .exercise-count').textContent();
   await page.locator('#learningPracticeScreen').getByRole('button', { name: 'Қайта тыңдау' }).click();
-  await expect(page.locator('#learningPracticeScreen > div > p').first()).toHaveText(counter!);
+  await expect(page.locator('#learningPracticeScreen .exercise-count')).toHaveText(counter!);
   await page.locator('#learningPracticeScreen').getByRole('button', { name: 'Артқа' }).click();
   await expect(page.locator('#curriculumCatalog [data-activity="count"]')).toBeVisible();
 });
 
 test('syllable playback and teacher confirmation are separate and work with remote TTS blocked', async ({ page }) => {
   await enter(page);
-  await page.evaluate(() => (window as unknown as { showScreen(id: string): void }).showScreen('grade0VoiceMenu'));
-  const voiceMenu = page.locator('#grade0VoiceMenu');
-  const reading = voiceMenu.getByRole('button', { name: 'Буындап оқу', exact: true });
-  if (!await voiceMenu.locator('.radial-menu-container').evaluate(el => el.classList.contains('active'))) await voiceMenu.locator('.radial-center-btn').click();
-  if (!await reading.isVisible()) await voiceMenu.locator('.grade-menu-pages button').last().click();
-  await reading.click();
+  await openEntry(page, 'syllables', 'speech');
   const confirm = page.locator('#learningSyllableContext').getByRole('button', { name: 'Педагог: қайталады' });
   await confirm.click(); await expect(page.locator('.learning-context-progress')).toContainText('Алдымен');
   await page.locator('#tynsbyPresets2').getByRole('button', { name: 'ТА', exact: true }).click();
@@ -83,35 +70,6 @@ test('syllable playback and teacher confirmation are separate and work with remo
   await expect(page.locator('.learning-context-progress')).toContainText('Үлгі тыңдалды', { timeout: 15000 });
   await confirm.click(); await expect(page.locator('.learning-context-progress')).toContainText('белгісі сақталды');
 });
-
-for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
-  test(`new radial hub fits ${viewport.width}x${viewport.height}`, async ({ page }) => {
-    await page.setViewportSize(viewport); await enter(page);
-    await page.evaluate(() => (window as unknown as { showScreen(id: string): void }).showScreen('learningHubScreen'));
-    await expect(page.locator('#learningHubScreen')).toHaveClass(/active/);
-    await expect.poll(() => page.locator('#learningHubScreen').evaluate(element => element.getAnimations({ subtree: true })
-      .some(animation => animation.playState === 'running' && animation.effect?.getTiming().iterations !== Infinity))).toBe(false);
-    const items = page.locator('#learningHubScreen .radial-item:visible');
-    expect(await items.count()).toBe(5);
-    for (let index = 0; index < 5; index++) {
-      const item = items.nth(index); await expect(item).toBeVisible();
-      expect(await item.evaluate(node => { const b = node.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!hit && (node === hit || node.contains(hit)); })).toBe(true);
-      expect(await item.locator('p').evaluate(node => { const b = node.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; })).toBe(true);
-      const caption = item.locator('p');
-      await caption.scrollIntoViewIfNeeded();
-      expect(await caption.evaluate(node => {
-        const b = node.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-        return [[b.left + 2, y], [b.right - 2, y], [x, b.top + 2], [x, b.bottom - 2]]
-          .every(([left, top]) => { const hit = document.elementFromPoint(left, top); return !!hit && node.contains(hit); });
-      })).toBe(true);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const back = page.locator('.learning-hub-nav').getByRole('button');
-    await expect(back).toBeVisible();
-    expect(await back.evaluate(node => { const b = node.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!hit && (node === hit || node.contains(hit)); })).toBe(true);
-    await page.screenshot({ path: `docs/trello-verification/hub-${viewport.width}.png`, fullPage: true });
-  });
-}
 
 for (const locale of ['kk', 'ru']) for (const mode of ['count', 'rhythm', 'tempo', 'pitch']) {
   test(`pictured listening ${mode} preserves real Web Audio and answers in ${locale}`, async ({ page }) => {
@@ -141,7 +99,7 @@ for (const locale of ['kk', 'ru']) for (const mode of ['count', 'rhythm', 'tempo
       : events[0].frequency === 220 ? 'low' : events[0].frequency === 440 ? 'mid' : 'high';
     const correct = page.locator(`[data-answer="${target}"]`);
     const other = await answers.evaluateAll((nodes, value) => nodes.find(n => n.getAttribute('data-answer') !== value)!.getAttribute('data-answer')!, target);
-    const counter = page.locator('#learningPracticeScreen > div > p').first(), before = await counter.textContent();
+    const counter = page.locator('#learningPracticeScreen .exercise-count'), before = await counter.textContent();
     await page.locator(`[data-answer="${other}"]`).click(); await acceptMistake(page);
     await expect(counter).toHaveText(before!); await page.waitForTimeout(400);
     if (mode === 'rhythm') {

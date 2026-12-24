@@ -86,7 +86,7 @@ test('the real letter sample plays locally, retries failures and stops on langua
   await page.locator('#articListen').click(); await navigate(page, 'grade2Menu'); await expect(page.locator('#articulationModal')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (window as App)._activeAudios.filter(audio => audio.src.includes('/sounds/letters/') && !audio.paused).length)).toBe(0);
   await page.evaluate(() => (window as App).openArticulationMap('grade2Menu')); await page.locator('.artic-back').click();
-  await expect(page.locator('#grade2Menu')).toHaveClass(/active/);
+  await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
 });
 
 test('microphone permission errors close their context and can be retried', async ({ page }) => {
@@ -175,6 +175,6 @@ test.describe('touch controls', () => {
     expect(await page.locator('.artic-lesson-close').evaluate(element => { const box = element.getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight; })).toBe(true);
     await page.screenshot({ path: info.outputPath('lesson-landscape.png'), animations: 'disabled' });
     await page.locator('.artic-lesson-close').tap(); await page.locator('.artic-back').tap();
-    await expect(page.locator('#levelsScreen')).toHaveClass(/active/);
+    await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   });
 });

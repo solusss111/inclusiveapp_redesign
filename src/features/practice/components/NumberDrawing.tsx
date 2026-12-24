@@ -27,12 +27,12 @@ export function NumberDrawing({ locale }: { locale: Locale }) {
   }
   const end = () => { previous.current = null; };
   return <details className="learning-drawing">
-    <summary>{text('✍ Цифрды жазып көр', '✍ Попробуй написать цифру')}</summary>
-    <p>{text('Саусақпен немесе тінтуірмен жазыңыз. Жауапты жоғарыдағы цифрдан таңдаңыз.', 'Рисуйте пальцем или мышью. Ответ выбирайте среди цифр выше.')}</p>
+    <summary>{text('✍ Цифрды жазып көр', '✍ Попробуй написать цифру')}</summary><div className="exercise-sheet">
+    <p>{text('Саусақпен немесе тінтуірмен жазыңыз. Содан кейін жауапты таңдаңыз.', 'Рисуйте пальцем или мышью. Потом выберите ответ.')}</p>
     <canvas ref={canvas} width={640} height={260} aria-label={text('Цифр жазуға арналған орын', 'Область для рисования цифр')}
       onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} />
     <button type="button" className="btn btn-secondary" onClick={() => { end(); const node = canvas.current; node?.getContext('2d')?.clearRect(0, 0, node.width, node.height); }}>
       {text('Тазалау', 'Очистить')}
     </button>
-  </details>;
+  </div></details>;
 }

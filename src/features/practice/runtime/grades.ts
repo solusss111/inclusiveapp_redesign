@@ -1,4 +1,3 @@
-import type { Lesson } from '../curriculum/types';
 import type { SoundLibrary } from '../learning/listeningStore';
 import type { ListeningMode } from '../learning/content';
 import type { ProgressScope } from '../learning/progress';
@@ -10,7 +9,6 @@ type GradeWindow = Window & {
   CorexGrades?: { readonly current: number; readonly junior: number; readonly parent: string;
     select(value: number): void; selectJunior(value: JuniorGrade): void; recordListening(objective: string, detail: Record<string, unknown>, scope?: ProgressScope): boolean;
     recordRecognition(objective: string, detail: Record<string, unknown>): boolean };
-  CorexCurriculumContent: { lessons: Lesson[] };
   CorexGradeSounds: SoundLibrary;
   practiceListening?: { open(mode: Exclude<ListeningMode, 'recognition'>): void;
     saveProgress(grade: number, context: string, objective: string, detail: Record<string, unknown>, scope?: ProgressScope): boolean };
@@ -36,7 +34,7 @@ export function installPracticeGrades(navigator: ScreenNavigator, app = window a
     app.dispatchEvent(new Event('learning-grade-change'));
   });
   const releaseNavigation = navigator.register({ name: 'react-grades', prepare: store.prepare });
-  function openExercise(action: Exclude<MenuAction, { kind: 'lesson' | 'syllables' | 'module' }>, from: string) {
+  function openExercise(action: Exclude<MenuAction, { kind: 'lesson' | 'syllables' }>, from: string) {
     switch (action.kind) {
       case 'screen':
         navigator.navigate(action.screen); break;
@@ -44,7 +42,7 @@ export function installPracticeGrades(navigator: ScreenNavigator, app = window a
       case 'listening': app.practiceListening?.open(action.mode); break;
     }
   }
-  return { store, menus: createGradeMenus(app.CorexCurriculumContent.lessons, app.CorexGradeSounds), openExercise,
+  return { store, menus: createGradeMenus(app.CorexGradeSounds), openExercise,
     dispose() {
       releaseNavigation(); releaseChanges();
       if (previous === undefined) delete app.CorexGrades; else app.CorexGrades = previous;

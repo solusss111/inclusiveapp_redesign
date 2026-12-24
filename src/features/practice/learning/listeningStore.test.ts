@@ -19,7 +19,7 @@ function setup() {
     stages: () => ['start', 'extended'], practiceStages: () => ['start', 'extended'], releasedGrade: grade => grade, choiceCount: () => 2,
     profile: (grade, category, stage = 'start') => ({ grade, category, stage, items }), options: items => items,
   };
-  const save = vi.fn(() => true), reward = vi.fn<(next: () => void) => void>(), wrong = vi.fn(() => false);
+  const save = vi.fn(() => true), reward = vi.fn(), wrong = vi.fn();
   const store = createListeningStore({ player, sounds, getLocale: () => 'kk', getLearner: () => 'learner', save, reward, wrong });
   const finish = async () => { plays.at(-1)!.resolve(); await Promise.resolve(); };
   return { store, player, plays, samples, save, reward, wrong, finish };
@@ -50,13 +50,13 @@ describe('React listening sessions', () => {
     expect(save).toHaveBeenCalledTimes(1);
   });
 
-  it('stays silent in the text when the shared error dialog speaks, and continues from the reward', async () => {
-    const { store, reward, wrong, finish } = setup(); wrong.mockReturnValue(true);
+  it('reports a mistake once and waits for «Next» after the right answer', async () => {
+    const { store, reward, wrong, finish } = setup();
     store.start({ host: 'learningPracticeScreen', mode: 'count', grade: 1 }); await finish();
     const target = store.getSnapshot()!.target!;
     store.answer(store.getSnapshot()!.choices.find(choice => choice.value !== target)!.value, 1000);
-    expect(store.getSnapshot()!.feedback).toBe('silent'); expect(reward).not.toHaveBeenCalled();
-    store.answer(target, 2000); reward.mock.calls[0][0]();
+    expect(store.getSnapshot()!.feedback).toBe('wrong'); expect(wrong).toHaveBeenCalledOnce(); expect(reward).not.toHaveBeenCalled();
+    store.answer(target, 2000); store.next();
     expect(store.getSnapshot()).toMatchObject({ state: { index: 1 }, playing: true, ready: false });
   });
 

@@ -147,7 +147,7 @@ for (const [width, height, locale, theme] of [[320, 568, 'kk', 'light'], [320, 5
       await page.screenshot({ path: info.outputPath(`${mode.id}-last-card.png`), animations: 'disabled' });
       await root(page).locator('.dv-instruction').evaluate(element => element.scrollIntoView({ block: 'center' }));
       await page.screenshot({ path: info.outputPath(`${mode.id}-instruction.png`), animations: 'disabled' });
-      await root(page).locator('.dv-back').click(); await expect(page.locator('#grade0DauyspenmMenu')).toHaveClass(/active/);
+      await root(page).locator('.dv-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
     }
     expect(errors).toEqual([]);
   });

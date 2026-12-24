@@ -15,7 +15,7 @@ export function createGradeStore() {
   return {
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    /** Opens a class without passing through its menu, for example from the catalog or a link. */
+    /** Opens a class from the menu or a link. */
     select(value: number) {
       if (!Number.isInteger(value) || value < 0 || value > 4) return;
       update({ current: value as Grade, ...(value < 2 && { junior: value as JuniorGrade }) });
@@ -24,8 +24,8 @@ export function createGradeStore() {
       if (value !== 0 && value !== 1) return;
       update({ current: value, junior: value });
     },
-    prepare({ to }: NavigationTransition) {
-      const match = /^grade([0234])Menu$/.exec(to);
+    prepare({ to, requested = to }: NavigationTransition) {
+      const match = /^grade([0234])Menu$/.exec(requested);
       if (match) update({ current: match[1] === '0' ? snapshot.junior : Number(match[1]) as Grade });
     },
   };

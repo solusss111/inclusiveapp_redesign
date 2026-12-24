@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioWindow } from '../audio/types';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { NavigationContext } from '../navigation/navigationContext';
-import { errorDialog, rewardDialog } from '../rewards/runtime';
 import { createClipPlayer, findClipProblem, hasSound } from './clips';
 import { SoundQuiz, type QuizClip, type QuizTexts } from './SoundQuiz';
 
@@ -14,7 +13,7 @@ class FakeAudio extends EventTarget {
   finish() { this.ended = true; this.dispatchEvent(new Event('ended')); }
 }
 beforeEach(() => { audios.length = 0; vi.stubGlobal('Audio', FakeAudio); });
-afterEach(() => { cleanup(); rewardDialog.close(false); errorDialog.close(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const clips: QuizClip[] = ['one', 'two'].map(id => ({ id, answer: id, labels: [id + '-kk', id + '-ru'], src: id + '.mp3', fallback: '🎵' }));
 const empty: [string, string] = ['', ''];
@@ -30,11 +29,11 @@ describe('sound quiz', () => {
     expect(card('one')).toBeDisabled(); listen(); expect(card('one')).toBeDisabled(); await end();
     const target = audios[0].src.replace('.mp3', ''), other = target === 'one' ? 'two' : 'one';
     fireEvent.click(card(other)); submit();
-    expect(errorDialog.getSnapshot().open).toBe(true); expect(card(target)).toBeDisabled(); expect(progress).not.toHaveBeenCalled(); act(() => errorDialog.close());
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Тағы бір рет ойланып көр'); expect(screen.getByRole('button', { name: 'Қайталап көр' })).toBeVisible(); expect(card(target)).toBeDisabled(); expect(progress).not.toHaveBeenCalled();
     const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
-    listen(); await end(); fireEvent.click(card(target)); submit(); submit(); later.mockRestore();
-    expect(rewardDialog.getSnapshot()).toBe(true); expect(progress).toHaveBeenCalledOnce();
-    act(() => rewardDialog.close()); expect(card(other)).toBeDisabled();
+    listen(); await end(); fireEvent.click(card(target)); submit(); later.mockRestore();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Жарайсың'); expect(progress).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Келесі' })); expect(card(other)).toBeDisabled();
     listen(); expect(audios.at(-1)!.src).toBe(other + '.mp3'); unmount(); expect(audios.at(-1)!.pause).toHaveBeenCalled();
   });
 });

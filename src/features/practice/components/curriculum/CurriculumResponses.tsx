@@ -1,9 +1,15 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { CurriculumStore, PracticeSnapshot } from '../../curriculum/store';
 import type { Scene } from '../../curriculum/types';
 import type { Locale } from '../../learning/content';
-import { answerIcon } from '../../curriculum/presentation';
-import { CurriculumOrbit, type OrbitItem } from './CurriculumOrbit';
+import { answerIcon, genericIcons } from '../../curriculum/presentation';
+import { AnswerMark, AnswersLabel, type Tone } from '../../exercise/ExerciseFrame';
+import { answerColumns } from '../../exercise/text';
+
+interface AnswerItem {
+  key: string; label: string; icon: ReactNode; caption: string; onClick(): void;
+  className?: string; disabled?: boolean; hidden?: boolean; pressed?: boolean; lang?: string; attributes?: Record<string, string>;
+}
 
 function Picture({ scene }: { scene: Scene }) {
   const symbols = { winter: ['🌲', '🐦', '❄️'], build: ['👨', '👧', '🛠️'], seed: ['👧', '🌾', '🏠'], birds: ['🐦', '🏠', '🐦'] }[scene];
@@ -14,8 +20,9 @@ function Picture({ scene }: { scene: Scene }) {
 }
 
 export function CurriculumResponses({ practice, store, locale }: { practice: PracticeSnapshot; store: CurriculumStore; locale: Locale }) {
-  const { step, state, choices, playing, lesson } = practice;
+  const { step, state, choices, playing } = practice;
   const [selected, setSelected] = useState(state.order[0]);
+  const [picked, setPicked] = useState('');
   const row = useRef<HTMLDivElement>(null), restoreFocus = useRef(false);
   useLayoutEffect(() => {
     if (!restoreFocus.current) return;
@@ -24,7 +31,7 @@ export function CurriculumResponses({ practice, store, locale }: { practice: Pra
   const composition = step?.skill === 'problem-composition';
   const text = (kk: string, ru: string) => locale === 'ru' ? ru : kk;
   const disabled = playing || !state.heard || state.solved;
-  let items: OrbitItem[] = [];
+  let items: AnswerItem[] = [];
   if (step?.kind === 'choice') items = choices.map(choice => ({ key: choice.value, label: choice.label,
     caption: choice.label, icon: answerIcon(choice.label), lang: 'kk',
     attributes: { 'data-choice': choice.value }, disabled, pressed: state.solved && choice.value === step.answer, onClick: () => store.answer(choice.value) }));
@@ -36,20 +43,29 @@ export function CurriculumResponses({ practice, store, locale }: { practice: Pra
   ];
   if (step?.kind === 'order') items = state.order.map((value, index) => {
     const item = step.orderItems!.find(entry => entry.value === value)!;
-    return { key: value, label: `${index + 1}. ${item.label}`, caption: `${index + 1}. ${item.label.length > 34 ? item.label.slice(0, 32) + '…' : item.label}`,
+    return { key: value, label: `${index + 1}. ${item.label}`, caption: `${index + 1}. ${item.label}`,
       icon: item.scene ? <Picture scene={item.scene} /> : '🧩', className: 'curriculum-order-pick', attributes: { 'data-order-pick': value },
       disabled, pressed: selected === value, onClick: () => setSelected(value) };
   });
   const orderItem = step?.kind === 'order' ? step.orderItems!.find(item => item.value === selected) : null;
   const index = state.order.indexOf(selected);
-  if (!orderItem) return <div className="curriculum-options curriculum-simple-choices">
-    {items.map(item => <button key={item.key} type="button" {...item.attributes} lang={item.lang} aria-label={item.label} aria-pressed={item.pressed}
-      hidden={item.hidden} disabled={item.disabled} onClick={item.onClick}>
-      <span className="curriculum-orbit-icon" aria-hidden="true">{item.icon}</span><span className="curriculum-orbit-caption">{item.caption}</span>
-    </button>)}
+  const shown = items.filter(item => !item.hidden);
+  const cards = <div className={`exercise-answers ${orderItem ? '' : 'curriculum-options '}curriculum-simple-choices`} style={answerColumns(shown.length)}
+    data-long={shown.some(item => item.label.length > 40) ? '' : undefined}>
+    {shown.map(item => {
+      const tone: Tone = item.pressed && !orderItem ? 'correct' : picked === item.key && practice.feedback === 'wrong' ? 'wrong' : undefined;
+      return <button key={item.key} type="button" className={`exercise-answer ${item.className || ''}`} data-tone={tone} data-plain={genericIcons.includes(item.icon as string) ? '' : undefined}
+        data-short={item.label.length <= 6 ? '' : undefined} {...item.attributes} lang={item.lang} aria-label={item.label} aria-pressed={item.pressed}
+        disabled={item.disabled} onClick={() => { setPicked(item.key); item.onClick(); }}>
+        <span className="curriculum-orbit-icon exercise-picture" aria-hidden="true">{item.icon}</span><span className="curriculum-orbit-caption exercise-caption">{item.caption}</span><AnswerMark tone={tone} />
+      </button>;
+    })}
   </div>;
-  return <div className="curriculum-options">
-    <CurriculumOrbit title={lesson.title} items={items} active={practice.active} />
+  const locked = (!state.heard && !state.solved) || playing;
+  // Ordering asks to move cards, not to choose one.
+  const label = step?.audio && (locked || !orderItem) && <AnswersLabel locale={locale} locked={locked} result={state.solved ? 'correct' : undefined} />;
+  if (!orderItem) return <>{label}{cards}</>;
+  return <div className="curriculum-ordering">{label}{cards}
       <div className="curriculum-order"><div ref={row} data-order-value={selected}>
         {orderItem.scene && <Picture scene={orderItem.scene} />}
         <span className="curriculum-order-text">{index + 1}. {orderItem.label}</span>
@@ -58,6 +74,5 @@ export function CurriculumResponses({ practice, store, locale }: { practice: Pra
           aria-label={text('Жоғары / төмен жылжыту: ', 'Переместить вверх / вниз: ') + orderItem.label + ' ' + (direction === -1 ? '↑' : '↓')}
           onClick={() => { restoreFocus.current = true; store.move(index, index + direction); }}>{direction === -1 ? '↑' : '↓'}</button>)}</div>
       </div></div>
-      <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => store.answer('check-order')}>{text('Тексеру', 'Проверить')}</button>
   </div>;
 }

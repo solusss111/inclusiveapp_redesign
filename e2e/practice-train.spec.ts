@@ -100,7 +100,7 @@ test('leaving during inference ignores a late correct result and releases microp
   await page.locator('#voiceCenterBtn').click(); await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'checking', { timeout: 20000 });
   await stopped(page); await page.locator('.train-back').click();
   await page.workers()[0].evaluate(() => { const w = self as unknown as StubWorker; w.postMessage({ id: w.requestId, segments: [{ phone: w.phone, confidence: 1 }] }); });
-  await expect(page.locator('#grade0VoiceMenu')).toHaveClass(/active/);
+  await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   expect(await page.evaluate(() => (window as TrainApp).trainRewards)).toBe(0); expect(errors).toEqual([]);
 });
 
@@ -158,6 +158,6 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
     await expect(page.locator('#trainVoiceStop')).toBeVisible(); await page.locator('#trainVoiceStop').scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath('train-capture.png') });
     await page.locator('#trainVoiceStop').click(); await stopped(page); await page.locator('.train-back').click();
-    await expect(page.locator('#grade0VoiceMenu')).toHaveClass(/active/); expect(errors).toEqual([]);
+    await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/); expect(errors).toEqual([]);
   });
 }

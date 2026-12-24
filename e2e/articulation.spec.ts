@@ -24,9 +24,8 @@ async function settleMenu(page: Page, id: string) {
 
 async function enterMenu(page: Page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await settleMenu(page, 'levelsScreen');
-  await accessibleClick(page.locator('#gradePicker [data-destination="grade0Menu"]'));
-  await settleMenu(page, 'grade0Menu');
+  await settleMenu(page, 'curriculumCatalog');
+  await accessibleClick(page.locator('[data-grade="0"]'));
 }
 
 /** Some exercises explain a mistake in a dialog, others only in the status line. */

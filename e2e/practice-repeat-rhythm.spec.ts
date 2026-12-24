@@ -1,4 +1,4 @@
-import { test, expect, type Page } from './fixtures';
+import { openEntry, test, expect, type Page } from './fixtures';
 
 type RhythmApp = Window & typeof globalThis & { showScreen(screen: string): void; CorexGrades: { selectJunior(grade: number): void }; rhythmContexts: AudioContext[]; stopAllAppAudio(): void; rhythmCaptures: number; rhythmRewards: number; showReward(): void };
 
@@ -69,10 +69,7 @@ test('keeps a real sounding context until leaving, then opens a fresh exercise f
   expect(await page.evaluate(() => (window as RhythmApp).rhythmContexts.at(-1)?.state)).toBe('running');
   await page.locator('.rhythm-back').click(); await expect(exercise).toHaveCount(0);
   expect(await page.evaluate(() => (window as RhythmApp).rhythmContexts.at(-1)?.state)).toBe('closed');
-  const menu = page.locator('#grade0SoundsMenu'); await expect(menu).toHaveClass(/active/);
-  const next = menu.getByRole('button', { name: 'Следующая страница', exact: true });
-  while (!await menu.locator('[data-destination="g0TaskRepeatRhythm"]').isVisible()) await next.click();
-  await menu.locator('[data-destination="g0TaskRepeatRhythm"]').click(); await expect(exercise).toHaveAttribute('data-phase', 'idle'); expect(errors).toEqual([]);
+  await openEntry(page, 'repeat-rhythm', 'listening'); await expect(exercise).toHaveAttribute('data-phase', 'idle'); expect(errors).toEqual([]);
 });
 
 for (const reason of ['hidden', 'pagehide', 'grade', 'global-stop', 'content', 'level']) test(`cancels a sample on ${reason}`, async ({ page }) => {

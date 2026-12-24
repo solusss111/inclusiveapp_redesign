@@ -2,37 +2,36 @@ import { lessonIcon } from '../curriculum/presentation';
 import { identity } from '../curriculum/session';
 import type { Lesson } from '../curriculum/types';
 import type { GradeMenuDefinition, MenuAction } from './definitions';
+import { russianTitle } from './lessonTitles';
+import { isFormerMenu } from './screens';
 
-/** Thematic modules of the class menus. Every lesson and activity belongs to one of them. */
+/** Thematic modules of a class, in menu order: the same order in every class. */
 export const modules = {
-  math: { labels: ['Математика', 'Математика'], icon: '🔢' },
   listening: { labels: ['Тыңдау', 'Слушаем'], icon: '🎧' },
-  breathing: { labels: ['Тыныс', 'Дыхание'], icon: '🫁' },
   phonetics: { labels: ['Дыбыстау', 'Произносим'], icon: '👄' },
   speech: { labels: ['Сөйлеу', 'Речь'], icon: '🗣️' },
-  comprehension: { labels: ['Түсіну', 'Понимание'], icon: '📖' },
+  breathing: { labels: ['Тыныс', 'Дыхание'], icon: '🫁' },
   sentence: { labels: ['Сөйлем', 'Предложения'], icon: '🧩' },
+  comprehension: { labels: ['Түсіну', 'Понимание'], icon: '📖' },
+  math: { labels: ['Математика', 'Математика'], icon: '🔢' },
   spatial: { labels: ['Бағыттар', 'Ориентация'], icon: '🧭' },
 } as const satisfies Record<string, { labels: readonly [string, string]; icon: string }>;
 export type ModuleKey = keyof typeof modules;
 export const moduleKeys = Object.keys(modules) as ModuleKey[];
 
-export type CatalogAction = Exclude<MenuAction, { kind: 'module' }>;
 export interface CatalogItem {
-  id: string; labels: [string, string]; icon: string; module: ModuleKey; action: CatalogAction;
+  id: string; labels: [string, string]; icon: string; module: ModuleKey; action: MenuAction;
   /** Menu the activity came from: the exercise reads its context and its «Артқа» target from it. */
   source?: string;
-  /** Key of the saved lesson result, for the completed mark. */
+  /** Key of the saved lesson result. */
   progressKey?: string;
 }
-export interface Topic { key: string; labels: [string, string]; icon: string; children: Topic[]; items: CatalogItem[] }
-type TopicStep = [key: string, kk: string, ru: string, icon: string];
+export interface Topic { key: string; labels: [string, string]; items: CatalogItem[] }
+type TopicName = [key: string, kk: string, ru: string];
 
 /** Grade 2 repeats the shared 0–1 programme and keeps its own progress. */
 export const isJuniorProgram = (grade: number) => grade <= 2;
 export const juniorCopy = (lesson: Lesson): Lesson => ({ ...lesson, grade: 2, sourceGrade: lesson.grade, progressScope: 'junior-copy' });
-
-const isMenu = (screen: string) => /Menu$/.test(screen) || ['sentenceModuleScreen', 'learningHubScreen'].includes(screen);
 
 const activityModules: [RegExp, ModuleKey][] = [
   [/^(g2Task4|numbers|count)$/, 'math'],
@@ -49,6 +48,10 @@ function activityModule(id: string, category?: string): ModuleKey {
 const titles: Record<string, [string, string]> = {
   g0Task2: ['Пойыз', 'Поезд'],
   syllables: ['Буындап оқу (Дауыс)', 'Чтение по слогам (Голос)'],
+  sentenceBuilderScreen: ['Сөйлем құрастыру', 'Составь предложение'],
+  g0DShakJattugu: ['Дауыс шақыру · жаттығу', 'Вызов голоса · упражнение'],
+  g0DShakTapsyrma: ['Дауыс шақыру · тапсырма', 'Вызов голоса · задание'],
+  g3Task2: ['Интонация · 2', 'Интонация · 2'],
 };
 
 function activities(grade: number, menus: GradeMenuDefinition[]): CatalogItem[] {
@@ -58,9 +61,9 @@ function activities(grade: number, menus: GradeMenuDefinition[]): CatalogItem[] 
     // Upper classes share only the recognition sounds with the junior menus.
     const shared = !junior && menu.id === 'grade0SoundsMenu';
     if (junior ? menu.grade !== undefined : menu.id !== own && !shared) continue;
-    for (const entry of menu.activities ?? menu.entries) {
+    for (const entry of menu.entries) {
       const { action } = entry;
-      if (action.kind === 'lesson' || action.kind === 'module' || (action.kind === 'screen' && isMenu(action.screen))) continue;
+      if (action.kind === 'lesson' || (action.kind === 'screen' && isFormerMenu(action.screen))) continue;
       if (seen.has(entry.id) || (shared && !entry.soundCategory)) continue;
       seen.add(entry.id);
       result.push({ id: entry.id, labels: titles[entry.id] ?? entry.labels, icon: entry.icon, action, source: menu.id,
@@ -74,7 +77,7 @@ const screenLesson = (id: string, module: ModuleKey, icon: string, screen: strin
   ({ id, module, icon, labels: [kk, ru], action: { kind: 'screen', screen } });
 
 function lessonItem(lesson: Lesson, id = lesson.id, suffix: [string, string] = ['', '']): CatalogItem {
-  return { id, labels: [lesson.title + suffix[0], lesson.title + suffix[1]], icon: lessonIcon(lesson),
+  return { id, labels: [lesson.title + suffix[0], russianTitle(lesson.title) + suffix[1]], icon: lessonIcon(lesson),
     module: lesson.id === 'one-breath' ? 'breathing' : lesson.category,
     action: { kind: 'lesson', lesson }, progressKey: identity(lesson) };
 }
@@ -111,75 +114,61 @@ export function modulesFor(items: CatalogItem[]) {
   return moduleKeys.filter(key => items.some(item => item.module === key));
 }
 
-function same(value: string): TopicStep { return [value, value, value, '🔤']; }
-function pairTopic(title: string): TopicStep[] {
-  const first = title[0];
-  if ('АӘОӨУҰҮЫІИЭЕ'.includes(first)) {
-    const band = 'АӘО'.includes(first) ? 'А · Ә · О' : 'УҰҮӨ'.includes(first) ? 'У · Ү · Ө' : 'Ы · І · И · Е';
-    return [['vowels', 'Дауысты дыбыстар', 'Гласные', '🔤'], same(band), same(title)];
-  }
-  const band = 'МНЛРТ'.includes(first) ? 'М · Н · Л · Р · Т' : 'ПБФ'.includes(first) ? 'П · Б · Ф'
-    : 'СЗШЖДЧЩ'.includes(first) ? 'С · Ш · Д · Ч' : 'К · Г · Қ · Х';
-  const path: TopicStep[] = [['consonants', 'Дауыссыз дыбыстар', 'Согласные', '🔤'], same(band)];
-  if (band === 'К · Г · Қ · Х') path.push(same(first === 'Қ' ? 'Қ · Х · Һ' : 'К · Г · Х'));
-  return [...path, same(title)];
-}
-function comprehensionTopic(id: string, title: string, icon: string): TopicStep[] {
-  if (/Диалог/.test(title) || id === 'g4Task2') return [['dialogues', 'Диалогтар', 'Диалоги', '💬']];
-  if (/phrase|sentence/.test(id)) return [['phrases', 'Сөйлемдер', 'Фразы', '📝']];
-  if (/objects/.test(id)) return [['objects', 'Заттар', 'Предметы', '🧸']];
-  const kind: TopicStep = /library|school|familiar|extended-14|disputed/.test(id) ? ['school', 'Мектеп пен кітаптар', 'Школа и книги', '📚']
-    : /walk|seed|birds|unfamiliar|extended-15/.test(id) ? ['nature', 'Табиғат', 'Природа', '🌳'] : ['stories', 'Әңгімелер', 'Истории', '📖'];
-  return [kind, [title, title, title, icon]];
-}
-export function topicPath(item: CatalogItem): TopicStep[] {
-  const { id, module, icon } = item, title = item.labels[0].split(' · ')[0];
+function topicOf({ id, module, labels }: CatalogItem): TopicName | null {
+  const title = labels[0].split(' · ')[0];
   switch (module) {
     case 'listening':
-      if (/^(g0Task3|g0Task5|g3Task1|g4Task5|g3SingerVoices|rhythm|tempo|pitch|repeat-rhythm)$/.test(id)) return [['music', 'Музыка', 'Музыка', '🎵']];
-      if (/^(g0Task4|g0Task6|g0TaskWild)$/.test(id)) return [['nature', 'Табиғат', 'Природа', '🌳']];
-      return [['everyday', 'Күнделікті дыбыстар', 'Звуки вокруг', '🏠']];
+      if (/^(g0Task3|g0Task5|g3Task1|g4Task5|g3SingerVoices|rhythm|tempo|pitch|repeat-rhythm)$/.test(id)) return ['music', 'Музыка', 'Музыка'];
+      if (/^(g0Task4|g0Task6|g0TaskWild)$/.test(id)) return ['nature', 'Табиғат', 'Природа'];
+      return ['everyday', 'Күнделікті дыбыстар', 'Звуки вокруг'];
     case 'phonetics':
-      if (/^[А-ЯӘҒҚҢӨҰҮҺІЁ]\s*[–—-]\s*[А-ЯӘҒҚҢӨҰҮҺІЁ]$/u.test(title)) return pairTopic(title);
-      if (/syllable|Syllables|^g2Task3$/.test(id)) return [['syllables', 'Буындар', 'Слоги', '👏']];
-      return [['articulation', 'Артикуляция', 'Артикуляция', '👄']];
-    case 'comprehension': return comprehensionTopic(id, title, icon);
+      if (soundPair(labels[0])) return vowels.includes(title[0]) ? ['vowels', 'Дауысты дыбыстар', 'Гласные'] : ['consonants', 'Дауыссыз дыбыстар', 'Согласные'];
+      if (/syllable|Syllables|^g2Task3$/.test(id)) return ['syllables', 'Буындар', 'Слоги'];
+      return ['articulation', 'Артикуляция', 'Артикуляция'];
+    case 'comprehension':
+      if (/Диалог/.test(title) || id === 'g4Task2') return ['dialogues', 'Диалогтар', 'Диалоги'];
+      if (/phrase|sentence/.test(id)) return ['phrases', 'Сөйлемдер', 'Фразы'];
+      if (/objects/.test(id)) return ['objects', 'Заттар', 'Предметы'];
+      // «unfamiliar» texts are about nature; test them before the «familiar» school ones.
+      if (/walk|seed|birds|unfamiliar|extended-15/.test(id)) return ['nature', 'Табиғат', 'Природа'];
+      if (/library|school|familiar|extended-14|disputed/.test(id)) return ['school', 'Мектеп пен кітаптар', 'Школа и книги'];
+      return ['stories', 'Әңгімелер', 'Истории'];
     case 'speech':
-      if (id === 'g2-punctuation') return [['punctuation', 'Тыныс белгілері', 'Знаки препинания', '❓']];
-      if (id === 'speech-pyramids') return [['speech-pyramids', 'Сөйлемдер', 'Предложения', '🧩']];
-      if (/Frog|^g0Task2$|DShak/.test(id)) return [['games', 'Дауыс ойындары', 'Игры с голосом', '🎲']];
-      if (/stress|^g3Task[35]$|syntagm/.test(id)) return [['words', 'Сөздер мен екпін', 'Слова и ударение', '🗣️']];
-      return [['voice', 'Дауыс пен интонация', 'Голос и интонация', '🎤']];
-    case 'math': {
-      if (/times|multiply/.test(id)) {
-        const band = Number(id.split('-').at(-1)) <= 5 ? '2 · 3 · 4 · 5' : '6 · 7 · 8 · 9';
-        return [['multiply', 'Көбейту', 'Умножение', '✖️'], [band, band, band, '✖️']];
-      }
-      if (/division/.test(id)) return [['division', 'Бөлу', 'Деление', '➗']];
-      if (/compar|^g2Task4$/.test(id)) return [['signs', 'Таңбалар', 'Знаки', '➕']];
-      return [['numbers', 'Сандар', 'Числа', '🔢']];
-    }
-    default: return [];
+      if (id === 'g2-punctuation') return ['punctuation', 'Тыныс белгілері', 'Знаки препинания'];
+      if (id === 'speech-pyramids') return ['speech-pyramids', 'Сөйлемдер', 'Предложения'];
+      if (/Frog|^g0Task2$|DShak/.test(id)) return ['games', 'Дауыс ойындары', 'Игры с голосом'];
+      if (/stress|^g3Task[35]$|syntagm/.test(id)) return ['words', 'Сөздер мен екпін', 'Слова и ударение'];
+      return ['voice', 'Дауыс пен интонация', 'Голос и интонация'];
+    case 'math':
+      if (/times|multiply/.test(id)) return ['multiply', 'Көбейту', 'Умножение'];
+      if (/division/.test(id)) return ['division', 'Бөлу', 'Деление'];
+      if (/compar|^g2Task4$/.test(id)) return ['signs', 'Таңбалар', 'Знаки'];
+      return ['numbers', 'Сандар', 'Числа'];
+    default: return null;
   }
+}
+export const vowels = 'АӘЕЁИІОӨУҰҮЫЭЮЯ';
+/** «А–Ә» → its two letters; null for any other title. */
+export function soundPair(title: string): [string, string] | null {
+  const match = /^([А-ЯӘҒҚҢӨҰҮҺІЁ])\s*[–—-]\s*([А-ЯӘҒҚҢӨҰҮҺІЁ])$/u.exec(title);
+  return match && [match[1], match[2]];
 }
 
-export function topicTree(module: ModuleKey, items: CatalogItem[]): Topic {
-  const { labels, icon } = modules[module];
-  const root: Topic = { key: module, labels: [...labels], icon, children: [], items: [] };
+/** Every task of a module at once, under topic headings; a short module needs none. */
+export function moduleTopics(module: ModuleKey, all: CatalogItem[]): Topic[] {
+  const items = all.filter(item => item.module === module), topics: Topic[] = [];
+  if (items.length <= 6) return [{ key: '', labels: ['', ''], items }];
   for (const item of items) {
-    if (item.module !== module) continue;
-    let branch = root; branch.items.push(item);
-    for (const [key, kk, ru, stepIcon] of topicPath(item)) {
-      let child = branch.children.find(topic => topic.key === key);
-      if (!child) { child = { key, labels: [kk, ru], icon: stepIcon, children: [], items: [] }; branch.children.push(child); }
-      child.items.push(item); branch = child;
-    }
+    const [key, kk, ru] = topicOf(item) ?? ['', '', ''];
+    let topic = topics.find(other => other.key === key);
+    if (!topic) { topic = { key, labels: [kk, ru], items: [] }; topics.push(topic); }
+    topic.items.push(item);
   }
-  return root;
+  return topics;
 }
-/** Walks to the open topic. A key that this class does not have is skipped. */
-export function openTopic(root: Topic, path: string[]) {
-  return path.reduce((branch, key) => branch.children.find(child => child.key === key) ?? branch, root);
+const searchable = (text: string) => text.normalize('NFC').toLowerCase().replace(/[\s–—-]+/g, '');
+/** Finds tasks of the whole class by a part of the title in either language. */
+export function searchItems(query: string, items: CatalogItem[]) {
+  const wanted = searchable(query);
+  return items.filter(item => item.labels.some(label => searchable(label).includes(wanted)));
 }
-/** A short list opens at once; a long one is split into its topics first. */
-export const showsItems = (topic: Topic) => topic.items.length <= 6 || !topic.children.length;

@@ -12,25 +12,24 @@ test.afterEach(async ({ page }) => {
   expect(errors.get(page)).toEqual([]);
 });
 /** A teacher's link opens a class at once; `grade=0-1` is the shared junior section. */
-async function openClass(page: Page, grade: '0-1' | '2' | '3' | '4', lang = 'ru') {
+async function openLink(page: Page, grade: '0-1' | '2' | '3' | '4', lang = 'ru') {
   await page.goto(`/?grade=${grade}&lang=${lang}`, { waitUntil: 'domcontentloaded' });
-  const menu = grade === '0-1' ? 'grade0Menu' : `grade${grade}Menu`;
-  await expect(page.locator('#' + menu)).toHaveClass(/active/);
-  return menu;
+  await expect(page.locator(`#curriculumCatalog.active [data-grade="${grade === '0-1' ? 0 : grade}"]`)).toHaveAttribute('aria-pressed', 'true');
 }
 
 test('a class link opens its menu in the requested language', async ({ page }) => {
-  const menu = await openClass(page, '3', 'kk');
-  await expect(page.locator(`#${menu} [data-curriculum-module="listening"] p`)).toHaveText('Тыңдау');
-  await openClass(page, '0-1', 'ru');
-  await expect(page.locator('#grade0Menu [data-curriculum-module="listening"] .junior-card-label')).toHaveText('Слушаем');
+  await openLink(page, '3', 'kk');
+  const listening = page.locator('[data-curriculum-module="listening"]');
+  await expect(listening).toContainText('Тыңдау');
+  await openLink(page, '0-1', 'ru');
+  await expect(listening).toContainText('Слушаем');
   await page.goto('/?grade=9', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#levelsScreen')).toHaveClass(/active/);
+  await expect(page.locator('#curriculumCatalog.active [data-grade="0"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('stressed letters can be hidden for a self-check and opened one by one', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await openClass(page, '0-1'); await openEntry(page, 'g0SentenceEkpin', 'sentence');
+  await openLink(page, '0-1'); await openEntry(page, 'g0SentenceEkpin', 'sentence');
   const screen = page.locator('#g0SentenceEkpin'), cards = screen.locator('.stress-card');
   await expect(cards.first()).toBeVisible();
   const toggle = screen.locator('button[aria-pressed]');
@@ -45,7 +44,7 @@ test('stressed letters can be hidden for a self-check and opened one by one', as
 
 test('maths cards answer by click and by dragging; a mistake allows another try', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const menu = await openClass(page, '2'); await openEntry(page, 'math-misaldary', 'math', menu);
+  await openLink(page, '2'); await openEntry(page, 'math-misaldary', 'math');
   const screen = page.locator('#g2MathMisaldary'), card = (value: number) => screen.locator(`[data-value="${value}"]`);
   const status = screen.getByRole('status'), next = screen.locator('.lesson-actions .btn-success');
   const [first, second] = mathExamples;
@@ -62,7 +61,7 @@ test('maths cards answer by click and by dragging; a mistake allows another try'
 });
 
 test('punctuation keeps Kazakh sentences and closes the praise by itself', async ({ page }) => {
-  const menu = await openClass(page, '2'); await openEntry(page, 'g2-punctuation', 'speech', menu);
+  await openLink(page, '2'); await openEntry(page, 'g2-punctuation', 'speech');
   const screen = page.locator('#g2Punctuation'), sentence = screen.locator('.punctuation-sentence');
   const text = await sentence.innerText(), answer = sentences.find(([value]) => value === text)![1];
   const wrong = ['?', '!', '.'].find(sign => sign !== answer)!;
@@ -75,7 +74,7 @@ test('punctuation keeps Kazakh sentences and closes the praise by itself', async
 
 test('close sounds unlock the answer after the recording and reach the praise in four rounds', async ({ page }) => {
   test.setTimeout(90_000);
-  await openClass(page, '0-1'); await openEntry(page, 'dybys-azhyratu', 'speech');
+  await openLink(page, '0-1'); await openEntry(page, 'dybys-azhyratu', 'speech');
   const screen = page.locator('#g0TaskDybysAzhyratu'), answers = screen.locator('[data-answer]');
   const stars = screen.locator('h3 [role="img"]');
   await expect(answers.first()).toBeDisabled();
@@ -91,7 +90,7 @@ test('close sounds unlock the answer after the recording and reach the praise in
 });
 
 test('sentences grow word by word and the silence of the device is explained', async ({ page }) => {
-  await openClass(page, '0-1'); await openEntry(page, 'speech-pyramids', 'speech');
+  await openLink(page, '0-1'); await openEntry(page, 'speech-pyramids', 'speech');
   const screen = page.locator('#speechPyramids'), rows = screen.locator('.speech-pyramids-rows li');
   const centre = screen.locator('.radial-center-btn');
   await expect(centre).toBeDisabled();
@@ -110,7 +109,7 @@ async function solve(page: Page, screen: string) {
     if (await root.locator('.sound-quiz-listen:not(:disabled)').count() && await cards.first().isDisabled()) await root.locator('.sound-quiz-listen').click();
     await expect(cards.first()).toBeEnabled({ timeout: 30_000 });
     await root.locator(`[data-answer="${id}"]`).click(); await root.locator('.sound-quiz-submit').click();
-    if (await page.locator('#rewardModal').isVisible()) { await acceptPraise(page); return mistakes; }
+    if (await root.locator('.exercise[data-result="correct"]').count()) { await acceptPraise(page); return mistakes; }
     await acceptMistake(page); await expect(cards.first()).toBeDisabled(); mistakes++;
   }
   throw new Error('No card was accepted');
@@ -119,7 +118,7 @@ async function solve(page: Page, screen: string) {
 test('grade 3 recognises singers from local recordings', async ({ page }) => {
   test.setTimeout(240_000);
   const requests: string[] = []; page.on('request', request => requests.push(request.url()));
-  const menu = await openClass(page, '3'); await openEntry(page, 'g3SingerVoices', 'listening', menu);
+  await openLink(page, '3'); await openEntry(page, 'g3SingerVoices', 'listening');
   const screen = page.locator('#g3SingerVoices');
   await expect(screen.locator('.sound-quiz-card')).toHaveCount(3); await expect(screen.locator('.sound-quiz-card').first()).toBeDisabled();
   let mistakes = 0;
@@ -131,7 +130,7 @@ test('grade 3 recognises singers from local recordings', async ({ page }) => {
 
 test('grade 3 instruments ask for an explicit answer and save the result', async ({ page }) => {
   test.setTimeout(120_000);
-  const menu = await openClass(page, '3'); await openEntry(page, 'g0Task3', 'listening', menu);
+  await openLink(page, '3'); await openEntry(page, 'g0Task3', 'listening');
   const screen = page.locator('#g0Task3');
   await expect(screen.locator('.sound-quiz-card').first()).toBeVisible();
   await expect(screen.locator('.sound-quiz-progress')).toContainText('1 / ');

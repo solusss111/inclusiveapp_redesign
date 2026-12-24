@@ -6,7 +6,6 @@ async function openDance(page: Page, grade: number) {
    
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('#gradePicker .grade-card').first().click();
   await selectJunior(page, String(grade));
   await openEntry(page, 'g0Task5', 'listening');
   return page.locator('#g0Task5');

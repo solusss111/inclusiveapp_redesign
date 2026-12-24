@@ -1,8 +1,6 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { errorDialog, rewardDialog } from '../rewards/runtime';
 import { getPracticeLocale, subscribeToPracticeLocale } from '../runtime/bridge';
-import { useNavigator } from '../navigation/navigationContext';
 
 /** A native modal with one button: the browser keeps the rest of the page inert. */
 function NoticeDialog({ id, open, titleId, title, action, close, children }: {
@@ -30,8 +28,7 @@ function NoticeDialog({ id, open, titleId, title, action, close, children }: {
 export function PracticeNotices() {
   const reward = useSyncExternalStore(rewardDialog.subscribe, rewardDialog.getSnapshot);
   const error = useSyncExternalStore(errorDialog.subscribe, errorDialog.getSnapshot);
-  const locale = useSyncExternalStore(subscribeToPracticeLocale, getPracticeLocale), navigator = useNavigator();
-  const [character, setCharacter] = useState('fox');
+  const locale = useSyncExternalStore(subscribeToPracticeLocale, getPracticeLocale);
   const t = (kk: string, ru: string) => locale === 'ru' ? ru : kk;
   const wasError = useRef(false);
   useLayoutEffect(() => {
@@ -41,16 +38,11 @@ export function PracticeNotices() {
     wasError.current = error.open;
   }, [error]);
   return <>
-    <NoticeDialog id="rewardModal" titleId="rewardTitle" open={reward} title={t('Жарайсың! 🎉', 'Молодец! 🎉')}
+    <NoticeDialog id="rewardModal" titleId="rewardTitle" open={reward} title={t('Жарайсың!', 'Молодец!')}
       action={t('Жалғастыру', 'Продолжить')} close={() => rewardDialog.close()}>
       <div className="emoji" aria-hidden="true">⭐</div><p>{t('Сен тапсырманы сәтті орындадың!', 'Ты успешно выполнил задание!')}</p>
     </NoticeDialog>
     <NoticeDialog id="errorModal" titleId="errorTitle" open={error.open} title={t('Қате', 'Ошибка')}
-      action={t('Жалғастыру', 'Продолжить')} close={errorDialog.close} />
-    {navigator.getActiveScreen() === 'homeScreen' && createPortal(<div className="task-box"><h2>{t('Қош келдіңіз! 👋', 'Добро пожаловать! 👋')}</h2>
-      <p>{t('Ойындар мен тапсырмалар арқылы есту қабілетіңізді дамытасыз!', 'Развивайте слух с помощью игр и заданий!')}</p>
-      <h3>{t('Көмекшіңізді таңдаңыз:', 'Выберите помощника:')}</h3><div className="character-selection">{[['fox', '🦊'], ['rabbit', '🐰'], ['robot', '🤖']].map(([id, icon]) =>
-        <button key={id} className={`character${character === id ? ' selected' : ''}`} aria-pressed={character === id} onClick={() => setCharacter(id)}>{icon}</button>)}</div>
-      <button className="btn btn-success" onClick={() => navigator.navigate('levelsScreen')}>{t('▶️ Оқуды бастау', '▶️ Начать обучение')}</button></div>, document.getElementById('homeScreen')!)}
+      action={t('Қайталап көр', 'Попробовать ещё')} close={errorDialog.close}><p>{t('Тағы бір рет ойланып көр.', 'Подумай ещё раз.')}</p></NoticeDialog>
   </>;
 }

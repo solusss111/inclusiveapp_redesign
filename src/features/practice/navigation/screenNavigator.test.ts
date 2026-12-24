@@ -15,6 +15,16 @@ afterEach(() => {
 });
 
 describe('screen navigator', () => {
+  it('opens a screen by its other name and tells the hooks which name was used', () => {
+    screens('exercise', 'menu');
+    const navigator = createScreenNavigator(document, { scrollToTop: vi.fn(), resolve: id => id === 'oldMenu' ? 'menu' : id });
+    const leave = vi.fn(); navigator.register({ name: 'spy', leave });
+    navigator.navigate('oldMenu');
+    expect(navigator.getActiveScreen()).toBe('menu');
+    expect(leave).toHaveBeenLastCalledWith({ from: 'exercise', to: 'menu', requested: 'oldMenu' });
+    navigator.navigate('exercise');
+    expect(leave).toHaveBeenLastCalledWith({ from: 'menu', to: 'exercise' });
+  });
   it('runs leave and prepare before activation, then enter, and notifies subscribers', () => {
     screens('levelsScreen', 'grade0Menu');
     const navigator = createScreenNavigator(document, { scrollToTop: vi.fn() });
@@ -96,7 +106,7 @@ describe('screen navigator', () => {
 
 describe('public navigation installation', () => {
   it('drains hooks queued by host integrations, registers later hooks and owns showScreen', () => {
-    screens('levelsScreen', 'grade0Menu');
+    screens('g0TaskFrog', 'curriculumCatalog');
     const early = vi.fn();
     const late = vi.fn();
     const legacy = window as unknown as { practiceNavigationHooks: { push(hook: NavigationHook): number }; showScreen: (id: string) => void };
@@ -107,9 +117,9 @@ describe('public navigation installation', () => {
     legacy.practiceNavigationHooks.push({ name: 'late', enter: late });
     legacy.showScreen('grade0Menu');
 
-    expect(early).toHaveBeenCalledWith({ from: 'levelsScreen', to: 'grade0Menu' });
+    expect(early).toHaveBeenCalledWith({ from: 'g0TaskFrog', to: 'curriculumCatalog', requested: 'grade0Menu' });
     expect(late).toHaveBeenCalledOnce();
-    expect(navigator.getActiveScreen()).toBe('grade0Menu');
+    expect(navigator.getActiveScreen()).toBe('curriculumCatalog');
     expect(() => { legacy.showScreen = () => undefined; }).toThrow(/owned by practice navigation/);
   });
 });

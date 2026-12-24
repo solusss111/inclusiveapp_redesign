@@ -1,4 +1,4 @@
-import { acceptMistake, acceptPraise, expect, findEntry, openModule, selectJunior, test, type Page } from './fixtures';
+import { openClass, acceptMistake, acceptPraise, expect, findEntry, openModule, selectJunior, test, type Page } from './fixtures';
 
 async function enter(page: Page, grade: number, language: string) {
   await page.addInitScript(lang => {
@@ -6,10 +6,9 @@ async function enter(page: Page, grade: number, language: string) {
    
   }, language);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const parent = 'grade' + (grade < 2 ? 0 : grade) + 'Menu';
-  await page.locator('#gradePicker .grade-card').nth(grade < 2 ? 0 : grade - 1).click();
+  await openClass(page, grade < 2 ? 0 : grade);
   if (grade < 2) await selectJunior(page, String(grade));
-  await openModule(page, 'listening', parent);
+  await openModule(page, 'listening');
   return findEntry(page, 'g0Task3');
 }
 
@@ -69,10 +68,8 @@ for (const grade of [0, 1, 2, 4]) test('instrument recognition from the grade ' 
   expect(saved[key].results[0]).toEqual({ id: target, attempts: 2 });
   await expect(answers.first()).toBeDisabled();
   await acceptPraise(page);
-  await lesson.locator('.learning-actions button').last().click();
+  await lesson.locator('[data-exercise-back]').click();
   await expect(entry).toBeVisible();
-  while (await page.locator('#curriculumCatalog.active').count()) await menu.locator('.curriculum-toolbar button').first().click();
-  await expect(page.locator('#grade' + (grade < 2 ? 0 : grade) + 'Menu')).toHaveClass(/active/);
   expect(errors).toEqual([]);
 });
 
@@ -103,7 +100,6 @@ test('one learner keeps both junior grades and earlier progress when switching i
   await page.evaluate(() => localStorage.setItem('eduCorex.learning.v1:guest', JSON.stringify({ earlier: { complete: true } })));
   for (const grade of [0, 1]) {
     if (grade) {
-      while (await page.locator('#curriculumCatalog.active').count()) await page.locator('#curriculumCatalog .curriculum-toolbar button').first().click();
       await selectJunior(page, '1');
       await openModule(page, 'listening');
       await findEntry(page, 'g0Task3');
@@ -114,7 +110,7 @@ test('one learner keeps both junior grades and earlier progress when switching i
     const id = heard.split('/').pop()!.split('.')[0];
     await lesson.locator('[data-answer="' + id + '"]').click();
     await acceptPraise(page);
-    await lesson.locator('.learning-actions button').last().click();
+    await lesson.locator('[data-exercise-back]').click();
   }
   const data = await page.evaluate(() => JSON.parse(localStorage.getItem('eduCorex.learning.v1:guest') || '{}'));
   expect(data.earlier.complete).toBe(true);

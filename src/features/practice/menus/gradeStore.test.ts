@@ -13,6 +13,14 @@ describe('grade selection', () => {
     expect(store.getSnapshot()).toMatchObject({ current: 1, junior: 1 });
   });
 
+  it('selects the class of a former class menu', () => {
+    const store = createGradeStore();
+    store.prepare({ from: 'g3Task1', to: 'curriculumCatalog', requested: 'grade3Menu' });
+    expect(store.getSnapshot().current).toBe(3);
+    store.prepare({ from: 'g3Task1', to: 'curriculumCatalog', requested: 'levelsScreen' });
+    expect(store.getSnapshot().current).toBe(3);
+  });
+
   it('opens a class directly from a link or the catalog and ignores unknown classes', () => {
     const store = createGradeStore();
     store.select(4); expect(store.getSnapshot()).toEqual({ current: 4, junior: 0 });

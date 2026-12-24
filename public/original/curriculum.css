@@ -73,14 +73,6 @@
 #curriculumPractice .curriculum-step-title { max-width:640px; margin:18px auto; font-size:clamp(20px,3vw,26px); }
 #curriculumPractice .curriculum-mode { justify-content:center; }
 #curriculumPractice .curriculum-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:24px 0; }
-#curriculumPractice .curriculum-actions > :is(.curriculum-listen,.curriculum-question) { grid-column:1 / -1; justify-self:center; }
-#curriculumPractice .curriculum-actions > .curriculum-listen { width:140px; height:140px; padding:16px; border-radius:50%; background:var(--sv-sun, #ffe481) !important; color:#1b2559 !important; font-size:20px; font-weight:700; }
-#curriculumPractice .curriculum-simple-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:22px 0; }
-#curriculumPractice .curriculum-simple-choices > button { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; min-width:0; min-height:116px; padding:18px; border-radius:22px; line-height:1.4; }
-#curriculumPractice .curriculum-simple-choices > button:not(:disabled):hover { border-color:var(--sv-wave, #6871d9); }
-#curriculumPractice .curriculum-simple-choices > button[aria-pressed="true"] { opacity:1; }
-#curriculumPractice .curriculum-simple-choices .curriculum-orbit-icon { font-size:36px; line-height:1.15; }
-#curriculumPractice .curriculum-simple-choices .curriculum-orbit-caption { max-width:100%; overflow-wrap:anywhere; }
 #curriculumPractice .curriculum-feedback { min-height:30px; }
 #curriculumPractice .curriculum-next { min-width:160px; }
 #curriculumPractice .curriculum-support { text-align:left; }
@@ -89,17 +81,4 @@
 .curriculum-syllable-part { border:2px solid currentColor; border-radius:.45rem; padding:.1rem .35rem; }
 @media (prefers-reduced-motion:no-preference) { .curriculum-syllable-animate { animation:curriculum-syllable-highlight 440ms var(--syllable-delay) ease-in-out; } }
 @keyframes curriculum-syllable-highlight { 45%,65% { background:#fde68a; color:#292113; text-decoration:underline; } }
-@media(max-width:600px) {
-  #curriculumPractice .curriculum-simple-choices { gap:12px; }
-  #curriculumPractice .curriculum-simple-choices > button { padding:12px 8px; font-size:18px; }
-  #curriculumPractice .curriculum-actions > .curriculum-listen { width:120px; height:120px; font-size:18px; }
-}
-@media(max-width:400px) {
-  #curriculumPractice .curriculum-simple-choices { grid-template-columns:1fr; }
-  #curriculumPractice .curriculum-simple-choices > button { min-height:90px; }
-}
 /* Keep long task captions outside the centre of six-choice topic orbits. */
-#curriculumCatalog .curriculum-topic-orbit.radial-menu-container > .radial-item { --orbit:38cqw !important; width:24cqw !important; height:24cqw !important; }
-#curriculumCatalog .curriculum-topic-orbit.radial-menu-container > .radial-center-btn { width:26cqw !important; height:26cqw !important; min-width:64px !important; min-height:64px !important; }
-#curriculumCatalog .curriculum-topic-orbit.radial-menu-container > .radial-item > .exercise-orbit-caption { max-width:100% !important; }
-@media(max-width:600px) { #curriculumCatalog .curriculum-topic-orbit.radial-menu-container > .radial-item { --orbit:34cqw !important; } #curriculumCatalog .curriculum-topic-orbit.radial-menu-container > .radial-item > .exercise-orbit-caption { max-width:31cqw !important; } }

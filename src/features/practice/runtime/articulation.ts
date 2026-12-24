@@ -3,6 +3,7 @@ import { createCardPlayback } from '../cards/playback';
 import { createArticulationRecorder } from '../articulation/recorder';
 import { createArticulationStore } from '../articulation/store';
 import type { GradeStore } from '../menus/gradeStore';
+import { resolveScreen } from '../menus/screens';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
@@ -16,7 +17,7 @@ export function installPracticeArticulation(navigator: ScreenNavigator, grades: 
   });
   const normalize = (screen: string) => {
     if (screen === 'grade0VoiceMenu' || screen === 'grade1Menu') return 'grade0Menu';
-    return screen !== 'g0ArticulationMap' && app.document.getElementById(screen)?.classList.contains('screen') ? screen : 'grade0Menu';
+    return screen !== 'g0ArticulationMap' && app.document.getElementById(resolveScreen(screen))?.classList.contains('screen') ? screen : 'grade0Menu';
   };
   let returnOverride: string | null = null;
   const previous = { open: app.openArticulationMap, back: app.goBackFromArticulationMap, stop: app.stopArticulationPractice };

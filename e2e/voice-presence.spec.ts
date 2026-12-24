@@ -1,4 +1,4 @@
-import { acceptPraise, expect, findEntry, openModule, selectJunior, test, type Page } from './fixtures';
+import { openClass, acceptPraise, expect, findEntry, openModule, selectJunior, test, type Page } from './fixtures';
 import path from 'node:path';
 
 type PresenceApp = Window & typeof globalThis & {
@@ -31,7 +31,7 @@ async function openExercise(page: Page, locale = 'ru', theme = 'light') {
     navigator.mediaDevices.getUserMedia = async constraints => { const stream = await obtain(constraints); app.presenceTracks.push(...stream.getTracks()); return stream; };
   }, { locale, theme });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('#gradePicker [data-destination="grade0Menu"]').click();
+  await openClass(page, 0);
   await selectJunior(page, '1');
   await openModule(page, 'listening');
   const entry = await findEntry(page, 'voicePresenceScreen');

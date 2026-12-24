@@ -20,33 +20,40 @@ export const test = base.extend({
 
 export { expect, type Locator, type Page } from '@playwright/test';
 
-/**
- * The home screen (class picker) has its own top bar with language and
- * settings only.
- */
-export async function leaveHome(page: import('@playwright/test').Page, screen = 'grade2Menu') {
-  await page.evaluate(screen => {
-    if (document.querySelector('#levelsScreen.active')) (window as unknown as { showScreen(id: string): void }).showScreen(screen);
-  }, screen);
+/** Chooses a class in the menu bar; 0 is the shared section «0–1». */
+export async function openClass(page: Page, grade: number) {
+  const button = page.locator(`#curriculumCatalog.active [data-grade="${grade}"]`);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
 }
 
-/** Opens the home settings panel and flips the theme switch inside it. */
-export async function toggleHomeTheme(page: import('@playwright/test').Page) {
-  const button = page.locator('#homeSettingsButton');
+/** Flips the theme switch inside the settings panel of the menu. */
+export async function toggleTheme(page: Page) {
+  const button = page.locator('#menuSettingsButton');
   if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
   await page.locator('label.switch:has(#theme_toggle_input)').click();
   await page.keyboard.press('Escape');
 }
 
-/** The junior menu has no class picker; tests switch between Дайындық and 1-сынып directly. */
-export async function selectJunior(page: import('@playwright/test').Page, grade: number | string) {
+/** The menu shows classes 0 and 1 together; tests switch between them directly. */
+export async function selectJunior(page: Page, grade: number | string) {
   await page.evaluate(grade => (window as unknown as { CorexGrades: { selectJunior(grade: number): void } }).CorexGrades.selectJunior(grade), Number(grade));
 }
 
 type Page = import('@playwright/test').Page;
 
-/** Closes the praise that follows every correct answer; the exercise then moves on by itself. */
+/** An answer exercise shows the verdict in its heading and bottom bar; no window opens. */
+async function shownInPlace(page: Page, result: 'correct' | 'wrong') {
+  const exercise = page.locator('.screen.active .exercise');
+  if (!await exercise.count()) return false;
+  await expect(exercise).toHaveAttribute('data-result', result);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  return true;
+}
+
+/** Moves on from the praise that follows every correct answer. */
 export async function acceptPraise(page: Page) {
+  if (await shownInPlace(page, 'correct')) { await page.locator('.screen.active .exercise-foot .exercise-next').click(); return; }
   const dialog = page.locator('#rewardModal');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button').click();
@@ -55,40 +62,29 @@ export async function acceptPraise(page: Page) {
 
 /** Closes «Қате / Ошибка», shown by the exercises that explain a mistake in a dialog. */
 export async function acceptMistake(page: Page) {
+  if (await shownInPlace(page, 'wrong')) return;
   const dialog = page.locator('#errorModal');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button').click();
   await expect(dialog).toBeHidden();
 }
 
-/** Opens a thematic module of a class menu. */
-export async function openModule(page: Page, module: string, menu = 'grade0Menu') {
-  await page.locator(`#${menu}.active [data-curriculum-module="${module}"]`).click();
-  await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+/** Opens a thematic module of the class shown in the menu. */
+export async function openModule(page: Page, module: string) {
+  const button = page.locator(`#curriculumCatalog.active [data-curriculum-module="${module}"]`);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-current', 'page');
 }
 
-/**
- * Walks the topics of the open module to an activity or a lesson. It uses the
- * visible buttons only: an exercise without a way in must fail the test.
- */
+/** A task of the open module; every task of a module is on one page. */
 export async function findEntry(page: Page, id: string) {
-  const catalog = page.locator('#curriculumCatalog'), entry = catalog.locator(`[data-activity="${id}"], [data-lesson="${id}"]`);
-  async function search(): Promise<boolean> {
-    if (await entry.count()) return true;
-    const topics = await catalog.locator('[data-topic-group]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-topic-group')!));
-    for (const topic of topics) {
-      await catalog.locator(`[data-topic-group="${topic}"]`).click();
-      if (await search()) return true;
-      await catalog.locator('.curriculum-toolbar button').first().click();
-    }
-    return false;
-  }
-  expect(await search(), `No way to ${id} in this module`).toBe(true);
+  const entry = page.locator(`#curriculumCatalog :is([data-activity="${id}"], [data-lesson="${id}"])`);
+  await expect(entry, `No way to ${id} in this module`).toHaveCount(1);
   return entry;
 }
 
-/** Class menu → module → topics → exercise, the way a learner goes. */
-export async function openEntry(page: Page, id: string, module: string, menu = 'grade0Menu') {
-  await openModule(page, module, menu);
+/** Module → exercise, the way a learner goes. */
+export async function openEntry(page: Page, id: string, module: string) {
+  await openModule(page, module);
   await (await findEntry(page, id)).click();
 }

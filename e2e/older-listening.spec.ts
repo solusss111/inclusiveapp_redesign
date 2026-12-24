@@ -1,4 +1,4 @@
-import { acceptPraise, expect, openEntry, test, type Page } from './fixtures';
+import { openClass, acceptPraise, expect, openEntry, test, type Page } from './fixtures';
 
 async function openLesson(page: Page, grade: 3 | 4, language: 'ru' | 'kk') {
   await page.addInitScript(lang => {
@@ -7,8 +7,8 @@ async function openLesson(page: Page, grade: 3 | 4, language: 'ru' | 'kk') {
    
   }, language);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator(`#gradePicker [data-destination="grade${grade}Menu"]`).click();
-  await openEntry(page, `g${grade}Task2`, grade === 3 ? 'speech' : 'comprehension', `grade${grade}Menu`);
+  await openClass(page, grade);
+  await openEntry(page, `g${grade}Task2`, grade === 3 ? 'speech' : 'comprehension');
   return page.locator(`#g${grade}Task2.active`);
 }
 
@@ -149,8 +149,8 @@ test('grade 4 recording gives teacher control over the result and revokes the sa
     } });
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('#gradePicker [data-destination="grade4Menu"]').click();
-  await openEntry(page, 'g4Task3', 'comprehension', 'grade4Menu');
+  await openClass(page, 4);
+  await openEntry(page, 'g4Task3', 'comprehension');
   const lesson = page.locator('#g4Task3'), start = lesson.locator('#readBtn'), confirm = lesson.locator('#g4ReadingConfirmed');
   const preview = lesson.locator('#g4ReadingPreview');
   await start.click();

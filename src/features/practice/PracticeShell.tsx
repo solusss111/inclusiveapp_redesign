@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { ScreenNavigator } from './navigation/screenNavigator';
 const subscribe = () => () => {};
 export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
- const active = useSyncExternalStore(navigator?.subscribe ?? subscribe, navigator?.getActiveScreen ?? (() => 'levelsScreen'));
+ const active = useSyncExternalStore(navigator?.subscribe ?? subscribe, navigator?.getActiveScreen ?? (() => 'curriculumCatalog'));
  return <>
 <audio id="clickSound" src="/original/sounds/click.mp3">
 </audio>
@@ -61,19 +61,9 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 <div id="practiceTopControlsRoot" style={{"display":"contents"}}>
 </div>
 <div className="container">
-<div id="homeScreen" className={"screen" + (active === "homeScreen" ? " active" : "")}>
-</div>
-<div id="levelsScreen" className={"screen" + (active === "levelsScreen" ? " active" : "")}>
-</div>
 <div id="learningPracticeScreen" className={"screen" + (active === "learningPracticeScreen" ? " active" : "")} data-i18n-managed="true">
 </div>
-<div id="learningHubScreen" className={"screen" + (active === "learningHubScreen" ? " active" : "")}>
-<div className="task-flex-container">
-<div className="task-content-wrapper grade-menu-wrapper" data-grade-menu-root="">
-</div>
-</div>
-</div>
-<section id="curriculumCatalog" className={"screen curriculum-screen" + (active === "curriculumCatalog" ? " active" : "")} data-i18n-managed="true">
+<section id="curriculumCatalog" className={"screen menu-screen" + (active === "curriculumCatalog" ? " active" : "")} data-i18n-managed="true">
 </section>
 <section id="curriculumPractice" className={"screen curriculum-screen" + (active === "curriculumPractice" ? " active" : "")} data-i18n-managed="true">
 </section>
@@ -89,62 +79,15 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </section>
 <section id="g3SingerVoices" className={"screen curriculum-screen" + (active === "g3SingerVoices" ? " active" : "")} data-i18n-managed="true">
 </section>
-<div id="grade0Menu" className={"screen" + (active === "grade0Menu" ? " active" : "")}>
-{/* Layout lives in junior/junior.css: alphabet column, top bar and the class map. */}
-<div className="task-flex-container junior-layout">
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper junior-content" data-grade-menu-root="">
-</div>
-</div>
-</div>
-<div id="sentenceModuleScreen" className={"screen" + (active === "sentenceModuleScreen" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden","background":"var(--sv-paper)"}}>
-<div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
-</div>
-</div>
-</div>
 <div id="sentenceBuilderScreen" className={"screen" + (active === "sentenceBuilderScreen" ? " active" : "")} data-card-screen="sentence" data-react-owned="true" data-i18n-managed="true">
 </div>
 <div id="grade0SpatialMatrixScreen" className={"screen" + (active === "grade0SpatialMatrixScreen" ? " active" : "")} data-card-screen="spatial" data-react-owned="true" data-i18n-managed="true">
-</div>
-<div id="grade0SoundsMenu" className={"screen" + (active === "grade0SoundsMenu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
-</div>
-</div>
-</div>
-<div id="grade0VoiceMenu" className={"screen" + (active === "grade0VoiceMenu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
-</div>
-</div>
-</div>
-<div id="grade0DauyspenmMenu" className={"screen" + (active === "grade0DauyspenmMenu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
-</div>
-</div>
 </div>
 <div id="g0DauyspTask1" className={"screen" + (active === "g0DauyspTask1" ? " active" : "")} data-i18n-managed="true">
 <div className="task-flex-container voice-mode-layout">
 <div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
 </div>
 <div className="task-content-wrapper voice-mode-content" data-voice-mode-root="">
-</div>
-</div>
-</div>
-<div id="grade0DauysShakMenu" className={"screen" + (active === "grade0DauysShakMenu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper" data-grade-menu-root="" data-react-owned="true" data-i18n-managed="true" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}}>
 </div>
 </div>
 </div>
@@ -170,14 +113,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 </div>
 </section>
-<div id="grade0TynysByMenu" className={"screen" + (active === "grade0TynysByMenu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
-</div>
-</div>
-</div>
 <div id="g0TynysByTask" className={"screen" + (active === "g0TynysByTask" ? " active" : "")} data-reading-mode="split" data-react-owned="true" data-i18n-managed="true">
 </div>
 <div id="g0TynysByTask2" className={"screen" + (active === "g0TynysByTask2" ? " active" : "")} data-reading-mode="syllables" data-react-owned="true" data-i18n-managed="true">
@@ -220,12 +155,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 <div id="g0TynysByOneBreath" className={"screen" + (active === "g0TynysByOneBreath" ? " active" : "")} data-one-breath-root="" data-react-owned="true" data-i18n-managed="true">
 </div>
-<div id="grade2Menu" className={"screen" + (active === "grade2Menu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
-<div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
-</div>
-</div>
-</div>
 <div id="g2Task1" className={"screen" + (active === "g2Task1" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
 </div>
 <div id="g0TaskSyllables" className={"screen" + (active === "g0TaskSyllables" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
@@ -242,12 +171,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 <div id="g2VerbModule" className={"screen" + (active === "g2VerbModule" ? " active" : "")} data-react-owned="true" data-i18n-managed="true" data-verb-screen="">
 </div>
-<div id="grade3Menu" className={"screen" + (active === "grade3Menu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
-<div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
-</div>
-</div>
-</div>
 <div id="g3Task1" className={"screen" + (active === "g3Task1" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
 </div>
 <div id="g3Task2" className={"screen" + (active === "g3Task2" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
@@ -259,12 +182,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 <div id="g3Task5" className={"screen" + (active === "g3Task5" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
 </div>
 <div id="g3Task6" className={"screen" + (active === "g3Task6" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
-</div>
-<div id="grade4Menu" className={"screen" + (active === "grade4Menu" ? " active" : "")}>
-<div className="task-flex-container" style={{"display":"flex","height":"100vh","width":"100%","overflow":"hidden"}}>
-<div className="task-content-wrapper grade-menu-wrapper" style={{"flex":"1","position":"relative","display":"flex","justifyContent":"center","alignItems":"center"}} data-grade-menu-root="">
-</div>
-</div>
 </div>
 <div id="g4Task1" className={"screen" + (active === "g4Task1" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
 </div>

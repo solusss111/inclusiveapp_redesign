@@ -2,12 +2,13 @@ import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { CurriculumStore, Feedback, PracticeSnapshot } from '../../curriculum/store';
 import type { Locale } from '../../learning/content';
 import { comparisonResults } from '../../curriculum/session';
+import { ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, ExerciseStage, ResultButton, SoundSource, Verdict, type Result, type SourceState } from '../../exercise/ExerciseFrame';
 import { PairTools } from './PairTools';
 import { CurriculumResponses } from './CurriculumResponses';
 
 const feedback: Record<Exclude<Feedback, 'prompt' | 'correct' | 'explain'>, [string, string]> = {
   listening: ['Тыңдаңыз…', 'Слушайте…'], choose: ['Енді тапсырманы орындаңыз.', 'Теперь выполните задание.'],
-  wrong: ['Қате', 'Ошибка'], done: ['✓ Орындалды.', '✓ Выполнено.'],
+  wrong: ['Қате. Тағы бір рет ойланып көр.', 'Ошибка. Подумай ещё раз.'], done: ['✓ Орындалды.', '✓ Выполнено.'],
   model: ['Үлгі көрсетілді. Енді қайталаңыз.', 'Образец показан. Теперь повторите.'],
   error: ['Дыбыс жүктелмеді. Қайта тыңдап көріңіз.', 'Не удалось воспроизвести звук. Повторите прослушивание.'],
   interrupted: ['Ойнату тоқтатылды. Қайта тыңдауға болады.', 'Воспроизведение остановлено. Можно послушать снова.'],
@@ -62,42 +63,56 @@ export function CurriculumLesson({ practice, store, locale }: { practice: Practi
   const manual = state.records.filter(record => record.assessment === 'teacher').length;
   const attempts = state.records.reduce((sum, record) => sum + record.attempts, 0);
   const support = state.records.filter(record => record.supportUsed).length;
-  return <div className="curriculum-panel" data-react-owned="true" data-i18n-managed="true">
-    <div className="curriculum-toolbar">
-      <button type="button" className="btn btn-secondary" onClick={store.back}>{text('⬅ Тапсырмалар', '⬅ К заданиям')}</button>
-      <button type="button" className="btn btn-secondary" hidden={!state.complete} onClick={store.restart}>{text('Қайта бастау', 'Начать заново')}</button>
+  const source: SourceState = playing ? 'playing' : state.heard || state.solved ? 'listened' : 'idle';
+  const result: Result = state.complete ? undefined : state.solved ? 'correct' : practice.feedback === 'wrong' ? 'wrong' : undefined;
+  const locked = !state.heard && !state.solved || playing;
+  // The heading says «right» or «wrong»; a longer explanation of the word stays visible.
+  const verdict = practice.feedback === 'correct' && step?.reveal && !syllables ? undefined : practice.feedback === 'correct' || practice.feedback === 'wrong' ? result : undefined;
+  const controls = <>
+    {step?.audio && <SoundSource className="curriculum-listen" label={text('🔊 Тыңдау', '🔊 Слушать')} state={source} disabled={playing} onClick={() => void store.listen()} />}
+    <p className="curriculum-feedback" data-tone={practice.feedback} role="status" aria-live="polite"><Verdict result={verdict}>{status}</Verdict>{syllables && step?.reveal && <span className="exercise-sr-only" lang="kk"> {step.reveal}</span>}</p>
+    <div className="curriculum-actions">
+      <button type="button" className="btn btn-secondary curriculum-question" hidden={!step?.questionAudio} disabled={playing} onClick={() => void store.question()}>{text('🔊 Сұрақты тыңдау', '🔊 Послушать вопрос')}</button>
+      <button type="button" className="btn btn-secondary" hidden={!playing} aria-pressed={paused} onClick={store.togglePause}>
+        {paused ? text('▶ Жалғастыру', '▶ Продолжить') : text('⏸ Кідірту', '⏸ Пауза')}</button>
+      <button type="button" className="btn btn-secondary" hidden={!playing} onClick={store.stop}>{text('⏹ Тоқтату', '⏹ Остановить')}</button>
     </div>
-    <h2 ref={title} tabIndex={-1} lang="kk">{lesson.title}</h2>
-    {practice.pairBase && <PairTools key={practice.pairKey} practice={practice} store={store} locale={locale} />}
-    <p className="curriculum-progress">{state.complete ? state.total : state.index + 1} / {state.total}</p>
-    {step && <div key={practice.round}>
-      <p lang="kk">{step.level || step.speaker || ''}</p>
+  </>;
+  return <div className="exercise curriculum-panel" data-result={result} data-kind={step?.kind} data-react-owned="true" data-i18n-managed="true">
+    <ExerciseBar className="curriculum-toolbar" countClass="curriculum-progress" back={text('Тапсырмалар', 'К заданиям')} backLabel={text('⬅ Тапсырмалар', '⬅ К заданиям')}
+      onBack={store.back} index={state.index} total={state.total} />
+    <ExerciseMain fitKey={[lesson.id, practice.round, practice.feedback, playing, state.heard, state.order.join('|'), practice.participation, locale].join()}>
+     <div className="exercise-lead">
+      <ExerciseHead ref={title} locale={locale} index={state.complete ? undefined : state.index} result={result} title={lesson.title} lang="kk" eyebrow={step?.level || step?.speaker} answer={step?.kind === 'teacher' || undefined} />
+      <div className="exercise-tools" hidden={!practice.pairBase && !step?.supportText}>
+        {practice.pairBase && <PairTools key={practice.pairKey} practice={practice} store={store} locale={locale} />}
+        <details key={practice.round} className="curriculum-support" hidden={!step?.supportText} onToggle={event => { if (event.currentTarget.open) store.support(); }}>
+          <summary>{text('Мәтінді көмек ретінде көрсету', 'Показать текст для помощи')}</summary><div className="exercise-sheet"><p lang="kk">{step?.supportText}</p></div>
+        </details>
+      </div>
+    {step && <Fragment key={practice.round}>
       <p className="curriculum-step-title" lang="kk">{step.prompt}</p>
       <Display practice={practice} store={store} />
       <div className="curriculum-mode" hidden={step.kind !== 'teacher'}>
         <button type="button" aria-pressed={practice.participation === 'together'} onClick={() => store.setParticipation('together')}>{text('Бірге', 'Вместе')}</button>
         <button type="button" aria-pressed={practice.participation === 'independent'} onClick={() => store.setParticipation('independent')}>{text('Өздігінен', 'Самостоятельно')}</button>
       </div>
-      <div className="curriculum-actions">
-        <button type="button" className="btn btn-secondary curriculum-listen" hidden={!step.audio} disabled={playing} onClick={() => void store.listen()}>{text('🔊 Тыңдау', '🔊 Слушать')}</button>
-        <button type="button" className="btn btn-secondary curriculum-question" hidden={!step.questionAudio} disabled={playing} onClick={() => void store.question()}>{text('🔊 Сұрақты тыңдау', '🔊 Послушать вопрос')}</button>
-        <button type="button" className="btn btn-secondary" hidden={!playing} aria-pressed={paused} onClick={store.togglePause}>
-          {paused ? text('▶ Жалғастыру', '▶ Продолжить') : text('⏸ Кідірту', '⏸ Пауза')}</button>
-        <button type="button" className="btn btn-secondary" hidden={!playing} onClick={store.stop}>{text('⏹ Тоқтату', '⏹ Остановить')}</button>
-      </div>
-      <CurriculumResponses practice={practice} store={store} locale={locale} />
-      <details className="curriculum-support" hidden={!step.supportText} onToggle={event => { if (event.currentTarget.open) store.support(); }}>
-        <summary>{text('Мәтінді көмек ретінде көрсету', 'Показать текст для помощи')}</summary><p lang="kk">{step.supportText}</p>
-      </details>
-      <p className="curriculum-feedback" role="status" aria-live="polite">{status}{syllables && step?.reveal && <span className="exercise-sr-only" lang="kk"> {step.reveal}</span>}</p>
+      {step.audio ? <ExerciseStage locale={locale} state={source}>{controls}</ExerciseStage> : controls}
       {syllables && <SyllableBreakdown parts={syllables} animate={practice.feedback === 'correct'} />}
-      <button type="button" className="btn btn-secondary curriculum-next" hidden={!state.solved} disabled={playing} onClick={store.next}>{text('Келесі', 'Далее')}</button>
-    </div>}
+    </Fragment>}
     <p className="curriculum-summary" role="status" hidden={!state.complete}>
       {state.complete && text(`Орындалды: ${state.total}. Таңдау: ${automated}. Педагог белгісі: ${manual}. Әрекет: ${attempts}. Көмек қолданылды: ${support}.`,
         `Выполнено: ${state.total}. Выбор: ${automated}. Отметка педагога: ${manual}. Попыток: ${attempts}. С помощью: ${support}.`)}
       {state.complete && comparisonSummary(practice, text)}
       {state.complete && !practice.persisted && text(' Нәтиже осы экранда көрсетіледі.', ' Результат доступен на этом экране.')}
     </p>
+    <div className="learning-actions" hidden={!state.complete}><button type="button" className="btn exercise-next" onClick={store.restart}>{text('Қайта бастау', 'Начать заново')}</button></div>
+     </div>
+     {step && <div key={practice.round} className="exercise-choices"><CurriculumResponses practice={practice} store={store} locale={locale} /></div>}
+    </ExerciseMain>
+    {step && <ExerciseFoot locale={locale} result={result} locked={locked && Boolean(step.audio)} tip={step.audio ? undefined : text('Асықпа, сенің қолыңнан келеді.', 'Не спеши, у тебя получится.')}>
+      {step.kind === 'order' && !state.solved && <button type="button" className="btn exercise-next" disabled={locked} onClick={() => store.answer('check-order')}>{text('Тексеру', 'Проверить')}</button>}
+      {(result === 'correct' || step.kind !== 'order') && <ResultButton className="curriculum-next" locale={locale} result={result} disabled={playing} onNext={store.next} onRetry={step.audio ? () => void store.listen() : undefined} />}
+    </ExerciseFoot>}
   </div>;
 }

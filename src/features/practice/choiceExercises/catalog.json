@@ -14,10 +14,9 @@
       {
         "id": "car",
         "labels": [
-          "Машина",
-          "Машина"
-        ],
-        "image": "/original/assets/vehicles/car.webp"
+          "🚗 Машина",
+          "🚗 Машина"
+        ]
       },
       {
         "id": "plane",

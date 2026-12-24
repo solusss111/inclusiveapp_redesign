@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('profileLang', 'kk'); localStorage.setItem('locale', 'kk');
   });
   await page.goto('/');
-  await page.locator('#gradePicker .home-orb').click();
+  await page.locator('#curriculumCatalog h1').click();
   await page.evaluate(() => {
     const app = window as AudioProbe;
     app.stopAllAppAudio(); app.audioEnded = 0; app.audioReady = 0;

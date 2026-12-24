@@ -1,8 +1,8 @@
 import { shuffle } from '../learning/session';
 import type { Locale } from '../learning/content';
-import { modulesFor, openTopic, topicTree, type CatalogItem, type ModuleKey } from '../menus/catalog';
+import { modulesFor, type CatalogItem, type ModuleKey } from '../menus/catalog';
 import { create, identity } from './session';
-import type { Choice, Lesson, Participation, SavedProgress, SessionState, Step } from './types';
+import type { Choice, Lesson, Participation, SessionState, Step } from './types';
 import type { CurriculumProgress } from './progress';
 import type { CurriculumPlayback } from './playback';
 
@@ -16,21 +16,25 @@ export interface PracticeSnapshot {
 }
 export interface CurriculumSnapshot {
   locale: Locale; learner: string | null;
-  catalog: { grade: number; module: ModuleKey; path: string[]; parent: string; items: CatalogItem[]; lastItem: string | null };
-  progress: Record<string, SavedProgress>; practice: PracticeSnapshot | null;
+  catalog: { grade: number; module: ModuleKey; items: CatalogItem[]; lastItem: string | null };
+  practice: PracticeSnapshot | null;
 }
 interface Dependencies {
   lessons: Lesson[]; player: CurriculumPlayback; progress: CurriculumProgress;
   items(grade: number): CatalogItem[]; selectGrade(grade: number): void; openActivity(item: CatalogItem): void;
+  /** The module opened last in a class. */
+  recallModule(grade: number): ModuleKey | undefined; rememberModule(grade: number, module: ModuleKey): void;
   getLocale(): Locale; getLearner(): string | null; navigate(id: string): void;
-  /** Praises one correct answer; `next` runs when the learner closes the dialog. */
-  reward(next: () => void): void; error(): void;
+  /** Sounds for a right and a wrong answer; the lesson shows the verdict itself. */
+  reward(): void; error(): void;
 }
 
 export function createCurriculumStore(deps: Dependencies) {
-  let snapshot: CurriculumSnapshot = { locale: deps.getLocale(), learner: deps.getLearner(),
-    catalog: { grade: 0, module: 'math', path: [], parent: 'grade0Menu', items: deps.items(0), lastItem: null },
-    progress: deps.progress.read(deps.getLearner()), practice: null };
+  function classCatalog(grade: number): CurriculumSnapshot['catalog'] {
+    const items = deps.items(grade), available = modulesFor(items), recalled = deps.recallModule(grade);
+    return { grade, items, lastItem: null, module: recalled && available.includes(recalled) ? recalled : available[0] ?? 'listening' };
+  }
+  let snapshot: CurriculumSnapshot = { locale: deps.getLocale(), learner: deps.getLearner(), catalog: classCatalog(0), practice: null };
   let session: ReturnType<typeof create> | null = null;
   let generation = 0, round = 0, pairKey = 0;
   const listeners = new Set<() => void>();
@@ -46,7 +50,6 @@ export function createCurriculumStore(deps: Dependencies) {
     if (!p || !session || p.learner !== deps.getLearner()) return false;
     return deps.progress.save(p.learner, p.lesson, session.state, p.participation);
   }
-  function refreshProgress() { snapshot = { ...snapshot, progress: deps.progress.read(snapshot.learner) }; publish(); }
   function stop() { cancel(); patch({ playing: false, paused: false, feedback: 'stopped' }); }
   function leave() { cancel(); patch({ active: false, playing: false, paused: false }); }
   function prepare() {
@@ -55,10 +58,7 @@ export function createCurriculumStore(deps: Dependencies) {
     snapshot = { ...snapshot, practice: { ...snapshot.practice!, state: session!.state, step,
       choices: step?.kind === 'choice' ? shuffle(step.options) : [], round: ++round,
       playing: false, paused: false, feedback: 'prompt', explanation: null } };
-    if (session!.state.complete) {
-      snapshot.practice!.persisted = save();
-      snapshot = { ...snapshot, progress: deps.progress.read(snapshot.learner) };
-    }
+    if (session!.state.complete) snapshot.practice!.persisted = save();
     publish();
   }
   function begin(lesson: Lesson, returnTo: string, pairBase: Lesson | null, toolsKey: number) {
@@ -75,6 +75,13 @@ export function createCurriculumStore(deps: Dependencies) {
     begin(lesson, returnTo, /^pair-\d+$/.test(lesson.id) ? lesson : null, ++pairKey);
   }
   function setCatalog(changes: Partial<CurriculumSnapshot['catalog']>) { snapshot = { ...snapshot, catalog: { ...snapshot.catalog, ...changes } }; publish(); }
+  /** Shows another class in the menu, at the module that was open there. */
+  function showGrade(grade: number) { if (grade !== snapshot.catalog.grade) setCatalog(classCatalog(grade)); }
+  function selectModule(module: ModuleKey) {
+    const { grade, items } = snapshot.catalog;
+    if (!modulesFor(items).includes(module)) return;
+    deps.rememberModule(grade, module); setCatalog({ module, lastItem: null });
+  }
   function next() {
     if (!active() || snapshot.practice!.playing || !session!.next()) return;
     patch({ persisted: save() }); prepare();
@@ -93,23 +100,13 @@ export function createCurriculumStore(deps: Dependencies) {
     if (explanation) patch({ persisted: save() });
   }
   return {
-    lessons: deps.lessons, openLesson, leave, stop, refreshProgress,
+    lessons: deps.lessons, openLesson, leave, stop, showGrade, selectModule, selectGrade: deps.selectGrade,
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    openCatalog(grade: number, parent = 'grade0Menu', module?: ModuleKey) {
-      deps.selectGrade(grade);
-      const items = deps.items(grade), available = modulesFor(items);
-      setCatalog({ grade, parent, items, path: [], lastItem: null, module: module && available.includes(module) ? module : available[0] ?? 'math' });
-      deps.navigate('curriculumCatalog'); refreshProgress();
-    },
-    openTopic(key: string) {
-      const { module, items, path } = snapshot.catalog;
-      if (openTopic(topicTree(module, items), path).children.some(child => child.key === key)) setCatalog({ path: [...path, key], lastItem: null });
-    },
-    /** One topic up, or to the class menu from the top of the module. */
-    catalogBack() {
-      const { path, parent } = snapshot.catalog;
-      if (path.length) setCatalog({ path: path.slice(0, -1), lastItem: path.at(-1)! }); else deps.navigate(parent);
+    openCatalog(grade: number, module?: ModuleKey) {
+      deps.selectGrade(grade); showGrade(grade);
+      if (module) selectModule(module);
+      deps.navigate('curriculumCatalog');
     },
     openItem(item: CatalogItem) {
       setCatalog({ lastItem: item.id });
@@ -128,7 +125,7 @@ export function createCurriculumStore(deps: Dependencies) {
       if (!active() || snapshot.practice!.playing) return;
       const verdict = session!.answer(value, now); if (!verdict.accepted) return;
       patch({ state: session!.state, feedback: verdict.correct ? 'correct' : 'wrong', explanation: null, persisted: save() });
-      if (verdict.correct) deps.reward(next); else deps.error();
+      if (verdict.correct) deps.reward(); else deps.error();
     },
     model() {
       if (!active() || snapshot.practice!.playing || session!.state.heard || !session!.model()) return;
@@ -168,7 +165,7 @@ export function createCurriculumStore(deps: Dependencies) {
     changeLearner() {
       const learner = deps.getLearner(); if (learner === snapshot.learner) return;
       const wasActive = snapshot.practice?.active;
-      cancel(); session = null; snapshot = { ...snapshot, learner, practice: null, progress: deps.progress.read(learner) }; publish();
+      cancel(); session = null; snapshot = { ...snapshot, learner, practice: null }; publish();
       if (wasActive) deps.navigate('curriculumCatalog');
     },
     dispose() { cancel(); session = null; snapshot = { ...snapshot, practice: null }; listeners.clear(); },

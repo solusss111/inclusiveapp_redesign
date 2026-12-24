@@ -1,9 +1,9 @@
-import { expect, openModule, test } from './fixtures';
+import { openClass, expect, openModule, test } from './fixtures';
 
 for (const width of [320, 1440]) test('spatial matrix can place cards at ' + width + ' px', async ({ page }, info) => {
   await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('#gradePicker [data-destination="grade0Menu"]').click();
+  await openClass(page, 0);
   await openModule(page, 'spatial');
   await page.locator('[data-activity="grade0SpatialMatrixScreen"]').click();
   const screen = page.locator('#grade0SpatialMatrixScreen'), pool = screen.locator('#spatialCardsArea');

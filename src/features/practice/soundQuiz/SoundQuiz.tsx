@@ -3,7 +3,7 @@ import type { AudioWindow } from '../audio/types';
 import type { Locale } from '../learning/content';
 import { create, shuffle, type LearningState } from '../learning/session';
 import { useNavigator } from '../navigation/navigationContext';
-import { errorDialog, rewardDialog } from '../rewards/runtime';
+import { AnswerMark, ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, ResultButton, Verdict, type Result } from '../exercise/ExerciseFrame';
 import { createClipPlayer } from './clips';
 import './soundQuiz.css';
 
@@ -30,6 +30,8 @@ function Picture({ clip }: { clip: QuizClip }) {
   return <span className={`sound-quiz-picture${clip.illustration ? ' is-illustration' : ''}`} aria-hidden="true">
     {clip.image && !failed ? <img src={clip.image} alt="" draggable={false} decoding="async" onError={() => setFailed(true)} /> : clip.fallback}</span>;
 }
+
+const sound = (name: 'playSuccess' | 'playError') => (window as Window & { playSuccess?(): void; playError?(): void })[name]?.();
 
 /** Listen to the whole clip, choose a card, then confirm the answer. A mistake starts from a new listen. */
 export function SoundQuiz({ clips, texts, locale, back, choices: choiceCount = clips.length, autoPlay = false, onProgress, children }: {
@@ -89,43 +91,51 @@ export function SoundQuiz({ clips, texts, locale, back, choices: choiceCount = c
     setState(session.state);
     if (!verdict.correct) {
       setWrong(selected); setSelected(null); setPosition({ seconds: 0, duration: 0 }); setStatus('again');
-      errorDialog.show('.sound-quiz-listen');
+      sound('playError');
       return;
     }
     if (onProgress) setPersisted(onProgress(session.state));
     setStatus('correct');
-    rewardDialog.show(() => { if (session.next()) begin(); });
+    sound('playSuccess');
   }
   const messages: Record<Status, Text> = {
     first: texts.first, playing: texts.playing, choose: texts.choose, again: texts.again, done: texts.done, correct: ['Дұрыс!', 'Верно!'],
     error: ['Дыбыс ойналмады. Қайта тыңдап көріңіз.', 'Не удалось воспроизвести звук. Попробуйте ещё раз.'],
   };
+  const result: Result = status === 'correct' ? 'correct' : wrong ? 'wrong' : undefined, language = locale === 'ru' ? 'ru' : 'kk';
   const lit = position.duration ? Math.round(position.seconds / position.duration * bars.length) : 0;
-  return <div className="sound-quiz" data-react-owned="true" data-i18n-managed="true">
-    <header><button type="button" className="btn btn-secondary" onClick={() => navigator.navigate(back)}>{text(['⬅ Артқа', '⬅ Назад'])}</button>
-      <h2><span aria-hidden="true">{texts.icon} </span>{text(texts.title)}</h2></header>
-    <p className="sound-quiz-hint"><span aria-hidden="true">🎧 </span>{text(texts.hint)}</p>
+  return <div className="exercise" data-result={result} data-react-owned="true" data-i18n-managed="true">
+    <ExerciseBar back={text(['Артқа', 'Назад'])} onBack={() => navigator.navigate(back)} countClass="sound-quiz-progress" index={state.index} total={state.total} />
+    <ExerciseMain className="sound-quiz" fitKey={[target?.id, status, state.complete, locale, Boolean(children)].join()}>
+    <div className="exercise-lead">
+    <ExerciseHead locale={language} index={state.complete ? undefined : state.index} result={result} title={text(texts.title)} sub={text(texts.hint)} subClass="sound-quiz-hint"
+      answer={target && text(target.labels)} retry={state.complete ? undefined : text(['Дыбысты қайта тыңда да, басқа жауапты таңда.', 'Послушай ещё раз и выбери другой ответ.'])} />
+    {children && <div className="exercise-tools">{children}</div>}
     {state.complete ? <div className="sound-quiz-done"><div aria-hidden="true">🎉</div>
       <h3>{text(['Аяқталды', 'Завершено'])}: {state.total} / {state.total}</h3>
       <p>{text(['Әрекет саны', 'Попыток'])}: {state.attempts}{!persisted && text(['. Нәтиже осы экранда ғана көрсетіледі.', '. Результат доступен только на этом экране.'])}</p>
       <button ref={restart} type="button" className="btn btn-success" onClick={() => { session.restart(); begin(); }}>{text(['Қайта бастау', 'Начать заново'])}</button>
-    </div> : <>
-      <div className="sound-quiz-progress"><span>{state.index + 1} / {state.total}</span>
-        <progress max={state.total} value={state.index + 1} aria-label={text(['Сұрақ', 'Вопрос'])} /></div>
+    </div> :
       <div className={`sound-quiz-player${status === 'playing' ? ' is-playing' : ''}`}>
         <button ref={listen} type="button" className="sound-quiz-listen" data-no-ru-voiceover="" disabled={status === 'correct'}
           aria-label={text(['Тыңдау / қайталау', 'Слушать / повторить'])} onClick={() => void play()}><span aria-hidden="true">▶</span></button>
         <div className="sound-quiz-wave" aria-hidden="true">{bars.map((height, index) => <span key={index} className={index < lit ? 'is-played' : undefined}
           style={{ '--h': `${height}%`, '--i': index % 7 } as CSSProperties} />)}</div>
         <span className="sound-quiz-time">{clock(position.seconds)}</span>
-      </div>
+      </div>}
+    <p className="sound-quiz-feedback" role="status"><Verdict result={result}>{result === 'wrong' && text(['Қате. ', 'Ошибка. '])}{text(messages[status])}</Verdict></p>
+    </div>
+    {!state.complete && <div className="exercise-choices">
       <div className="sound-quiz-cards" role="group" aria-label={text(texts.group)}>{cards.map(clip => <button key={clip.id} type="button" data-answer={clip.id} data-no-ru-voiceover=""
         className={`sound-quiz-card${status === 'correct' && clip.id === selected ? ' is-correct' : ''}${wrong === clip.id ? ' is-wrong' : ''}`}
         disabled={status !== 'choose'} aria-pressed={selected === clip.id} onClick={() => setSelected(clip.id)}>
-        <Picture clip={clip} /><span className="sound-quiz-name">{text(clip.labels)}</span></button>)}</div>
-      <button type="button" className="btn btn-success sound-quiz-submit" disabled={status !== 'choose' || !selected} onClick={submit}>{text(['Жауап беру', 'Ответить'])} ➜</button>
-    </>}
-    <p className="sound-quiz-feedback" role="status">{text(messages[status])}</p>
-    {children}
+        <Picture clip={clip} /><span className="sound-quiz-name">{text(clip.labels)}</span>
+        <AnswerMark tone={status === 'correct' && clip.id === selected ? 'correct' : wrong === clip.id ? 'wrong' : undefined} /></button>)}</div>
+    </div>}
+    </ExerciseMain>
+    {!state.complete && <ExerciseFoot locale={language} result={result} locked={status !== 'choose' && !result}>
+      {result ? <ResultButton locale={language} result={result} onNext={() => { if (session.next()) begin(); }} onRetry={() => void play()} /> :
+      <button type="button" className="btn exercise-next sound-quiz-submit" disabled={status !== 'choose' || !selected} onClick={submit}>{text(['Жауап беру', 'Ответить'])} ➜</button>}
+    </ExerciseFoot>}
   </div>;
 }

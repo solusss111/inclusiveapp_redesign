@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/features/practice/exercise/exercise.css"
+        ],
+        "createdAt": "2026-12-24T15:44:56.055Z",
+        "reason": "Claude: false positive, the flagged full-width bottom bar has border-radius: 0"
+      }
+    ]
+  }
+}

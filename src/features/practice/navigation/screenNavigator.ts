@@ -1,6 +1,8 @@
 export interface NavigationTransition {
   from: string | null;
   to: string;
+  /** The id that was asked for, when it is another name of `to`. */
+  requested?: string;
 }
 
 /**
@@ -23,6 +25,8 @@ export interface ScreenNavigator {
 }
 
 interface NavigatorOptions {
+  /** Maps another name of a screen to the screen itself. */
+  resolve?: (screenId: string) => string;
   commit?: (notify: () => void) => void;
   /** Called for a hook failure; navigation itself still completes. */
   reportError?: (error: unknown) => void;
@@ -57,11 +61,12 @@ export function createScreenNavigator(root: Document, options: NavigatorOptions 
   }
 
   return {
-    navigate(screenId) {
+    navigate(requested) {
+      const screenId = options.resolve?.(requested) ?? requested;
       const destination = root.getElementById(screenId);
       if (!destination?.classList.contains('screen')) throw new Error(`Unknown practice screen: ${screenId}`);
       const token = ++generation;
-      const transition = { from: active, to: screenId };
+      const transition = { from: active, to: screenId, ...(screenId !== requested && { requested }) };
       if (!run('leave', transition, token) || !run('prepare', transition, token)) return;
 
       active = screenId;

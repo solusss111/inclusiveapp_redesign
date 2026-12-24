@@ -137,7 +137,7 @@ components:
 
 A child who hears poorly has to *see* sound. The whole system grows from one image: concentric rings spreading out from a single source. On every screen that source is a sun-yellow disc, the one thing the child should press now. Everything around it is calm: an even, cool "paper" ground, deep blue-navy ink, and thin rings carrying the menu items, answers or site sections like stations on a ripple. When a recording plays, the source pulses, so the sound becomes visible motion.
 
-The same world covers the whole platform, which opens at `/` on the home screen with the grade picker (radial menus, answer orbits, exercise panels). The practice theme changes only appearance, never geometry: element positions are test contracts. Controls feel like **pressable toys**. They are chunky pills and discs with a hard bottom shadow that sinks when tapped, and they stay physical without getting loud. The dark theme is a deep evening blue, not black, so panels still read as paper.
+The same world covers the whole platform, which opens at `/` on the menu (a flat list of tasks), then answer orbits and exercise panels. The practice theme changes only appearance, never geometry: element positions are test contracts. Controls feel like **pressable toys**. They are chunky pills and discs with a hard bottom shadow that sinks when tapped, and they stay physical without getting loud. The dark theme is a deep evening blue, not black, so panels still read as paper.
 
 The system replaced an earlier glassmorphism look (photo background, frosted panels, candy gradients, glows, sun rays), and that look is a confirmed anti-reference.
 
@@ -154,7 +154,7 @@ The system replaced an earlier glassmorphism look (photo background, frosted pan
 A cool paper-and-ink palette with one warm sun. Colour here is a vocabulary the child learns, not decoration.
 
 ### Primary
-- **Sun Yellow** (`sun`): the one "press now" colour. Used for the centre of every radial menu, the "Далее/Келесі" button once an answer is right, and the "Слушай" cue in rhythm. Text on it is always ink (`#1b2559`), in both themes.
+- **Sun Yellow** (`sun`): the one "press now" colour. Used for the centre of every answer orbit, the "Далее/Келесі" button once an answer is right, and the "Слушай" cue in rhythm. Text on it is always ink (`#1b2559`), in both themes.
 - **Sun Deep** (`sun-deep`): only the hard press shadow under sun elements.
 
 ### Secondary
@@ -173,6 +173,33 @@ A cool paper-and-ink palette with one warm sun. Colour here is a vocabulary the 
 
 ### Pedagogical coding (fixed)
 - **Vowel Red** (`vowel-red`, dark `#ff9292`) and **Consonant Blue** (`consonant-blue`, dark `#8ec5ff`) in reading and frog exercises. They belong to the teaching method, not the brand, and must not be retuned to the palette.
+
+### New palette (from Figma «EduCorex · Redesign»)
+Moved so far: the menu and the answer exercises (listening tasks, choice exercises, programme lessons, sound quizzes). While the menu or an element with the class `exercise` is on screen, `theme/edu-tokens.css` gives the shared `--sv-*` tokens these values, so buttons, dialogs and focus rings follow. The other exercises (train, frog, vowels, articulation, reading, cards, breathing) keep the palette above until they are moved too.
+
+| Token | Light | Dark |
+|---|---|---|
+| `paper` / `surface` | `#faf9f6` / `#ffffff` | `#16142a` / `#211e3a` |
+| `ink` / `ink-soft` | `#26263f` / `#66677c` | `#f3f1fb` / `#b9b5d0` |
+| `wave` (action, current item) | `#6550c7` | `#b8a8ff` |
+| `wave-soft` / `wave-ink` (text on it) | `#eee9fa` / `#503aa6` | `#38315f` / `#d8ceff` |
+| `line` | `#e9e6ef` | `#3c3860` |
+| `mint` / `mint-fill` (correct) | `#28674c` / `#e7f3ec` | `#93dbb9` / `#1d3b31` |
+| `berry` / `berry-fill` (try again) | `#a8324f` / `#fdeaee` | `#ffa3b6` / `#47212e` |
+
+In the menu, Nunito replaces Rubik for titles and controls; task names stay in Andika. Cards have a 24px radius, a 1px border and no press shadow. Each task has its own picture: do not repeat one inside a module. `index.html` paints the first frame in the menu's `paper`.
+
+### Answer exercises
+`exercise/ExerciseFrame.tsx` holds the shared parts: the bar (back, progress), the round sound button, the hint with the companion and the answer label; `exercise/exercise.css` styles them. There is no sun here: the sound button is brand purple.
+
+- **The sound button shows its state.** Filled: not heard yet. Moving rings: playing. White with an outline: heard, can be replayed.
+- **Answers are cards in a grid,** not an orbit. Up to four in a row, two on phones; handwritten numbers always five.
+- **Locked answers are pale** and a line with a lock says when they open.
+- **State is never colour alone.** Correct adds a tick, wrong adds a «try again» arrow.
+- **The verdict appears in place, never in a window.** The heading, the chosen card and the bottom bar change; the child presses «Келесі» or «Қайталап көр». Nothing moves on by itself.
+- **No scrolling.** The page is one screen: bar, task, bottom bar. `ExerciseMain` sizes its parts from the free height and, when a long task still does not fit, shrinks it step by step (`--fit`, not below 0.6). Extra tools open over the task as a sheet. `e2e/exercise-fit.spec.ts` checks every lesson on five screen sizes.
+- Exercises that have not moved yet show the verdict as a coloured bar at the bottom edge (`PracticeNotices.tsx`).
+- A letter, syllable or number is the picture itself: no emoji beside it.
 
 ### Named Rules
 **The One Sun Rule.** Each screen has exactly one sun-yellow thing: the action the child should take now. When a second one appears, one of them is wrong.
@@ -203,7 +230,7 @@ The scale is a major third (~1.25): `--sv-step--1` 0.8rem through `--sv-step-5`.
 
 ## Layout
 
-- **Radial, centred.** The main spatial model is a circle: a centre source with items placed on concentric rings (radial menus, answer orbits). The ring spacing scales with the container (`--sv-rings-gap: clamp(30px, 9cqw, 64px)`).
+- **Radial, centred.** The main spatial model is a circle: a centre source with items placed on concentric rings (answer orbits). The menu is the exception: it is a plain grid, so that every task is visible at once. The ring spacing scales with the container (`--sv-rings-gap: clamp(30px, 9cqw, 64px)`).
 - **Site header:** sticky, 68px tall, translucent paper with a 10px blur. Full links appear only from 1440px wide; below that a menu button takes over. Under 380px the brand collapses to its mark.
 - **Practice app:** fixed control column at top right (theme switch, language, profile, coins), screen content centred, and actions in a row under the orbit. Geometry belongs to the legacy CSS and is a test contract, so the theme layer does not move it.
 - **Touch targets:** at least 44px; primary pills are 52px.
@@ -239,7 +266,7 @@ Pressable toys: chunky, rounded, physical, with calm colours.
 - **Disabled:** opacity 0.45, no shadow, no transform.
 
 ### Sound Source (signature)
-The sun disc at the centre of every radial menu.
+The sun disc at the centre of every answer orbit.
 - Sun fill, ink Andika 700 label sized `clamp(14px, 3.9cqw, 25px)`, a 6px sun-deep press shadow and a 12px wave-soft halo ring.
 - Hover widens the halo to 18px; active presses the shadow to 2px.
 - **Playing** (`.highlight`, `[aria-busy="true"]`): pulses, with the halo expanding from 10px to 26px and fading over 1.4s. This is the visual sign that sound is playing.

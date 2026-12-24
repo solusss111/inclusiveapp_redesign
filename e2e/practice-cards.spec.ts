@@ -1,4 +1,4 @@
-import { acceptPraise, expect, openModule, test, type Page } from './fixtures';
+import { openEntry, acceptPraise, expect, openModule, test, type Page } from './fixtures';
 
 type App = { showScreen(id: string): void; setLangProfile(lang: string): void; _activeAudios: HTMLAudioElement[] };
 const navigate = (page: Page, id: string) => page.evaluate(id => (window as unknown as App).showScreen(id), id);
@@ -13,13 +13,12 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]); });
 
 for (const locale of ['kk', 'ru']) test(`card exercises use React and retain menu routes in ${locale}`, async ({ page }) => {
-  await language(page, locale); await navigate(page, 'sentenceModuleScreen');
-  await page.locator('#sentenceModuleScreen [data-destination="sentenceBuilderScreen"]').click();
+  await language(page, locale); await openEntry(page, 'sentenceBuilderScreen', 'sentence');
   const sentence = page.locator('#sentenceBuilderScreen');
   await expect(sentence).toHaveAttribute('data-react-owned', 'true'); await expect(sentence.locator('#sbAvailableCards button')).toHaveCount(9);
   await expect(sentence.locator('h2')).toHaveText(locale === 'kk' ? '🧩 Сөйлем құрастыру' : '🧩 Составление предложения');
   await expect(sentence.locator('[onclick], [ondrop], [ondragover]')).toHaveCount(0);
-  await sentence.locator('.card-exercise-back').click(); await expect(page.locator('#sentenceModuleScreen')).toHaveClass(/active/);
+  await sentence.locator('.card-exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   await expect(sentence.locator('.card-exercise')).toHaveCount(0);
   await navigate(page, 'grade0Menu'); await openModule(page, 'spatial');
   await page.locator('[data-activity="grade0SpatialMatrixScreen"]').click();

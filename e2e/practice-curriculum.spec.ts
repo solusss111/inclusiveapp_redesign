@@ -9,7 +9,7 @@ test('React owns curriculum screens, retains choices on translation and ignores 
     (window as unknown as App).CorexCurriculumUI.open(0, 'grade0Menu', 'comprehension');
   });
   const catalog = page.locator('#curriculumCatalog'), practice = page.locator('#curriculumPractice');
-  await expect(catalog.locator('.curriculum-panel')).toHaveAttribute('data-react-owned', 'true');
+  await expect(catalog.locator('.menu')).toHaveAttribute('data-react-owned', 'true');
   await expect(page.locator('script[src*="curriculum-session.js"], script[src*="curriculum-ui.js"]')).toHaveCount(0);
   await (await findEntry(page, 'g01-objects')).click();
   await expect(practice.locator('.curriculum-panel')).toHaveAttribute('data-react-owned', 'true');

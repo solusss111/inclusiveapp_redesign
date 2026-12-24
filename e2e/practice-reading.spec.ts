@@ -29,7 +29,7 @@ for (const locale of ['kk', 'ru']) test(`all reading screens are React-owned and
     await expect(section.locator('[onclick], [oninput], [onkeydown]')).toHaveCount(0);
     await expect(section.locator('.alippe-grid button')).toHaveCount(locale === 'kk' ? 42 : 33);
     if (suffix === '3') await page.screenshot({ path: `test-results/reading-words-${locale}-desktop.png`, animations: 'disabled' });
-    await section.locator('.reading-back').click(); await expect(page.locator('#' + back)).toHaveClass(/active/);
+    await section.locator('.reading-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
     await expect(section.locator('.reading-screen')).toHaveCount(0);
   }
   expect(await page.evaluate(() => ['tynsbyGenerate2', 'tynsbyGenerate3', 'tynsbyGenerate4', 'initAlippe', 'initAlippeLocal', 'CorexSyllableContext']
@@ -65,18 +65,18 @@ test('sentence pyramid grows from a typed sentence and accepts a single word', a
 });
 
 test('alphabet popup preserves words, keyboard focus and language without duplicate legacy renderers', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 }); await navigate(page, 'grade0Menu');
-  const first = page.locator('#grade0Menu .alippe-item').first(); await first.focus(); await page.keyboard.press('Enter');
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.locator('[data-menu-alphabet]').click();
+  const first = page.locator('#curriculumCatalog .alippe-item').first(); await first.focus(); await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'А', exact: true }); await expect(dialog).toBeVisible();
   await expect(dialog.locator('.alippe-popup-word')).toHaveText(['Алма🔊', 'Ата🔊', 'Ана🔊']);
   await expect(dialog.locator('img')).toHaveAttribute('src', 'assets/mouth/mouth4.png');
   await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); await expect(first).toBeFocused();
   await page.locator('#top-lang-btn-ru').click();
-  await expect(page.locator('#grade0Menu .alippe-item')).toHaveCount(33);
-  await page.locator('#grade0Menu .alippe-item').first().click();
+  await expect(page.locator('#curriculumCatalog .alippe-item')).toHaveCount(33);
+  await page.locator('#curriculumCatalog .alippe-item').first().click();
   await expect(dialog.locator('.alippe-popup-word').first()).toContainText('Арбуз');
-  await navigate(page, 'grade0VoiceMenu'); await expect(page.locator('#alippeWordDisplay')).toHaveCount(0);
-  await expect(page.locator('#grade0Menu .alippe-panel')).toHaveCount(0);
+  await navigate(page, 'g0TynysByOneBreath'); await expect(page.locator('#alippeWordDisplay')).toHaveCount(0);
+  await expect(page.locator('#curriculumCatalog .alippe-panel')).toHaveCount(0);
 });
 
 for (const locale of ['kk', 'ru']) test(`reading and alphabet fit a narrow phone in ${locale}`, async ({ page }) => {
@@ -106,5 +106,5 @@ for (const locale of ['kk', 'ru']) test(`reading and alphabet fit a narrow phone
   await page.screenshot({ path: `test-results/reading-alphabet-${locale}-320.png`, animations: 'disabled' });
   await page.locator('[data-alippe-action="toggle"]').click();
   await expect(page.locator('body')).not.toHaveClass(/alippe-focus-active/);
-  await page.locator('.reading-back').click(); await expect(page.locator('#grade0TynysByMenu')).toHaveClass(/active/);
+  await page.locator('.reading-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
 });
