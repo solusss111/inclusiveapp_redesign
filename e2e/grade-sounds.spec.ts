@@ -54,12 +54,14 @@ for (const grade of [0, 1, 2, 4]) test('instrument recognition from the grade ' 
   await entry.focus(); await page.keyboard.press('Enter');
   const lesson = page.locator('#g0Task3'), answers = lesson.locator('button[data-answer]');
   await expect(answers).toHaveCount(grade === 0 || grade === 2 ? 2 : 3);
-  await expect(answers.first()).toBeEnabled({ timeout: 25_000 });
+  await expect(answers.first()).toBeEnabled({ timeout: 25_000 }); await expect.poll(() => audio.length).toBeGreaterThan(0);
   const source = audio.at(-1)!; expect(source).toContain('/instruments/');
   const target = source.split('/').pop()!.split('.')[0];
   await lesson.screenshot({ path: info.outputPath('lesson-grade-' + grade + '.png') });
   await lesson.locator('button[data-answer]:not([data-answer="' + target + '"])').first().click();
   await acceptMistake(page);
+  // A second answer within 350 ms counts as a double tap.
+  await page.waitForTimeout(400);
   await lesson.locator('.learning-orbit-listen').click();
   await expect(answers.first()).toBeEnabled({ timeout: 25_000 }); expect(audio.at(-1)).toBe(source);
   await lesson.locator('[data-answer="' + target + '"]').click();
@@ -104,9 +106,9 @@ test('one learner keeps both junior grades and earlier progress when switching i
       await openModule(page, 'listening');
       await findEntry(page, 'g0Task3');
     }
-    await entry.click();
+    heard = ''; await entry.click();
     const lesson = page.locator('#g0Task3');
-    await expect(lesson.locator('[data-answer]').first()).toBeEnabled({ timeout: 30_000 });
+    await expect(lesson.locator('[data-answer]').first()).toBeEnabled({ timeout: 30_000 }); await expect.poll(() => heard).not.toBe('');
     const id = heard.split('/').pop()!.split('.')[0];
     await lesson.locator('[data-answer="' + id + '"]').click();
     await acceptPraise(page);

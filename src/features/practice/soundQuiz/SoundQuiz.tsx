@@ -34,7 +34,7 @@ function Picture({ clip }: { clip: QuizClip }) {
 
 const sound = (name: 'playSuccess' | 'playError') => (window as Window & { playSuccess?(): void; playError?(): void })[name]?.();
 
-/** Listen to the whole clip, choose a card, then confirm the answer. A mistake starts from a new listen. */
+/** Listen to the clip, choose a card (also while it plays), then confirm the answer. A mistake starts from a new listen. */
 export function SoundQuiz({ clips, texts, locale, back, choices: choiceCount = clips.length, autoPlay = false, onProgress, children }: {
   clips: QuizClip[]; texts: QuizTexts; locale: Locale; back: string; choices?: number; autoPlay?: boolean;
   /** Saves the series; false means the result stays on this screen only. */
@@ -47,7 +47,7 @@ export function SoundQuiz({ clips, texts, locale, back, choices: choiceCount = c
   const [selected, setSelected] = useState<string | null>(null), [wrong, setWrong] = useState<string | null>(null);
   const [position, setPosition] = useState({ seconds: 0, duration: 0 }), [persisted, setPersisted] = useState(true);
   const mounted = useRef(false), listen = useRef<HTMLButtonElement>(null), restart = useRef<HTMLButtonElement>(null);
-  const target = session.current;
+  const target = session.current, open = status === 'playing' || status === 'choose';
   const cards = useMemo(() => target ? shuffle([target, ...shuffle(clips.filter(clip => clip !== target)).slice(0, choiceCount - 1)]) : [], [clips, target, choiceCount]);
   const bars = useMemo(() => outline(target?.src ?? ''), [target]);
 
@@ -86,9 +86,11 @@ export function SoundQuiz({ clips, texts, locale, back, choices: choiceCount = c
     if (autoPlay && session.current) void play();
   }
   function submit() {
-    if (status !== 'choose' || !selected) return;
+    if (!open || !selected) return;
+    session.markHeard();
     const verdict = session.answer(selected);
     if (!verdict.accepted) return;
+    player.stop();
     setState(session.state);
     if (!verdict.correct) {
       setWrong(selected); setSelected(null); setPosition({ seconds: 0, duration: 0 }); setStatus('again');
@@ -129,15 +131,15 @@ export function SoundQuiz({ clips, texts, locale, back, choices: choiceCount = c
     {!state.complete && <div className="exercise-choices">
       <div className="sound-quiz-cards" role="group" aria-label={text(texts.group)}>{cards.map(clip => <button key={clip.id} type="button" data-answer={clip.id} data-no-ru-voiceover=""
         className={`sound-quiz-card${clip.instrument ? ' instrument-card' : ''}${status === 'correct' && clip.id === selected ? ' is-correct' : ''}${wrong === clip.id ? ' is-wrong' : ''}`}
-        disabled={status !== 'choose'} aria-pressed={selected === clip.id} onClick={() => setSelected(clip.id)}>
+        disabled={!open} aria-pressed={selected === clip.id} onClick={() => setSelected(clip.id)}>
         {clip.instrument ? <InstrumentAnswer id={clip.id} name={text(clip.labels)} fallback={clip.fallback} />
           : <><Picture clip={clip} /><span className="sound-quiz-name">{text(clip.labels)}</span></>}
         <AnswerMark tone={status === 'correct' && clip.id === selected ? 'correct' : wrong === clip.id ? 'wrong' : undefined} /></button>)}</div>
     </div>}
     </ExerciseMain>
-    {!state.complete && <ExerciseFoot locale={language} result={result} locked={status !== 'choose' && !result}>
+    {!state.complete && <ExerciseFoot locale={language} result={result} locked={!open && !result}>
       {result ? <ResultButton locale={language} result={result} onNext={() => { if (session.next()) begin(); }} onRetry={() => void play()} /> :
-      <button type="button" className="btn exercise-next sound-quiz-submit" disabled={status !== 'choose' || !selected} onClick={submit}>{text(['Жауап беру', 'Ответить'])} ➜</button>}
+      <button type="button" className="btn exercise-next sound-quiz-submit" disabled={!open || !selected} onClick={submit}>{text(['Жауап беру', 'Ответить'])} ➜</button>}
     </ExerciseFoot>}
   </div>;
 }

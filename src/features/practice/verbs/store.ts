@@ -13,6 +13,9 @@ export interface VerbSnapshot extends CardIdentity {
 }
 interface Dependencies { player: CardPlayback; identity(): CardIdentity; reward(): void; error(): void; random?: () => number }
 
+/** Cards can be placed as soon as the sentence sounds. */
+export const canPlace = (status: VerbRoundStatus) => status === 'listening' || status === 'ready';
+
 export function createVerbStore({ player, identity, reward, error, random = Math.random }: Dependencies) {
   const initial = (): VerbSnapshot => ({ ...identity(), active: false, pane: 'buttons', page: 0, playing: null, activeCard: null,
     buttonsStatus: 'hint', roundStatus: 'idle', roundIndex: null, slots: [null, null, null], selected: null });
@@ -75,14 +78,15 @@ export function createVerbStore({ player, identity, reward, error, random = Math
     if (token !== version) return;
     update({ playing: null, roundStatus: result === 'ended' ? 'ready' : result === 'error' ? 'audioError' : 'interrupted' });
   }
-  const canArrange = () => snapshot.active && snapshot.pane === 'drag' && snapshot.roundStatus === 'ready';
+  const canArrange = () => snapshot.active && snapshot.pane === 'drag' && canPlace(snapshot.roundStatus);
   function place(id: string, index: number) {
     if (!canArrange() || !findVerbCard(id) || !Number.isInteger(index) || index < 0 || index >= 3) return false;
     if (snapshot.slots[index] === id) return false;
     const slots = snapshot.slots.map(value => value === id ? null : value); slots[index] = id;
     if (slots.some(value => value === null)) { update({ slots, selected: null }); return true; }
     const correct = rounds[snapshot.roundIndex!].target[snapshot.locale].every((value, slot) => slots[slot] === value);
-    update({ slots: correct ? slots : [null, null, null], selected: null, roundStatus: correct ? 'correct' : 'wrong' });
+    version++; player.stop();
+    update({ playing: null, slots: correct ? slots : [null, null, null], selected: null, roundStatus: correct ? 'correct' : 'wrong' });
     // Complete synchronously so repeated drops or navigation cannot queue another reward.
     if (correct) reward(); else error();
     return true;

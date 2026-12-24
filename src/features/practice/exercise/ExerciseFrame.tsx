@@ -89,7 +89,7 @@ export function ExerciseFoot({ locale, result, locked = false, tip, children }: 
   return <footer className="exercise-foot">
     <p className="exercise-tip" data-kind={kind}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{tipIcons[kind]}</svg><span>{
       kind === 'correct' ? pick(locale, 'Кішкентай қадам — үлкен жетістік!', 'Маленький шаг — большой успех!')
-        : tip || (locked ? pick(locale, 'Жазба толық аяқталғанда жауаптар ашылады.', 'Ответы откроются, когда запись закончится.')
+        : tip || (locked ? pick(locale, 'Дыбысты қос, сонда жауаптар ашылады.', 'Включи звук, и ответы откроются.')
           : pick(locale, 'Жазбаны қайта тыңдауға болады.', 'Запись можно послушать ещё раз.'))}</span></p>
     <div className="exercise-actions"><p className="exercise-star"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 4 2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7l5.6-.7z" /></svg>
       {pick(locale, 'Әр қадам — жаңа жетістік.', 'Каждый шаг — новый успех.')}</p>{children}</div>

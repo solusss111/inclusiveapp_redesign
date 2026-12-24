@@ -26,7 +26,7 @@ describe('curriculum store', () => {
   it('gates answers, reuses completed narration and praises every correct answer once', async () => {
     const { store, state, pending, progress, reward, error } = setup();
     store.openLesson(lesson); store.answer('yes'); expect(state().state.solved).toBe(false);
-    const heard = store.listen(); store.answer('yes'); expect(state().state.attempts).toBe(0);
+    const heard = store.listen();
     pending[0]('ended'); await heard;
     store.answer('no', 1000); store.answer('yes', 1100); expect(state().state.attempts).toBe(1);
     expect(error).toHaveBeenCalledOnce(); expect(reward).not.toHaveBeenCalled();
@@ -38,6 +38,25 @@ describe('curriculum store', () => {
     expect(progress.read(null)[identity(lesson)]).toMatchObject({ completed: true, everCompleted: true, results: [{ attempts: 2 }, { attempts: 1 }] });
     store.restart(); expect(state().state).toMatchObject({ index: 0, heard: false, complete: false });
     expect(progress.read(null)[identity(lesson)]).toMatchObject({ completed: false, everCompleted: true, results: [] });
+  });
+  it('accepts an answer during the recording and stops it, but not during a question or for a teacher step', async () => {
+    const { store, state, pending, player, reward } = setup(); store.openLesson(lesson);
+    void store.question(); store.answer('yes'); expect(state().state.attempts).toBe(0);
+    const playing = store.listen(); vi.mocked(player.stop).mockClear(); store.answer('yes');
+    expect(player.stop).toHaveBeenCalledOnce(); expect(reward).toHaveBeenCalledOnce();
+    pending[1]('cancelled'); await playing;
+    expect(state()).toMatchObject({ playing: false, feedback: 'correct', state: { solved: true, attempts: 1 } });
+    store.openLesson({ ...lesson, id: 'oral', steps: [{ id: 'oral', kind: 'teacher', audio: 'story.mp3' }] });
+    const model = store.listen(); store.answer('teacher-confirmed'); expect(state().state.solved).toBe(false);
+    pending[2]('ended'); await model; store.answer('teacher-confirmed'); expect(state().state.solved).toBe(true);
+  });
+  it('arranges cards during the recording without stopping it', () => {
+    const { store, state, player } = setup();
+    store.openLesson({ ...lesson, id: 'order', steps: [{ id: 'order', kind: 'order', audio: 'story.mp3', initialOrder: ['b', 'a'], expectedOrder: ['a', 'b'] }] } as Lesson);
+    store.move(0, 1); expect(state().state.order).toEqual(['b', 'a']);
+    void store.listen(); vi.mocked(player.stop).mockClear(); store.move(0, 1);
+    expect(state()).toMatchObject({ playing: true, state: { order: ['a', 'b'] } }); expect(player.stop).not.toHaveBeenCalled();
+    store.answer('check-order'); expect(state()).toMatchObject({ playing: false, state: { solved: true } });
   });
   it('ignores an old recording after exit, replacement, restart or language change', async () => {
     const { store, state, pending } = setup(); store.openLesson(lesson);
@@ -55,7 +74,7 @@ describe('curriculum store', () => {
     const question = store.question(); pending[0]('ended'); await question; expect(state().state.heard).toBe(false);
     const sample = store.sample('other.mp3'); pending[1]('ended'); await sample; expect(state().state.heard).toBe(false);
     const heard = store.listen(); store.togglePause(); expect(state()).toMatchObject({ paused: true, playing: true });
-    expect(player.pause).toHaveBeenCalledOnce(); store.answer('yes'); expect(state().state.attempts).toBe(0);
+    expect(player.pause).toHaveBeenCalledOnce();
     store.togglePause(); expect(player.resume).toHaveBeenCalledOnce(); pending[2]('error'); await heard;
     expect(state()).toMatchObject({ playing: false, paused: false, feedback: 'error', state: { heard: false } });
     const retry = store.listen(); pending[3]('ended'); await retry; expect(state().state.heard).toBe(true);

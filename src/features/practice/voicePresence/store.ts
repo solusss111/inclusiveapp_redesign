@@ -15,6 +15,9 @@ interface Dependencies {
   save(owner: CardIdentity, result: PresenceResult): boolean; reward(next: () => void): void; error(): void; random?: () => number;
 }
 
+/** The question can be answered while its video plays. */
+export const canAnswer = ({ phase, watched, playing, answered }: PresenceSnapshot) => phase === 'question' && !answered && (watched || playing);
+
 export function createPresenceStore({ identity, player, recorder, prepareCapture, save, reward, error, random = Math.random }: Dependencies) {
   const blank = () => ({ ...identity(), phase: 'setup' as const, index: 0, ready: false, loading: false, playing: false, watched: false, answered: false,
     questions: [] as boolean[], attempts: [0, 0] as [number, number], message: null, capture: 'idle' as const, camera: null, saved: null });
@@ -113,7 +116,8 @@ export function createPresenceStore({ identity, player, recorder, prepareCapture
       else nextQuestion();
     },
     answer(choice: boolean) {
-      if (!active() || snapshot.phase !== 'question' || !snapshot.watched || snapshot.playing || snapshot.answered) return;
+      if (!active() || !canAnswer(snapshot)) return;
+      if (snapshot.playing) { version++; player.stop(); update({ playing: false, watched: true }); }
       const attempts: [number, number] = [...snapshot.attempts]; attempts[snapshot.index]++;
       if (choice !== snapshot.questions[snapshot.index]) { update({ attempts, watched: false, message: 'wrong' }); error(); return; }
       update({ attempts, answered: true, message: 'right' });

@@ -28,7 +28,7 @@ test('React owns curriculum screens, retains choices on translation and ignores 
   await catalog.locator('[data-lesson="g01-objects"]').click();
   await recording.evaluate(audio => { audio.dispatchEvent(new Event('ended')); audio.dispatchEvent(new Event('error')); });
   await expect(practice.locator('[data-choice]').first()).toBeDisabled();
-  await expect(practice.locator('.curriculum-feedback')).toHaveText('Сначала полностью прослушайте образец.');
+  await expect(practice.locator('.curriculum-feedback')).toHaveText('Сначала послушайте образец.');
   await expect(practice.locator('h2')).toBeFocused();
   await page.locator('#top-lang-btn-kk').click();
   await practice.locator('.curriculum-listen').click();

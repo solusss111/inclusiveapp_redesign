@@ -72,12 +72,11 @@ test('punctuation keeps Kazakh sentences and closes the praise by itself', async
   await expect(sentence).not.toHaveText(text); await expect(screen.locator('.lesson-stats')).toContainText('2 / ');
 });
 
-test('close sounds unlock the answer after the recording and reach the praise in four rounds', async ({ page }) => {
+test('close sounds open the answer with the recording and reach the praise in four rounds', async ({ page }) => {
   test.setTimeout(90_000);
   await openLink(page, '0-1'); await openEntry(page, 'dybys-azhyratu', 'speech');
   const screen = page.locator('#g0TaskDybysAzhyratu'), answers = screen.locator('[data-answer]');
   const stars = screen.locator('h3 [role="img"]');
-  await expect(answers.first()).toBeDisabled();
   for (let round = 1; round <= 4; round++) {
     await expect(answers.first()).toBeEnabled({ timeout: 15_000 });
     const before = await stars.getAttribute('aria-label');

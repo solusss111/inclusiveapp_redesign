@@ -12,11 +12,13 @@ describe('React choice exercises', () => {
       }
     }
   });
-  it('gates answers until playback ends, permits retry, and rewards once', async () => {
+  it('opens answers when playback starts, stops it on an answer and rewards once', async () => {
     let resolve!: () => void, answer = '';
-    const reward = vi.fn(), store = createChoiceStore({ play: choice => { answer = choice.id; return new Promise(done => { resolve = done; }); }, stop: vi.fn(), reward, record: vi.fn(), error: vi.fn() });
-    store.open('g2Task4'); const playing = store.play(); store.answer(answer); expect(reward).not.toHaveBeenCalled();
-    resolve(); await playing; store.answer(answer); store.answer(answer); expect(reward).toHaveBeenCalledTimes(1);
+    const reward = vi.fn(), stop = vi.fn(), store = createChoiceStore({ play: choice => { answer = choice.id; return new Promise(done => { resolve = done; }); }, stop, reward, record: vi.fn(), error: vi.fn() });
+    store.open('g2Task4'); store.answer('plus'); expect(store.getSnapshot().phase).toBe('idle');
+    const playing = store.play(); stop.mockClear(); store.answer(answer); store.answer(answer);
+    expect(stop).toHaveBeenCalledOnce(); expect(reward).toHaveBeenCalledTimes(1);
+    resolve(); await playing; expect(store.getSnapshot().phase).toBe('correct');
     store.next(); expect(store.getSnapshot().phase).toBe('idle');
   });
   it('ignores completed audio after navigation or changing the exercise mode', async () => {

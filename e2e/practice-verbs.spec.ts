@@ -57,11 +57,11 @@ for (const locale of ['kk', 'ru']) test(`verb module retains both pictogram page
   expect(await page.evaluate(() => ['g2VerbState', 'g2VerbInit', 'g2VerbStopPlayback'].filter(name => name in window))).toEqual([]);
 });
 
-test('real Kazakh sentence recording unlocks the bank only at the end and is praised once', async ({ page }) => {
-  await navigate(page); await page.locator('#g2VerbTabDrag').click(); await page.locator('#g2VerbStartDragBtn').click();
-  await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
+test('real Kazakh sentence recording unlocks the bank as it starts and is praised once', async ({ page }) => {
+  await navigate(page); await page.locator('#g2VerbTabDrag').click();
+  await expect(page.locator('.verb-bank-card').first()).toBeDisabled(); await page.locator('#g2VerbStartDragBtn').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as App)._activeAudios.some(audio => audio.src.includes('/sounds/kk-human/') && !audio.paused && audio.currentTime > 0))).toBe(true);
-  await expect(page.locator('.verb-bank-card').first()).toBeEnabled({ timeout: 20000 });
+  await expect(page.locator('.verb-bank-card').first()).toBeEnabled();
   const answer = await target(page, 'kk'), round = await page.locator('#g2VerbRoundBadge').innerText();
   for (const [index, id] of answer.entries()) {
     await page.locator(`[data-verb-bank-id="${id}"]`).focus(); await page.keyboard.press('Enter');
@@ -84,7 +84,7 @@ test('failed narration stays locked, retries the same Russian prompt and checks 
   await expect(page.locator('#g2VerbDragStatus')).toContainText('Звук не загрузился'); await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
   const round = await page.locator('#g2VerbRoundBadge').innerText(), prompt = round.startsWith('1') ? 'Мальчик пнул мяч' : 'Кошка пьет молоко';
   await page.locator('#g2VerbStartDragBtn').click(); await expect.poll(() => calls(page)).toHaveLength(2);
-  await expect(page.locator('.verb-bank-card').first()).toBeDisabled(); await finish(page, 1);
+  await finish(page, 1);
   await expect(page.locator('.verb-bank-card').first()).toBeEnabled(); await expect(page.locator('#g2VerbRoundBadge')).toHaveText(round);
   expect((await calls(page)).map(call => [call.text, call.lang, call.options?.exactMatch])).toEqual([[prompt, 'ru-RU', true], [prompt, 'ru-RU', true]]);
   const incorrect = await target(page, 'kk');
@@ -121,7 +121,7 @@ test('late sentence audio cannot unlock answers after language, tab, pagehide or
     if (change === 'pagehide') await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     if (change === 'navigation') { await navigate(page, 'sentenceModuleScreen'); await navigate(page); }
     await finish(page, index); await expect(page.locator('.verb-bank-card').first()).toBeDisabled();
-    await expect(page.locator('#g2VerbDragStatus')).toContainText('Дослушайте');
+    await expect(page.locator('#g2VerbDragStatus')).toContainText('Послушайте образец ещё раз');
   }
   await expect(page.locator('#rewardModal')).not.toHaveClass(/active/);
 });

@@ -23,7 +23,7 @@ test('every remaining exercise renders React controls without inline handlers', 
   expect(await page.locator('script[src]').evaluateAll(scripts => scripts.map(script => script.getAttribute('src')).filter(src => /(?:script|grade234-functions|ai-tools|i18n-profile|extra-learning-ui)\.js/.test(src || '')))).toEqual([]);
   expect(errors).toEqual([]);
 });
-test('math requires full real playback and rewards one answer', async ({ page }) => {
+test('math opens answers with real playback and rewards one answer', async ({ page }) => {
   const errors = await open(page); await navigate(page, 'g2Task4');
   await expect(page.locator('#g2Task4 [data-speech-answer]').first()).toBeDisabled();
   await page.locator('#g2Task4 [data-speech-play]').click();

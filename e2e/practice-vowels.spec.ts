@@ -78,14 +78,14 @@ test('individual vowels use the three local MP3s and replace a playing chain', a
   await expect(root(page).getByRole('status')).toContainText('остановлен'); expect(apiCalls()).toBe(0);
 });
 
-for (const locale of ['kk', 'ru']) test(`nine picture rounds wait for audio and count each answer once in ${locale}`, async ({ page }) => {
+for (const locale of ['kk', 'ru']) test(`nine picture rounds accept answers as the audio starts and count each answer once in ${locale}`, async ({ page }) => {
   test.setTimeout(90_000);
   const { errors, apiCalls } = await prepare(page, locale);
   await navigate(page, 'g0DShakTapsyrma');
   const choices = page.locator('.vowel-choice'), ids = ['baby', 'wolf', 'hurt'], files = ['А ', 'У', 'О'];
   for (let round = 0; round < 9; round++) {
     await expect(page.locator('#dshakTapRoundInfo')).toContainText(`${round + 1} / 9`);
-    await expect(choices.first()).toBeDisabled(); await realSound(page, `letter-line/${files[round % 3]}.mp3`);
+    await realSound(page, `letter-line/${files[round % 3]}.mp3`);
     await expect(choices.first()).toBeEnabled({ timeout: 15000 });
     const correct = ids[round % 3]; await page.locator(`.vowel-choice[data-choice="${round === 0 ? 'wolf' : correct}"]`).click();
     await expect(choices.first()).toBeDisabled();

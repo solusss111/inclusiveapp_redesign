@@ -89,9 +89,12 @@ export function createListeningStore(deps: Dependencies) {
     prepareRound(); void listen();
   }
   function answer(value: Answer, now?: number) {
-    if (!snapshot?.ready || snapshot.playing || !session || !snapshot.choices.some(choice => choice.value === value)) return;
+    if (!snapshot || !(snapshot.ready || snapshot.playing) || !session || !snapshot.choices.some(choice => choice.value === value)) return;
+    // The learner may answer as soon as the recording sounds; the answer stops it.
+    session.markHeard();
     const verdict = session.answer(value, now);
     if (!verdict.accepted) return;
+    if (snapshot.playing) { cancel(); patch({ playing: false, ready: true }); }
     if (!verdict.correct) { patch({ state: session.state, feedback: 'wrong' }); deps.wrong(); return; }
     patch({ state: session.state, feedback: 'correct' });
     if (snapshot.profile) patch({ persisted: save() });

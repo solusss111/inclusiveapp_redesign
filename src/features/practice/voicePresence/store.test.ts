@@ -21,7 +21,7 @@ function setup() {
 }
 
 describe('voice presence learning state', () => {
-  it('requires preview, both examples and full question playback before accepting answers', async () => {
+  it('requires preview and both examples, then accepts an answer while the question plays', async () => {
     const h = setup(); h.store.start(); await h.store.loadSource(h.blob);
     h.store.next(); h.store.answer(true); expect(h.store.getSnapshot().phase).toBe('preview');
     await h.store.play(); expect(h.player.play).toHaveBeenLastCalledWith(true, true); h.store.next();
@@ -30,9 +30,10 @@ describe('voice presence learning state', () => {
     await h.store.play(); expect(h.player.play).toHaveBeenLastCalledWith(false, false); h.store.next();
     h.store.answer(true); expect(h.store.getSnapshot().attempts).toEqual([0, 0]);
     const pending = deferred<VideoPlayResult>(); h.player.play.mockReturnValueOnce(pending.promise);
-    const playing = h.store.play(); h.store.answer(true); h.store.next();
+    const playing = h.store.play(); h.store.next();
     expect(h.store.getSnapshot()).toMatchObject({ phase: 'question', index: 0, attempts: [0, 0] });
-    pending.resolve({ kind: 'ended', signal: false }); await playing; h.reward.mockImplementationOnce(() => {}); h.store.answer(true);
+    h.player.stop.mockClear(); h.reward.mockImplementationOnce(() => {}); h.store.answer(true);
+    expect(h.player.stop).toHaveBeenCalledOnce(); pending.resolve({ kind: 'cancelled' }); await playing;
     expect(h.store.getSnapshot()).toMatchObject({ answered: true, attempts: [1, 0], message: 'right' });
     h.store.next(); expect(h.store.getSnapshot()).toMatchObject({ phase: 'question', index: 1, answered: false });
   });

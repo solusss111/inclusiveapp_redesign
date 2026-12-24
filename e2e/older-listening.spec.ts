@@ -12,7 +12,7 @@ async function openLesson(page: Page, grade: 3 | 4, language: 'ru' | 'kk') {
   return page.locator(`#g${grade}Task2.active`);
 }
 
-test('grade 3 intonations unlock only after their own completed recording and retry the same file', async ({ page }, info) => {
+test('grade 3 intonations open with their own recording and retry the same file', async ({ page }, info) => {
   test.setTimeout(100_000);
   await page.setViewportSize({ width: 320, height: 568 });
   const played: string[] = [];
@@ -36,8 +36,8 @@ test('grade 3 intonations unlock only after their own completed recording and re
   await page.unroute(audio);
   const heard = new Set<string>();
   for (let ix = 0; ix < 3; ix++) {
-    await listen.click();
-    await expect(answers.first()).toBeEnabled({ timeout: 20_000 });
+    const before = played.length; await listen.click();
+    await expect(answers.first()).toBeEnabled({ timeout: 20_000 }); await expect.poll(() => played.length).toBeGreaterThan(before);
     const source = played.at(-1)!;
     if (ix === 0) expect(source).toBe(initial);
     const id = source.includes('question.mpeg') ? 'question' : source.includes('exclamation.mpeg') ? 'exclamation' : 'statement';
@@ -46,6 +46,8 @@ test('grade 3 intonations unlock only after their own completed recording and re
     if (ix === 0) {
       await lesson.locator('[data-speech-answer]:not([data-speech-answer="' + id + '"])').first().click();
       await expect(lesson.getByRole('status')).toContainText('Ошибка');
+      // A second answer within 350 ms counts as a double tap.
+      await page.waitForTimeout(400);
       await listen.click();
       await expect(answers.first()).toBeEnabled({ timeout: 20_000 });
       expect(played.at(-1)).toBe(source);
@@ -126,7 +128,7 @@ test('grade 2 isolates duration, loudness and number of actual recorded claps', 
   await pick.selectOption('claps');
   const counts = new Set<string>();
   for (let i = 0; i < 3; i++) {
-    await listen.click(); await expect(answers.first()).toBeEnabled({ timeout: 20_000 });
+    source = ''; await listen.click(); await expect(answers.first()).toBeEnabled({ timeout: 20_000 }); await expect.poll(() => source).not.toBe('');
     const count = source.split('/').pop()![0]; counts.add(count);
     await lesson.locator('[data-mode="claps"] [data-speech-answer="' + count + '"]').click();
     await expect(lesson.locator('#g2Feedback-claps')).toContainText('Правильно');

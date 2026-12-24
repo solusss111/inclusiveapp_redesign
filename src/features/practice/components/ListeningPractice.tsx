@@ -40,7 +40,7 @@ function Answers({ snapshot, store }: { snapshot: ListeningSnapshot; store: List
   const [picked, setPicked] = useState<Answer | null>(null);
   const { request, profile, choices, ready, playing, state, locale, target, feedback } = snapshot;
   const numbers = request.mode === 'numbers', instruments = profile?.category === 'instruments';
-  const disabled = !ready || playing || state.answered;
+  const disabled = !(ready || playing) || state.answered;
   return <div className={`exercise-answers ${numbers ? 'learning-number-grid' : 'learning-sound-options'}`} style={answerColumns(choices.length)}>
     {choices.map(choice => {
       const tone: Tone = state.answered && choice.value === target ? 'correct'
@@ -74,7 +74,7 @@ export function ListeningPractice({ store, sounds }: { store: ListeningStore; so
   const stages = profile ? sounds.practiceStages(profile.grade, profile.category) : [];
   const source: SourceState = playing ? 'playing' : ready || state.answered ? 'listened' : 'idle';
   const result: Result = state.complete ? undefined : state.answered ? 'correct' : snapshot.feedback === 'wrong' ? 'wrong' : undefined;
-  const locked = source !== 'listened';
+  const locked = source === 'idle';
   return createPortal(<div className="exercise learning-wrap" data-result={result} data-react-owned="true" data-i18n-managed="true">
     <ExerciseBar back={text('Артқа', 'Назад')} note={profile || request.mode === 'dance' ? text(`${request.grade}-сынып`, `Класс ${request.grade}`) : classContext(request.grade, locale)}
       index={state.index} total={state.total} onBack={() => navigator.navigate(profile || request.mode === 'dance' ? 'grade0SoundsMenu' : 'learningHubScreen')} />

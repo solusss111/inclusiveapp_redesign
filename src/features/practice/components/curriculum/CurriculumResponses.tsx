@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { CurriculumStore, PracticeSnapshot } from '../../curriculum/store';
+import { answersOpen, type CurriculumStore, type PracticeSnapshot } from '../../curriculum/store';
 import type { Scene } from '../../curriculum/types';
 import type { Locale } from '../../learning/content';
 import { answerIcon, genericIcons } from '../../curriculum/presentation';
@@ -30,7 +30,7 @@ export function CurriculumResponses({ practice, store, locale }: { practice: Pra
   }, [state.order]);
   const composition = step?.skill === 'problem-composition';
   const text = (kk: string, ru: string) => locale === 'ru' ? ru : kk;
-  const disabled = playing || !state.heard || state.solved;
+  const disabled = !answersOpen(practice);
   let items: AnswerItem[] = [];
   if (step?.kind === 'choice') items = choices.map(choice => ({ key: choice.value, label: choice.label,
     caption: choice.label, icon: answerIcon(choice.label), lang: 'kk',
@@ -61,7 +61,7 @@ export function CurriculumResponses({ practice, store, locale }: { practice: Pra
       </button>;
     })}
   </div>;
-  const locked = (!state.heard && !state.solved) || playing;
+  const locked = disabled && !state.solved;
   // Ordering asks to move cards, not to choose one.
   const label = step?.audio && (locked || !orderItem) && <AnswersLabel locale={locale} locked={locked} result={state.solved ? 'correct' : undefined} />;
   if (!orderItem) return <>{label}{cards}</>;

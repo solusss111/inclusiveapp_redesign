@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { findVerbCard, pagePictograms, rounds, sheets, verbCards, type Pictogram, type VerbCard } from '../verbs/content';
-import type { VerbSnapshot, VerbStore } from '../verbs/store';
+import { canPlace, type VerbSnapshot, type VerbStore } from '../verbs/store';
 import { useNavigator } from '../navigation/navigationContext';
 import { playPracticeClick } from '../runtime/bridge';
 import '../verbs/verbs.css';
@@ -20,7 +20,7 @@ function VerbScreen({ store, snapshot }: { store: VerbStore; snapshot: VerbSnaps
   const [dragging, setDragging] = useState<string | null>(null), [hovered, setHovered] = useState<number | null>(null);
   const { locale, page, pane, playing, activeCard, roundStatus, roundIndex, slots, selected } = snapshot;
   const text = (kk: string, ru: string) => locale === 'ru' ? ru : kk;
-  const locked = roundStatus !== 'ready';
+  const locked = !canPlace(roundStatus);
   const items = pagePictograms(page), activeLabel = items.find(item => item.id === activeCard)?.label[locale] ?? '';
   const prompt = roundIndex === null ? '' : rounds[roundIndex].prompt[locale];
   const buttonStatus = {
@@ -39,9 +39,10 @@ function VerbScreen({ store, snapshot }: { store: VerbStore; snapshot: VerbSnaps
     wrong: text('Қате', 'Ошибка'),
     correct: text('Дұрыс! Керемет орналастырдыңыз.', 'Правильно! Отлично расположили.'),
     audioError: text('Дыбыс жүктелмеді. Ойнау батырмасын қайта басыңыз.', 'Звук не загрузился. Нажмите «Играть» ещё раз.'),
-    interrupted: text('Үлгіні соңына дейін тыңдаңыз. Ойнау батырмасын басыңыз.', 'Дослушайте образец до конца. Нажмите «Играть».'),
+    interrupted: text('Үлгіні қайта тыңдаңыз. Ойнау батырмасын басыңыз.', 'Послушайте образец ещё раз. Нажмите «Играть».'),
   }[roundStatus];
-  useEffect(() => { setDragging(null); setHovered(null); }, [locale, pane, roundStatus, snapshot.grade, snapshot.learner]);
+  // The end of the sentence must not drop a card that is being dragged.
+  useEffect(() => { setDragging(null); setHovered(null); }, [locale, pane, locked, snapshot.grade, snapshot.learner]);
   useEffect(() => {
     const clear = () => { setDragging(null); setHovered(null); };
     const hidden = () => { if (document.hidden) clear(); };
@@ -50,7 +51,7 @@ function VerbScreen({ store, snapshot }: { store: VerbStore; snapshot: VerbSnaps
   }, []);
   useLayoutEffect(() => {
     if (focusSlot.current === null) return;
-    if (roundStatus === 'ready') root.current?.querySelector<HTMLButtonElement>(`[data-slot-index="${focusSlot.current}"]`)?.focus({ preventScroll: true });
+    if (canPlace(roundStatus)) root.current?.querySelector<HTMLButtonElement>(`[data-slot-index="${focusSlot.current}"]`)?.focus({ preventScroll: true });
     if (roundStatus === 'wrong') root.current?.querySelector<HTMLButtonElement>('#g2VerbStartDragBtn')?.focus({ preventScroll: true });
     focusSlot.current = null;
   }, [slots, roundStatus]);

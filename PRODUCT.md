@@ -37,7 +37,7 @@ Kazakh-first (with Russian) listening and articulation training built for childr
 ## Capabilities and Constraints
 
 - Locales: Kazakh (`kk`, primary) and Russian (`ru`). Every user-facing text must work in both. Long Kazakh words must fit on phone screens.
-- Pedagogical invariants (covered by tests): answers unlock only after the audio has fully played; a wrong answer allows a retry without punishment; a correct answer gives exactly one reward.
+- Pedagogical invariants (covered by tests): answers open as soon as the recording starts (an answer stops it) and stay locked before it, after an error or after an interruption; a wrong answer allows a retry without punishment; a correct answer gives exactly one reward.
 - Cleanup invariant: on exit, every exercise releases timers, playback, microphone streams and blob URLs. A late async result never affects the next screen.
 - The platform opens at `/` (`index.html`); the old `/original/index2.html` only redirects there. Existing element IDs and CSS classes are test contracts.
 - Fonts and assets must be bundled for offline use (no external font CDNs).

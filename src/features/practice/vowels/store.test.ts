@@ -34,13 +34,13 @@ describe('vowel chains and picture quiz', () => {
     finish('error'); await pending; expect(store.getSnapshot()).toEqual(current);
     expect(player.recording).toHaveBeenLastCalledWith(vowels.hurt.audio);
   });
-  it('only accepts an answer after the entire prompt ends', async () => {
+  it('accepts one answer once the prompt sounds and ignores its late end', async () => {
     const { store, player } = setup(); let finish!: (result: PlaybackResult) => void;
     player.recording.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     store.start('g0DShakTapsyrma'); store.answer('baby'); expect(store.getSnapshot().answer).toBeNull();
-    await vi.advanceTimersByTimeAsync(400); store.answer('baby'); expect(store.getSnapshot().answer).toBeNull();
-    expect(store.getSnapshot()).toMatchObject({ status: 'playing', heard: false });
-    finish('ended'); await Promise.resolve(); store.answer('baby'); store.answer('baby'); store.answer('wolf');
+    await vi.advanceTimersByTimeAsync(400); expect(store.getSnapshot()).toMatchObject({ status: 'playing', heard: false });
+    player.stop.mockClear(); store.answer('baby'); store.answer('baby'); store.answer('wolf'); expect(player.stop).toHaveBeenCalledOnce();
+    finish('cancelled'); await Promise.resolve(); expect(store.getSnapshot().playing).toBeNull();
     expect(store.getSnapshot()).toMatchObject({ status: 'correct', answer: 'baby', score: 1 });
   });
   it('advances automatically once and schedules the next prompt without overlap', async () => {

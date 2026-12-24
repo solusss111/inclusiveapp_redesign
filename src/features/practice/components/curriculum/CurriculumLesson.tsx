@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react';
-import type { CurriculumStore, Feedback, PracticeSnapshot } from '../../curriculum/store';
+import { answersOpen, type CurriculumStore, type Feedback, type PracticeSnapshot } from '../../curriculum/store';
 import type { Locale } from '../../learning/content';
 import { comparisonResults } from '../../curriculum/session';
 import { ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, ExerciseStage, ResultButton, SoundSource, Verdict, type Result, type SourceState } from '../../exercise/ExerciseFrame';
@@ -57,7 +57,7 @@ export function CurriculumLesson({ practice, store, locale }: { practice: Practi
     : practice.feedback === 'explain' ? text('Енді тапсырманы орындаңыз.', 'Теперь выполните задание.') + ' ' + text(`Дыбыста «${practice.explanation}» деп айтылды. Осы сөйлемді таңдаңыз.`, `В записи прозвучало «${practice.explanation}». Выберите это предложение.`)
     : practice.feedback === 'prompt' ? state.solved ? text(...feedback.done) : step?.teacherModel
       ? text('Педагог үлгіні көрсетеді. Тыңдап, қайталаңыз.', 'Педагог показывает образец. Послушайте и повторите.')
-      : text('Алдымен үлгіні толық тыңдаңыз.', 'Сначала полностью прослушайте образец.')
+      : text('Алдымен үлгіні тыңдаңыз.', 'Сначала послушайте образец.')
     : text(...feedback[practice.feedback]);
   const automated = state.records.filter(record => record.assessment === 'choice').length;
   const manual = state.records.filter(record => record.assessment === 'teacher').length;
@@ -65,7 +65,7 @@ export function CurriculumLesson({ practice, store, locale }: { practice: Practi
   const support = state.records.filter(record => record.supportUsed).length;
   const source: SourceState = playing ? 'playing' : state.heard || state.solved ? 'listened' : 'idle';
   const result: Result = state.complete ? undefined : state.solved ? 'correct' : practice.feedback === 'wrong' ? 'wrong' : undefined;
-  const locked = !state.heard && !state.solved || playing;
+  const locked = !state.solved && !answersOpen(practice);
   // The heading says «right» or «wrong»; a longer explanation of the word stays visible.
   const verdict = practice.feedback === 'correct' && step?.reveal && !syllables ? undefined : practice.feedback === 'correct' || practice.feedback === 'wrong' ? result : undefined;
   const controls = <>

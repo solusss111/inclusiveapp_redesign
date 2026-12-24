@@ -29,8 +29,11 @@ export function createChoiceStore(deps: { play(choice: Choice): Promise<void>; s
       catch { if (token === revision) update({ phase: 'error' }); }
     },
     answer(id: string) {
-      if (!['ready', 'wrong'].includes(state.phase) || !session) return;
+      if (!['playing', 'ready', 'wrong'].includes(state.phase) || !session) return;
+      // The learner may answer as soon as the recording sounds; the answer stops it.
+      session.markHeard();
       const result = session.answer(id); if (!result.accepted) return;
+      if (state.phase === 'playing') stop();
       update({ phase: result.correct ? 'correct' : 'wrong', picked: id });
       if (!result.correct) { deps.error(); return; }
       const { results, total, attempts } = session.state, key = exerciseKey(state.screen, state.mode);

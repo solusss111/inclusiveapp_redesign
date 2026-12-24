@@ -10,6 +10,8 @@ export type Feedback = 'prompt' | 'listening' | 'choose' | 'correct' | 'wrong' |
 export interface PracticeSnapshot {
   lesson: Lesson; state: SessionState; step: Step | null; choices: Choice[]; learner: string | null; returnTo: string;
   active: boolean; playing: boolean; paused: boolean; feedback: Feedback; persisted: boolean;
+  /** The step's own recording is playing, not a question or a sample. */
+  listening: boolean;
   /** Sentence shown after repeated mistakes, while `feedback` is `explain`. */
   explanation: string | null;
   participation: Participation; breathSyllable: string; round: number; pairBase: Lesson | null; pairKey: number;
@@ -27,6 +29,12 @@ interface Dependencies {
   getLocale(): Locale; getLearner(): string | null; navigate(id: string): void;
   /** Sounds for a right and a wrong answer; the lesson shows the verdict itself. */
   reward(): void; error(): void;
+}
+
+/** Answers open as soon as the step's recording sounds. A teacher confirms only after the whole model. */
+export function answersOpen({ step, state, playing, listening }: Pick<PracticeSnapshot, 'step' | 'state' | 'playing' | 'listening'>) {
+  if (!step || state.solved) return false;
+  return step.kind === 'teacher' ? state.heard && !playing : state.heard || playing && listening;
 }
 
 export function createCurriculumStore(deps: Dependencies) {
@@ -66,7 +74,7 @@ export function createCurriculumStore(deps: Dependencies) {
     const learner = deps.getLearner(), prior = deps.progress.read(learner)[identity(lesson)];
     session = create(lesson, prior?.completed ? undefined : prior as unknown as Record<string, unknown>);
     snapshot = { ...snapshot, learner, practice: { lesson, learner, returnTo, pairBase, pairKey: toolsKey,
-      state: session.state, step: session.step, choices: [], active: true, playing: false, paused: false,
+      state: session.state, step: session.step, choices: [], active: true, playing: false, listening: false, paused: false,
       feedback: 'prompt', explanation: null, persisted: true, participation: prior?.participation === 'independent' ? 'independent' : 'together', breathSyllable: 'та', round } };
     prepare();
   }
@@ -89,7 +97,7 @@ export function createCurriculumStore(deps: Dependencies) {
   async function play(path: string | undefined, model = false) {
     if (!active() || !path) return;
     cancel(); const token = generation, current = session!;
-    patch({ playing: true, paused: false, feedback: 'listening' });
+    patch({ playing: true, listening: model, paused: false, feedback: 'listening' });
     const result = await deps.player.play(path).catch(() => 'error' as const);
     if (token !== generation || !active()) return;
     if (result === 'ended' && model) current.hear();
@@ -122,8 +130,10 @@ export function createCurriculumStore(deps: Dependencies) {
       patch({ paused }); if (paused) deps.player.pause(); else deps.player.resume();
     },
     answer(value: string, now?: number) {
-      if (!active() || snapshot.practice!.playing) return;
+      if (!active() || !answersOpen(snapshot.practice!)) return;
+      if (snapshot.practice!.listening) session!.hear();
       const verdict = session!.answer(value, now); if (!verdict.accepted) return;
+      if (snapshot.practice!.playing) { cancel(); patch({ playing: false, paused: false }); }
       patch({ state: session!.state, feedback: verdict.correct ? 'correct' : 'wrong', explanation: null, persisted: save() });
       if (verdict.correct) deps.reward(); else deps.error();
     },
@@ -133,7 +143,9 @@ export function createCurriculumStore(deps: Dependencies) {
     },
     support() { if (active()) { session!.support(); patch({ state: session!.state, persisted: save() }); } },
     move(from: number, to: number) {
-      if (!active() || snapshot.practice!.playing || !session!.move(from, to)) return;
+      if (!active() || !answersOpen(snapshot.practice!)) return;
+      if (snapshot.practice!.listening) session!.hear();
+      if (!session!.move(from, to)) return;
       patch({ state: session!.state, persisted: save() });
     },
     setParticipation(participation: Participation) { if (active()) { patch({ participation }); patch({ persisted: save() }); } },

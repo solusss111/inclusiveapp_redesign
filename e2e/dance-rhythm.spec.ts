@@ -28,18 +28,20 @@ for (const grade of [0, 1]) test('waltz and march retain targets, attempts and g
   const choices = lesson.locator('[data-answer]');
   await expect(choices).toHaveCount(2);
   await expect(lesson.getByRole('heading')).toHaveText('Вальс или марш?');
-  await expect(choices.first()).toBeDisabled();
   for (let round = 0; round < 2; round++) {
-    await expect(choices.first()).toBeEnabled({ timeout: 15_000 });
+    await expect.poll(() => sources.length).toBe(round ? 3 : 1);
+    await expect(choices.first()).toBeEnabled();
     const current = sources.at(-1)!;
     expect(current).toMatch(/\/(march|vals)\.mp3$/);
     const target = current.endsWith('/march.mp3') ? 'march' : 'waltz';
     if (round === 0) {
       await lesson.locator('[data-answer]:not([data-answer="' + target + '"])').click();
       await acceptMistake(page);
+      // A second answer within 350 ms counts as a double tap.
+      await page.waitForTimeout(400);
       await lesson.getByRole('button', { name: /Слушать ещё раз/ }).click();
-      await expect(choices.first()).toBeDisabled();
-      await expect(choices.first()).toBeEnabled({ timeout: 15_000 });
+      await expect.poll(() => sources.length).toBe(2);
+      await expect(choices.first()).toBeEnabled();
       expect(sources.at(-1)).toBe(current);
       await lesson.screenshot({ path: info.outputPath('dance-grade-' + grade + '.png') });
     }

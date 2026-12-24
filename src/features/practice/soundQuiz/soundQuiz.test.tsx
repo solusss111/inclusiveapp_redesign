@@ -20,18 +20,20 @@ const empty: [string, string] = ['', ''];
 const texts: QuizTexts = { title: ['Аспап', 'Инструмент'], icon: '🎵', hint: empty, group: ['Жауаптар', 'Ответы'], first: empty, playing: empty, choose: empty, again: ['Қайта тыңда', 'Послушай снова'], done: empty };
 
 describe('sound quiz', () => {
-  it('unlocks cards after the whole clip, repeats the listen after a mistake and rewards once per answer', async () => {
+  it('opens cards when the clip starts, repeats the listen after a mistake and rewards once per answer', async () => {
     const progress = vi.fn(() => true), { container, unmount } = render(<NavigationContext.Provider value={{ navigate: vi.fn() } as unknown as ScreenNavigator}>
       <SoundQuiz clips={clips} texts={texts} locale="kk" back="grade3Menu" onProgress={progress} /></NavigationContext.Provider>);
     const card = (id: string) => container.querySelector<HTMLButtonElement>(`[data-answer="${id}"]`)!;
     const listen = () => fireEvent.click(screen.getByRole('button', { name: 'Тыңдау / қайталау' })), submit = () => fireEvent.click(screen.getByRole('button', { name: /Жауап беру/ }));
     const end = () => act(async () => { audios.at(-1)!.finish(); });
-    expect(card('one')).toBeDisabled(); listen(); expect(card('one')).toBeDisabled(); await end();
+    expect(card('one')).toBeDisabled(); listen(); expect(card('one')).toBeEnabled(); await end();
     const target = audios[0].src.replace('.mp3', ''), other = target === 'one' ? 'two' : 'one';
     fireEvent.click(card(other)); submit();
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Тағы бір рет ойланып көр'); expect(screen.getByRole('button', { name: 'Қайталап көр' })).toBeVisible(); expect(card(target)).toBeDisabled(); expect(progress).not.toHaveBeenCalled();
     const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
-    listen(); await end(); fireEvent.click(card(target)); submit(); later.mockRestore();
+    // An answer during the clip stops it.
+    listen(); fireEvent.click(card(target)); submit(); later.mockRestore();
+    expect(audios.at(-1)!.pause).toHaveBeenCalled(); await act(async () => {});
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Жарайсың'); expect(progress).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Келесі' })); expect(card(other)).toBeDisabled();
     listen(); expect(audios.at(-1)!.src).toBe(other + '.mp3'); unmount(); expect(audios.at(-1)!.pause).toHaveBeenCalled();

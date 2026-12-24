@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom';
 import { useNavigator } from '../navigation/navigationContext';
 import type { PresenceRuntime } from '../runtime/voicePresence';
-import type { PresenceSnapshot } from '../voicePresence/store';
+import { canAnswer, type PresenceSnapshot } from '../voicePresence/store';
 import { presenceCopy } from '../voicePresence/content';
 import '../voicePresence/voicePresence.css';
 
@@ -52,8 +52,8 @@ function PresenceLesson({ runtime, state }: { runtime: PresenceRuntime; state: P
       {state.saved === false && <button type="button" data-act="save" onClick={store.saveResult}>{copy.retrySave}</button>}
     </div>
     <div className="voice-choices" data-part="choices" hidden={state.phase !== 'question'}>
-      <button type="button" data-act="yes" disabled={!state.watched || state.answered || state.playing} onClick={() => store.answer(true)}><span aria-hidden="true">🔊</span><span>{copy.yes}</span></button>
-      <button type="button" data-act="no" disabled={!state.watched || state.answered || state.playing} onClick={() => store.answer(false)}><span aria-hidden="true">🔇</span><span>{copy.no}</span></button>
+      <button type="button" data-act="yes" disabled={!canAnswer(state)} onClick={() => store.answer(true)}><span aria-hidden="true">🔊</span><span>{copy.yes}</span></button>
+      <button type="button" data-act="no" disabled={!canAnswer(state)} onClick={() => store.answer(false)}><span aria-hidden="true">🔇</span><span>{copy.no}</span></button>
     </div>
     <p className="voice-feedback" data-part="feedback" data-message={state.message ?? ''} role="status">{state.message ? copy[state.message] : ''}</p>
   </section>;

@@ -195,7 +195,7 @@ In the menu, Nunito replaces Rubik for titles and controls; task names stay in A
 - **The sound button shows its state.** Filled: not heard yet. Moving rings: playing. White with an outline: heard, can be replayed.
 - **Answers are cards in a grid,** not an orbit. Up to four in a row, two on phones; handwritten numbers always five.
 - **Instrument cards («Аспаптар», all classes) carry a drawing** (`exercise/InstrumentAnswer.tsx`): the instrument on a soft spot of its own colour with two notes, a thin divider and the name in a row; a card narrower than 270px stacks them. Drawings are `public/original/images/instruments/<id>.svg`, neck to the upper right, so a new instrument needs one.
-- **Locked answers are pale** and a line with a lock says when they open.
+- **Answers open with the sound.** The child may answer while the recording plays; the answer stops it. Before the first listen they are locked: pale, and a line with a lock says how to open them.
 - **State is never colour alone.** Correct adds a tick, wrong adds a «try again» arrow.
 - **The verdict appears in place, never in a window.** The heading, the chosen card and the bottom bar change; the child presses «Келесі» or «Қайталап көр». Nothing moves on by itself.
 - **No scrolling.** The page is one screen: bar, task, bottom bar. `ExerciseMain` sizes its parts from the free height and, when a long task still does not fit, shrinks it step by step (`--fit`, not below 0.6). Extra tools open over the task as a sheet. `e2e/exercise-fit.spec.ts` checks every lesson on five screen sizes.

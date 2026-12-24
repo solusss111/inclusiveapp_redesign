@@ -10,6 +10,11 @@ export interface VowelSnapshot extends CardIdentity {
 }
 interface Dependencies { identity(): CardIdentity; player: Pick<CardPlayback, 'recording' | 'stop'>; error(): void; random?: () => number }
 
+/** Pictures open as soon as the question sounds. */
+export function canAnswer({ status, playing, heard, answer }: VowelSnapshot) {
+  return !answer && (playing === 'question' || heard && !playing && status === 'ready');
+}
+
 export function createVowelStore({ identity, player, error, random = Math.random }: Dependencies) {
   const initial = (): VowelSnapshot => ({ ...identity(), screen: null, chain: 0, cell: null, playing: null,
     status: 'idle', round: 0, choices: [], heard: false, answer: null, score: 0 });
@@ -96,9 +101,10 @@ export function createVowelStore({ identity, player, error, random = Math.random
     },
     answer(answer: Vowel) {
       syncIdentity();
-      if (!active('g0DShakTapsyrma') || !snapshot.heard || snapshot.playing || snapshot.answer || !snapshot.choices.includes(answer) || snapshot.status !== 'ready') return;
+      if (!active('g0DShakTapsyrma') || !canAnswer(snapshot) || !snapshot.choices.includes(answer)) return;
+      cancel();
       const correct = answer === quizRounds[snapshot.round];
-      update({ answer, score: snapshot.score + Number(correct), status: correct ? 'correct' : 'wrong' });
+      update({ answer, playing: null, heard: true, score: snapshot.score + Number(correct), status: correct ? 'correct' : 'wrong' });
       if (!correct) error();
       schedule(next, 1400);
     },

@@ -26,13 +26,12 @@ function setup() {
 }
 
 describe('React listening sessions', () => {
-  it('requires a completed recording, retains wrong questions, debounces and saves one completed cycle and praises each correct answer once', async () => {
+  it('retains wrong questions, debounces and saves one completed cycle and praises each correct answer once', async () => {
     const { store, save, reward, finish } = setup();
     store.start({ host: 'learningPracticeScreen', mode: 'count', grade: 1 });
     const target = store.getSnapshot()!.target!;
-    store.answer(target); store.next();
+    store.next();
     expect(store.getSnapshot()!.state.index).toBe(0);
-    expect(store.getSnapshot()!.state.results).toEqual([]);
     await finish();
     const wrong = store.getSnapshot()!.choices.find(choice => choice.value !== target)!.value;
     store.answer(wrong, 1000); store.answer(target, 1100);
@@ -48,6 +47,29 @@ describe('React listening sessions', () => {
     store.next(); await store.listen(); store.setLocale('ru');
     expect(reward).toHaveBeenCalledTimes(3);
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts an answer while the recording plays, stops it and ignores its late end', async () => {
+    const { store, plays, player, reward, wrong } = setup();
+    store.start({ host: 'learningPracticeScreen', mode: 'count', grade: 1 });
+    const target = store.getSnapshot()!.target!;
+    player.stop.mockClear();
+    store.answer(store.getSnapshot()!.choices.find(choice => choice.value !== target)!.value, 1000);
+    expect(store.getSnapshot()).toMatchObject({ playing: false, ready: true, feedback: 'wrong' });
+    expect(player.stop).toHaveBeenCalledOnce(); expect(wrong).toHaveBeenCalledOnce();
+    plays[0].reject(new Error('Cancelled')); await Promise.resolve();
+    expect(store.getSnapshot()!.feedback).toBe('wrong');
+    void store.listen(); store.answer(target, 2000); store.answer(target, 3000);
+    plays[1].resolve(); await Promise.resolve();
+    expect(store.getSnapshot()).toMatchObject({ playing: false, feedback: 'correct', state: { answered: true, attempts: 2 } });
+    expect(reward).toHaveBeenCalledOnce();
+  });
+
+  it('keeps answers locked until the recording starts', () => {
+    const { store } = setup();
+    store.start({ host: 'learningPracticeScreen', mode: 'count', grade: 1 }); store.stop();
+    store.answer(store.getSnapshot()!.target!);
+    expect(store.getSnapshot()!.state).toMatchObject({ answered: false, attempts: 0 });
   });
 
   it('reports a mistake once and waits for «Next» after the right answer', async () => {
@@ -98,7 +120,7 @@ describe('React listening sessions', () => {
     await store.compare('two'); expect(samples).toHaveLength(0);
     await finish(); const target = store.getSnapshot()!.target!;
     const comparing = store.compare('two');
-    store.answer(target); expect(store.getSnapshot()!.state.answered).toBe(false);
+    expect(store.getSnapshot()!.state.answered).toBe(false);
     samples[0].resolve(); await comparing;
     expect(store.getSnapshot()).toMatchObject({ target, ready: true, playing: false, feedback: 'compare' });
     void store.compare('one'); store.close(); samples[1].resolve(); await Promise.resolve();

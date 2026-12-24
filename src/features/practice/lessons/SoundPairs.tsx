@@ -7,9 +7,10 @@ import { localized } from './localized';
 import { pairGroups, quizRounds, soundHints, soundKind, soundPairs, vowelPairs } from './closeSounds';
 import { useRecording } from './useRecording';
 
-type Status = 'playing' | 'choose' | 'correct' | 'wrong' | 'error' | 'stopped' | 'done';
+/** `asking` plays the sound to recognise, `playing` a sample. */
+type Status = 'asking' | 'playing' | 'choose' | 'correct' | 'wrong' | 'error' | 'stopped' | 'done';
 const statuses: Record<Status, [string, string]> = {
-  playing: ['Тыңдаңыз…', 'Слушайте…'], choose: ['Тыңда да, дұрыс картаны бас', 'Послушай и нажми на нужную карточку'],
+  asking: ['Тыңдаңыз…', 'Слушайте…'], playing: ['Тыңдаңыз…', 'Слушайте…'], choose: ['Тыңда да, дұрыс картаны бас', 'Послушай и нажми на нужную карточку'],
   correct: ['✓ Дұрыс!', '✓ Правильно!'], wrong: ['Қате', 'Ошибка'],
   error: ['Дыбыс жүктелмеді. Қайта тыңдап көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.'],
   stopped: ['Ойнату тоқтатылды. Қайта тыңдауға болады.', 'Воспроизведение остановлено. Можно послушать снова.'],
@@ -21,12 +22,12 @@ export function SoundPairs({ locale }: { locale: Locale }) {
   const text = localized(locale), { play, stop } = useRecording(), language = locale === 'ru' ? 1 : 0;
   const [level, setLevel] = useState(0);
   const [quiz, setQuiz] = useState({ stars: 0, target: 0, heard: false, answered: false });
-  const [status, setStatus] = useState<Status>('playing');
+  const [status, setStatus] = useState<Status>('asking');
   const timer = useRef<number | undefined>(undefined);
   const letters = soundPairs[level], vowel = level < vowelPairs;
 
   const ask = useCallback(async (letter: string) => {
-    setStatus('playing');
+    setStatus('asking');
     const result = await play(recordingPath(letter));
     if (result === 'cancelled') return;
     if (result === 'ended') setQuiz(value => ({ ...value, heard: true }));
@@ -43,6 +44,7 @@ export function SoundPairs({ locale }: { locale: Locale }) {
   // The first question starts with the screen; the timer never outlives it.
   useEffect(() => { open(0); return () => window.clearTimeout(timer.current); }, [open]);
 
+  const locked = quiz.answered || !(quiz.heard || status === 'asking');
   async function sample(letter: string) {
     if (quiz.answered) return;
     setStatus('playing');
@@ -50,15 +52,15 @@ export function SoundPairs({ locale }: { locale: Locale }) {
     if (result !== 'cancelled') setStatus(result === 'error' ? 'error' : quiz.heard ? 'choose' : 'stopped');
   }
   function answer(index: number) {
-    if (!quiz.heard || quiz.answered || status === 'playing') return;
-    if (index !== quiz.target) { setStatus('wrong'); (window as Window & { playError?(): void }).playError?.(); return; }
+    if (locked) return;
+    stop();
+    if (index !== quiz.target) { setQuiz({ ...quiz, heard: true }); setStatus('wrong'); (window as Window & { playError?(): void }).playError?.(); return; }
     const stars = quiz.stars + 1;
-    setQuiz({ ...quiz, stars, answered: true });
+    setQuiz({ ...quiz, stars, heard: true, answered: true });
     if (stars < quizRounds) { setStatus('correct'); timer.current = window.setTimeout(() => round(stars, letters), 900); return; }
     setStatus('done');
     rewardDialog.show(() => open((level + 1) % soundPairs.length));
   }
-  const locked = !quiz.heard || quiz.answered || status === 'playing';
   return <LessonScreen title={text('Дыбыс ажырату', 'Различение звуков')} icon="🎧" locale={locale} className="sound-pairs">
     <div className="sound-pairs-current">
       <button type="button" className="btn btn-secondary" aria-label={text('Алдыңғы жұп', 'Предыдущая пара')} disabled={level === 0} onClick={() => open(level - 1)}>‹</button>
@@ -80,7 +82,7 @@ export function SoundPairs({ locale }: { locale: Locale }) {
       </button>;
     })}</div>
     <h3>{text('Қай дыбыс естілді?', 'Какой звук прозвучал?')} <span role="img" aria-label={`${quiz.stars} / ${quizRounds}`}>{'⭐'.repeat(quiz.stars)}{'☆'.repeat(quizRounds - quiz.stars)}</span></h3>
-    <button type="button" className="btn btn-secondary sound-pairs-listen" disabled={status === 'playing' || quiz.answered} onClick={() => void ask(letters[quiz.target])}>🔊 {text('Тағы тыңдау', 'Послушать ещё раз')}</button>
+    <button type="button" className="btn btn-secondary sound-pairs-listen" disabled={status === 'asking' || status === 'playing' || quiz.answered} onClick={() => void ask(letters[quiz.target])}>🔊 {text('Тағы тыңдау', 'Послушать ещё раз')}</button>
     <p className="curriculum-feedback" role="status">{text(...statuses[status])}</p>
     <div className="sound-pairs-cards">{letters.map((letter, index) => <button key={letter} type="button" className="sound-pairs-card" data-answer={letter}
       disabled={locked} aria-pressed={quiz.answered && index === quiz.target} onClick={() => answer(index)}><span className="sound-pairs-letter" lang="kk">{letter.toUpperCase()}</span></button>)}</div>

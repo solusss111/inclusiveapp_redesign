@@ -48,7 +48,7 @@ export function ChoicePractice({ store }: { store: ChoiceStore }) {
     default: t('Бастапқы жазбалар таңдалды.', 'Выбраны исходные записи.'),
   };
   const source = state.phase === 'playing' ? 'playing' : ['ready', 'wrong', 'correct'].includes(state.phase) ? 'listened' : 'idle';
-  const locked = !['ready', 'wrong'].includes(state.phase), language = locale === 'ru' ? 'ru' : 'kk';
+  const locked = !['playing', 'ready', 'wrong'].includes(state.phase), language = locale === 'ru' ? 'ru' : 'kk';
   const result: Result = state.phase === 'correct' || state.phase === 'wrong' ? state.phase : undefined;
   const answer = exercise.choices.find(choice => choice.id === state.picked);
   return createPortal(<section className="exercise learning-wrap" data-result={result} data-react-owned="true" data-i18n-managed="true" data-card-audio="true">

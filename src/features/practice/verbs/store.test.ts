@@ -85,7 +85,6 @@ describe('ordering the heard sentence', () => {
   it.each(['error', 'interrupted', 'cancelled'] as const)('keeps answers locked after %s and retries the same sentence', async result => {
     const { store, player, reward } = setup(), delayed = pending(); store.switchPane('drag');
     vi.mocked(player.speak).mockReturnValueOnce(delayed.promise); const listening = store.startRound();
-    expect(store.place('boy', 0)).toBe(false); store.select('boy'); expect(store.getSnapshot().selected).toBeNull();
     delayed.resolve(result); await listening; await vi.runAllTimersAsync();
     expect(store.place('boy', 0)).toBe(false); expect(reward).not.toHaveBeenCalled();
     await store.startRound(); expect(store.getSnapshot()).toMatchObject({ roundIndex: 0, roundStatus: 'ready' });
@@ -115,6 +114,17 @@ describe('ordering the heard sentence', () => {
     store.place('kick', 2); store.remove(0); identify({ locale: 'ru' }); store.close(); store.start();
     expect(store.getSnapshot().slots).toEqual(['boy', 'kick', 'ball']); expect(reward).toHaveBeenCalledOnce();
     await store.startRound(); expect(store.getSnapshot()).toMatchObject({ roundIndex: 1, roundStatus: 'ready', slots: [null, null, null] });
+  });
+  it('accepts cards while the sentence plays and stops it with the last one', async () => {
+    const { store, player, reward } = setup(), delayed = pending(); store.switchPane('drag');
+    expect(store.place('boy', 0)).toBe(false);
+    vi.mocked(player.speak).mockReturnValueOnce(delayed.promise); const listening = store.startRound();
+    const [first, second, third] = rounds[0].target.kk;
+    store.select(first); expect(store.getSnapshot().selected).toBe(first); vi.mocked(player.stop).mockClear();
+    store.place(first, 0); store.place(second, 1); expect(player.stop).not.toHaveBeenCalled();
+    store.place(third, 2); expect(player.stop).toHaveBeenCalledOnce();
+    delayed.resolve('cancelled'); await listening;
+    expect(store.getSnapshot()).toMatchObject({ playing: null, roundStatus: 'correct' }); expect(reward).toHaveBeenCalledOnce();
   });
   it('validates the word order of each spoken language', async () => {
     const { store, identify, reward } = setup(); identify({ locale: 'ru' }); store.switchPane('drag'); await store.startRound();

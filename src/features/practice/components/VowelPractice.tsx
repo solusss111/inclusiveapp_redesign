@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { chains, chainLabel, quizRounds, vowelCopy, vowelIds, vowels } from '../vowels/content';
-import type { VowelSnapshot, VowelStore } from '../vowels/store';
+import { canAnswer, type VowelSnapshot, type VowelStore } from '../vowels/store';
 import { useNavigator } from '../navigation/navigationContext';
 import '../vowels/vowels.css';
 
@@ -52,7 +52,7 @@ function VowelQuiz({ state, store }: { state: VowelSnapshot; store: VowelStore }
       <div id="dshakTapChoices" className="vowel-choices" role="group" aria-label={copy.choices}>{state.choices.map(id => {
         const right = state.answer !== null && id === quizRounds[state.round];
         return <button type="button" key={id} className="vowel-choice" data-choice={id} aria-label={vowels[id].names[state.locale]}
-          disabled={state.status !== 'ready' || !state.heard || !!state.answer || !!state.playing}
+          disabled={!canAnswer(state)}
           data-correct={right} data-wrong={state.answer === id && !right} onClick={() => store.answer(id)}>
           <span aria-hidden="true">{vowels[id].emoji}</span>{right && <span className="vowel-answer-mark" aria-hidden="true">✓</span>}
           {state.answer === id && !right && <span className="vowel-answer-mark" aria-hidden="true">×</span>}
