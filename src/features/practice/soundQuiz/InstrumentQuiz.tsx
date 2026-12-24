@@ -17,7 +17,7 @@ type GradesApi = Window & { CorexGrades?: { recordRecognition(objective: string,
 export function InstrumentQuiz({ sounds, locale }: { sounds: SoundLibrary; locale: Locale }) {
   const profile = useMemo(() => sounds.profile(3, 'instruments'), [sounds]);
   const clips = useMemo(() => profile.items.map((item): QuizClip => ({ id: item.id, answer: item.id, labels: [item.kk!, item.ru!], src: item.audio!,
-    image: `images/instruments/${item.id}.svg`, illustration: true, fallback: item.icon! })), [profile]);
+    instrument: true, fallback: item.icon! })), [profile]);
   const save = useCallback((state: LearningState) => (window as GradesApi).CorexGrades?.recordRecognition(`${profile.category}:${profile.stage}`,
     { stage: profile.stage, completed: state.results.length, results: state.results, attempts: state.attempts }) ?? false, [profile]);
   return <SoundQuiz clips={clips} texts={texts} locale={locale} back="grade0SoundsMenu" choices={sounds.choiceCount(profile)} autoPlay onProgress={save} />;

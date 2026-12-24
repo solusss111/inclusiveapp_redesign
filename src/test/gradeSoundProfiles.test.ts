@@ -42,6 +42,9 @@ describe('class sound banks', () => {
   it('expands the instrument bank through both second-grade stages', () => {
     expect([0,1,2,3,4].flatMap(g => sounds.stages(g, 'instruments').map(s => sounds.profile(g,'instruments',s).items.length))).toEqual([2,3,4,6,8,10]);
   });
+  it('has a drawing for every instrument card', () => {
+    for (const [, id] of sounds.categories.instruments.sounds) expect(existsSync(`public/original/images/instruments/${id}.svg`), id).toBe(true);
+  });
 });
 
 describe('level 1 everyday sounds', () => {

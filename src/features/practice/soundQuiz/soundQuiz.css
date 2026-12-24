@@ -23,8 +23,6 @@
 .sound-quiz-card.is-wrong { animation:sound-quiz-shake .5s ease; }
 .sound-quiz-picture { display:grid; place-items:center; box-sizing:border-box; width:min(100%,176px); aspect-ratio:1; border:3px solid var(--sv-line); border-radius:50%; background:var(--sv-surface-2); font-size:clamp(28px,7cqw,64px); font-weight:700; overflow:hidden; }
 .sound-quiz-picture img { display:block; width:100%; height:100%; object-fit:cover; }
-.sound-quiz-picture.is-illustration { background:#fff; }
-.sound-quiz-picture.is-illustration img { width:80%; height:80%; object-fit:contain; }
 .sound-quiz-name { font-size:clamp(16px,2.4cqw,20px); font-weight:700; line-height:1.25; }
 .sound-quiz .sound-quiz-submit { min-width:min(100%,280px); font-size:20px; }
 .sound-quiz-feedback { min-height:1.4em; margin:14px 0 0; font-size:18px; font-weight:700; }

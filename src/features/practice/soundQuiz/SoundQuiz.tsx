@@ -4,10 +4,11 @@ import type { Locale } from '../learning/content';
 import { create, shuffle, type LearningState } from '../learning/session';
 import { useNavigator } from '../navigation/navigationContext';
 import { AnswerMark, ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, ResultButton, Verdict, type Result } from '../exercise/ExerciseFrame';
+import { InstrumentAnswer } from '../exercise/InstrumentAnswer';
 import { createClipPlayer } from './clips';
 import './soundQuiz.css';
 
-export interface QuizClip { id: string; answer: string; labels: [string, string]; src: string; image?: string; illustration?: boolean; fallback: string }
+export interface QuizClip { id: string; answer: string; labels: [string, string]; src: string; image?: string; instrument?: boolean; fallback: string }
 type Text = [kk: string, ru: string];
 export interface QuizTexts {
   title: Text; icon: string; hint: Text; group: Text;
@@ -27,7 +28,7 @@ function outline(seed: string) {
 }
 function Picture({ clip }: { clip: QuizClip }) {
   const [failed, setFailed] = useState(false);
-  return <span className={`sound-quiz-picture${clip.illustration ? ' is-illustration' : ''}`} aria-hidden="true">
+  return <span className="sound-quiz-picture" aria-hidden="true">
     {clip.image && !failed ? <img src={clip.image} alt="" draggable={false} decoding="async" onError={() => setFailed(true)} /> : clip.fallback}</span>;
 }
 
@@ -127,9 +128,10 @@ export function SoundQuiz({ clips, texts, locale, back, choices: choiceCount = c
     </div>
     {!state.complete && <div className="exercise-choices">
       <div className="sound-quiz-cards" role="group" aria-label={text(texts.group)}>{cards.map(clip => <button key={clip.id} type="button" data-answer={clip.id} data-no-ru-voiceover=""
-        className={`sound-quiz-card${status === 'correct' && clip.id === selected ? ' is-correct' : ''}${wrong === clip.id ? ' is-wrong' : ''}`}
+        className={`sound-quiz-card${clip.instrument ? ' instrument-card' : ''}${status === 'correct' && clip.id === selected ? ' is-correct' : ''}${wrong === clip.id ? ' is-wrong' : ''}`}
         disabled={status !== 'choose'} aria-pressed={selected === clip.id} onClick={() => setSelected(clip.id)}>
-        <Picture clip={clip} /><span className="sound-quiz-name">{text(clip.labels)}</span>
+        {clip.instrument ? <InstrumentAnswer id={clip.id} name={text(clip.labels)} fallback={clip.fallback} />
+          : <><Picture clip={clip} /><span className="sound-quiz-name">{text(clip.labels)}</span></>}
         <AnswerMark tone={status === 'correct' && clip.id === selected ? 'correct' : wrong === clip.id ? 'wrong' : undefined} /></button>)}</div>
     </div>}
     </ExerciseMain>

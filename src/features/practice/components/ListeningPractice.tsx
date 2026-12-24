@@ -4,6 +4,7 @@ import { classContext, labels } from '../learning/content';
 import type { Feedback, ListeningSnapshot, ListeningStore, SoundLibrary } from '../learning/listeningStore';
 import type { Answer } from '../learning/session';
 import { AnswerMark, AnswersLabel, ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, ExerciseStage, ResultButton, SoundSource, Verdict, type Result, type SourceState, type Tone } from '../exercise/ExerciseFrame';
+import { InstrumentAnswer } from '../exercise/InstrumentAnswer';
 import { answerColumns, plainTitle } from '../exercise/text';
 import { useNavigator } from '../navigation/navigationContext';
 import { NumberDrawing } from './NumberDrawing';
@@ -37,18 +38,19 @@ const stageLabels: Record<string, [string, string]> = {
 
 function Answers({ snapshot, store }: { snapshot: ListeningSnapshot; store: ListeningStore }) {
   const [picked, setPicked] = useState<Answer | null>(null);
-  const { request, choices, ready, playing, state, locale, target, feedback } = snapshot;
-  const numbers = request.mode === 'numbers';
+  const { request, profile, choices, ready, playing, state, locale, target, feedback } = snapshot;
+  const numbers = request.mode === 'numbers', instruments = profile?.category === 'instruments';
   const disabled = !ready || playing || state.answered;
   return <div className={`exercise-answers ${numbers ? 'learning-number-grid' : 'learning-sound-options'}`} style={answerColumns(choices.length)}>
     {choices.map(choice => {
       const tone: Tone = state.answered && choice.value === target ? 'correct'
         : choice.value === picked && feedback === 'wrong' ? 'wrong' : undefined;
-      return <button key={choice.value} type="button" className="exercise-answer" data-answer={choice.value} data-tone={tone}
+      return <button key={choice.value} type="button" className={`exercise-answer${instruments ? ' instrument-card' : ''}`} data-answer={choice.value} data-tone={tone}
         data-number={numbers ? choice.value : undefined} aria-label={choice[locale]} aria-pressed={state.answered && choice.value === target}
         disabled={disabled} style={numbers ? { '--ink-tilt': `${choice.tilt}deg` } as CSSProperties : undefined}
         onClick={() => { setPicked(choice.value); store.answer(choice.value); }}>
         {numbers ? <><HandwrittenNumber value={String(choice.value)} /><span className="exercise-sr-only">{choice[locale]}</span></>
+          : instruments ? <InstrumentAnswer id={String(choice.value)} name={choice[locale]} fallback={choice.icon!} />
           : <><span className="exercise-picture" aria-hidden="true">{choice.icon}</span><span className="exercise-caption">{choice[locale]}</span></>}
         <AnswerMark tone={tone} />
       </button>;
