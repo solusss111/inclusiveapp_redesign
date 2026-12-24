@@ -184,6 +184,7 @@ html body:not(#sv-a):not(#sv-b) {
     fill: none; stroke: var(--sv-ink-soft); stroke-width: 2; stroke-linecap: round;
   }
   & .menu-search::placeholder { color: var(--sv-ink-soft); opacity: 1; }
+  & .menu-enter { animation: menu-enter .28s var(--sv-ease); }
   & .menu-main section { margin-top: 24px; }
   & .menu-topic { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 12px; }
   & .menu-topic span { color: var(--sv-ink-soft); font: 600 .875rem/1.4 var(--sv-font-display); }
@@ -300,4 +301,5 @@ html body:not(#sv-a):not(#sv-b) {
   }
 }
 
+@keyframes menu-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes menu-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

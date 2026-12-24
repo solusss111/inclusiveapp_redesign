@@ -316,6 +316,6 @@ The sun disc at the centre of every answer orbit.
 - **Don't** use all-caps labels, neon glows or white text on light backgrounds.
 - **Don't** use pure black for the dark theme. It is evening blue (`#111a3d`).
 - **Don't** use berry as an alarm. A wrong answer is just another colour plus a free retry.
-- **Don't** animate for decoration. Allowed motion is one ring ripple when the home screen loads, the source pulse while sound plays, and button press feedback. Nothing orbits.
+- **Don't** animate for decoration. Allowed motion is one ring ripple when the home screen loads, a short fade-in of the tasks when another menu section opens, the source pulse while sound plays, and button press feedback. Nothing orbits.
 - **Don't** load fonts from Google Fonts or any CDN. Everything ships bundled for offline use.
 - **Don't** break a Kazakh word across lines inside a disc or caption.

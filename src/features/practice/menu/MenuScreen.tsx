@@ -24,6 +24,8 @@ export function MenuScreen({ store, snapshot, active, alphabet }: {
   const text = menuText[locale], language = locale === 'ru' ? 1 : 0;
   const [query, setQuery] = useState(''), [letters, setLetters] = useState(false);
   const [popupHost, setPopupHost] = useState<HTMLElement | null>(null);
+  // The tasks fade in only when another section opens: not on load, while searching or on the way back from a task.
+  const section = `${grade}/${letters ? 'alphabet' : module}`, [settled, setSettled] = useState(section);
   const root = useRef<HTMLDivElement>(null), scroll = useRef(0), nav = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -115,7 +117,8 @@ export function MenuScreen({ store, snapshot, active, alphabet }: {
               onChange={event => { setLetters(false); setQuery(event.target.value); }} />
           </div>
         </div>
-        <div id="curriculum-lessons">
+        <div id="curriculum-lessons" key={section} className={settled === section ? undefined : 'menu-enter'}
+          onAnimationEnd={event => { if (event.target === event.currentTarget) setSettled(section); }}>
           {letters && active ? <AlphabetPanel key={locale} locale={locale} audio={alphabet} wrapper={popupHost} foldable={false} /> : content()}
         </div>
       </main>

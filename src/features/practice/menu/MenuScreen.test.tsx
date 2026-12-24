@@ -36,6 +36,19 @@ function setup(locale: 'kk' | 'ru' = 'ru') {
 }
 
 describe('menu screen', () => {
+  it('fades the tasks in only when another section opens', () => {
+    const { container } = setup();
+    const tasks = () => container.querySelector('#curriculum-lessons')!;
+    expect(tasks()).not.toHaveClass('menu-enter');
+    fireEvent.click(screen.getByRole('button', { name: 'Произносим' }));
+    expect(tasks()).toHaveClass('menu-enter');
+    fireEvent.animationEnd(tasks());
+    expect(tasks()).not.toHaveClass('menu-enter');
+    fireEvent.click(screen.getByRole('button', { name: 'Произносим' }));
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'а' } });
+    expect(tasks()).not.toHaveClass('menu-enter');
+  });
+
   it('shows the class, its modules and every task of the open module together', () => {
     const { container } = setup();
     expect(screen.getByRole('button', { name: '0–1' })).toHaveAttribute('aria-pressed', 'true');
