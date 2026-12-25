@@ -3,7 +3,6 @@ import { answersOpen, type CurriculumStore, type Feedback, type PracticeSnapshot
 import type { Locale } from '../../learning/content';
 import { comparisonResults } from '../../curriculum/session';
 import { ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, ExerciseStage, ResultButton, SoundSource, Verdict, type Result, type SourceState } from '../../exercise/ExerciseFrame';
-import { PairTools } from './PairTools';
 import { CurriculumResponses } from './CurriculumResponses';
 
 const feedback: Record<Exclude<Feedback, 'prompt' | 'correct' | 'explain'>, [string, string]> = {
@@ -67,15 +66,17 @@ export function CurriculumLesson({ practice, store, locale }: { practice: Practi
   const result: Result = state.complete ? undefined : state.solved ? 'correct' : practice.feedback === 'wrong' ? 'wrong' : undefined;
   const locked = !state.solved && !answersOpen(practice);
   // The heading says «right» or «wrong»; a longer explanation of the word stays visible.
+  // «Дыбыстау» plays short samples: no text help and no player buttons there.
+  const plain = lesson.category === 'phonetics';
   const verdict = practice.feedback === 'correct' && step?.reveal && !syllables ? undefined : practice.feedback === 'correct' || practice.feedback === 'wrong' ? result : undefined;
   const controls = <>
     {step?.audio && <SoundSource className="curriculum-listen" label={text('🔊 Тыңдау', '🔊 Слушать')} state={source} disabled={playing} onClick={() => void store.listen()} />}
-    <p className="curriculum-feedback" data-tone={practice.feedback} role="status" aria-live="polite"><Verdict result={verdict}>{status}</Verdict>{syllables && step?.reveal && <span className="exercise-sr-only" lang="kk"> {step.reveal}</span>}</p>
+    <p className="curriculum-feedback" data-tone={practice.feedback} role="status" aria-live="polite">{plain && practice.feedback === 'listening' ? <span className="exercise-sr-only">{status}</span> : <Verdict result={verdict}>{status}</Verdict>}{syllables && step?.reveal && <span className="exercise-sr-only" lang="kk"> {step.reveal}</span>}</p>
     <div className="curriculum-actions">
       <button type="button" className="btn btn-secondary curriculum-question" hidden={!step?.questionAudio} disabled={playing} onClick={() => void store.question()}>{text('🔊 Сұрақты тыңдау', '🔊 Послушать вопрос')}</button>
-      <button type="button" className="btn btn-secondary" hidden={!playing} aria-pressed={paused} onClick={store.togglePause}>
+      <button type="button" className="btn btn-secondary" hidden={!playing || plain} aria-pressed={paused} onClick={store.togglePause}>
         {paused ? text('▶ Жалғастыру', '▶ Продолжить') : text('⏸ Кідірту', '⏸ Пауза')}</button>
-      <button type="button" className="btn btn-secondary" hidden={!playing} onClick={store.stop}>{text('⏹ Тоқтату', '⏹ Остановить')}</button>
+      <button type="button" className="btn btn-secondary" hidden={!playing || plain} onClick={store.stop}>{text('⏹ Тоқтату', '⏹ Остановить')}</button>
     </div>
   </>;
   return <div className="exercise curriculum-panel" data-result={result} data-kind={step?.kind} data-react-owned="true" data-i18n-managed="true">
@@ -84,8 +85,7 @@ export function CurriculumLesson({ practice, store, locale }: { practice: Practi
     <ExerciseMain fitKey={[lesson.id, practice.round, practice.feedback, playing, state.heard, state.order.join('|'), practice.participation, locale].join()}>
      <div className="exercise-lead">
       <ExerciseHead ref={title} locale={locale} index={state.complete ? undefined : state.index} result={result} title={lesson.title} lang="kk" eyebrow={step?.level || step?.speaker} answer={step?.kind === 'teacher' || undefined} />
-      <div className="exercise-tools" hidden={!practice.pairBase && !step?.supportText}>
-        {practice.pairBase && <PairTools key={practice.pairKey} practice={practice} store={store} locale={locale} />}
+      <div className="exercise-tools" hidden={plain || !step?.supportText}>
         <details key={practice.round} className="curriculum-support" hidden={!step?.supportText} onToggle={event => { if (event.currentTarget.open) store.support(); }}>
           <summary>{text('Мәтінді көмек ретінде көрсету', 'Показать текст для помощи')}</summary><div className="exercise-sheet"><p lang="kk">{step?.supportText}</p></div>
         </details>

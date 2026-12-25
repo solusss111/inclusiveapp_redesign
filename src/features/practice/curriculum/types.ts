@@ -18,7 +18,7 @@ export type Step = StepBase & (
 );
 export interface Lesson {
   id: string; title: string; grade: number; table: number; strand: string; objectiveCodes: string[];
-  category: Category; steps: Step[]; pairVariant?: boolean; approvedBy?: string; integrationAuthorizedBy?: string;
+  category: Category; steps: Step[]; approvedBy?: string; integrationAuthorizedBy?: string;
   /** Codes that identify saved results, kept when the curriculum mapping is refined later. */
   progressObjectiveCodes?: string[];
   /** Set on the grade 2 copy of a 0–1 lesson. */
@@ -36,7 +36,7 @@ export interface SessionState {
 export interface SavedProgress {
   grade: number; table: number; strand: string; objectiveCodes: string[]; lessonId: string;
   sourceGrade?: number; progressScope?: 'junior-copy';
-  sequence?: string[]; completed: boolean; everCompleted: boolean; results: StepResult[];
+  completed: boolean; everCompleted: boolean; results: StepResult[];
   index: number; solved: boolean; attempts: number; order: string[]; supportUsed: boolean;
   participation: Participation; assessment: 'mixed-or-teacher' | 'choice'; updatedAt: string;
 }

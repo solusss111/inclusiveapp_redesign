@@ -12,7 +12,7 @@
     padding-block: 24px;
   }
   .curriculum-panel .curriculum-actions { margin-block: 12px; }
-  .curriculum-panel :is(.curriculum-pair-tools, .curriculum-support, .curriculum-feedback) { margin-block: 8px; }
+  .curriculum-panel :is(.curriculum-support, .curriculum-feedback) { margin-block: 8px; }
 
   /* These paddings clear the phone bar, which is hidden here. */
   .learning-wrap,

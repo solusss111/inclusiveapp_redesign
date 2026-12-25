@@ -10,11 +10,11 @@ export type Feedback = 'prompt' | 'listening' | 'choose' | 'correct' | 'wrong' |
 export interface PracticeSnapshot {
   lesson: Lesson; state: SessionState; step: Step | null; choices: Choice[]; learner: string | null; returnTo: string;
   active: boolean; playing: boolean; paused: boolean; feedback: Feedback; persisted: boolean;
-  /** The step's own recording is playing, not a question or a sample. */
+  /** The step's own recording is playing, not a question. */
   listening: boolean;
   /** Sentence shown after repeated mistakes, while `feedback` is `explain`. */
   explanation: string | null;
-  participation: Participation; breathSyllable: string; round: number; pairBase: Lesson | null; pairKey: number;
+  participation: Participation; breathSyllable: string; round: number;
 }
 export interface CurriculumSnapshot {
   locale: Locale; learner: string | null;
@@ -44,7 +44,7 @@ export function createCurriculumStore(deps: Dependencies) {
   }
   let snapshot: CurriculumSnapshot = { locale: deps.getLocale(), learner: deps.getLearner(), catalog: classCatalog(0), practice: null };
   let session: ReturnType<typeof create> | null = null;
-  let generation = 0, round = 0, pairKey = 0;
+  let generation = 0, round = 0;
   const listeners = new Set<() => void>();
   const publish = () => listeners.forEach(listener => listener());
   function patch(changes: Partial<PracticeSnapshot>) {
@@ -69,18 +69,18 @@ export function createCurriculumStore(deps: Dependencies) {
     if (session!.state.complete) snapshot.practice!.persisted = save();
     publish();
   }
-  function begin(lesson: Lesson, returnTo: string, pairBase: Lesson | null, toolsKey: number) {
+  function begin(lesson: Lesson, returnTo: string) {
     cancel();
     const learner = deps.getLearner(), prior = deps.progress.read(learner)[identity(lesson)];
     session = create(lesson, prior?.completed ? undefined : prior as unknown as Record<string, unknown>);
-    snapshot = { ...snapshot, learner, practice: { lesson, learner, returnTo, pairBase, pairKey: toolsKey,
+    snapshot = { ...snapshot, learner, practice: { lesson, learner, returnTo,
       state: session.state, step: session.step, choices: [], active: true, playing: false, listening: false, paused: false,
       feedback: 'prompt', explanation: null, persisted: true, participation: prior?.participation === 'independent' ? 'independent' : 'together', breathSyllable: 'та', round } };
     prepare();
   }
   function openLesson(lesson: Lesson, returnTo = 'curriculumCatalog') {
     deps.navigate('curriculumPractice');
-    begin(lesson, returnTo, /^pair-\d+$/.test(lesson.id) ? lesson : null, ++pairKey);
+    begin(lesson, returnTo);
   }
   function setCatalog(changes: Partial<CurriculumSnapshot['catalog']>) { snapshot = { ...snapshot, catalog: { ...snapshot.catalog, ...changes } }; publish(); }
   /** Shows another class in the menu, at the module that was open there. */
@@ -123,7 +123,6 @@ export function createCurriculumStore(deps: Dependencies) {
     back() { const to = snapshot.practice?.returnTo; if (to) deps.navigate(to); },
     listen: () => play(session?.step?.audio, true),
     question: () => play(session?.step?.questionAudio),
-    sample: (path: string) => play(path),
     togglePause() {
       if (!active() || !snapshot.practice!.playing) return;
       const paused = !snapshot.practice!.paused;
@@ -151,23 +150,9 @@ export function createCurriculumStore(deps: Dependencies) {
     setParticipation(participation: Participation) { if (active()) { patch({ participation }); patch({ persisted: save() }); } },
     setSyllable(breathSyllable: string) { if (active() && !session!.state.heard && !session!.state.solved) patch({ breathSyllable }); },
     next,
-    /** Another pair, level or search was chosen while a sample was still playing. */
-    interruptSample() { if (snapshot.practice?.playing) { cancel(); patch({ playing: false, paused: false, feedback: 'interrupted' }); } },
     restart() {
       if (!active()) return;
       session!.restart(); patch({ persisted: save() }); prepare();
-    },
-    startPair(base: Lesson, level: string, mode: 'choice' | 'repeat') {
-      if (!active() || base.grade !== snapshot.practice!.lesson.grade) return;
-      const variant: Lesson = { ...base, id: [base.id, level, mode].join('/'), pairVariant: true };
-      const available = base.steps.filter(step => step.id.startsWith(level + '-'));
-      if (!available.length) return;
-      const previous = deps.progress.read(snapshot.learner)[identity(variant)];
-      const sequence = !previous?.completed && previous?.sequence;
-      const ordered = Array.isArray(sequence) && sequence.length === available.length && new Set(sequence).size === available.length && available.every(step => sequence.includes(step.id))
-        ? sequence.map(id => available.find(step => step.id === id)!) : shuffle(available);
-      variant.steps = mode === 'repeat' ? ordered.map(step => ({ ...step, kind: 'teacher', prompt: 'Тыңдап, дауыстап қайталаңыз.', display: step.stimulus })) : ordered;
-      begin(variant, snapshot.practice!.returnTo, snapshot.practice!.pairBase, snapshot.practice!.pairKey);
     },
     setLocale(locale: Locale) {
       if (locale === snapshot.locale) return;

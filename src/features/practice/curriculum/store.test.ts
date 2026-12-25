@@ -69,15 +69,14 @@ describe('curriculum store', () => {
     expect(state()).toMatchObject({ playing: false, feedback: 'prompt', state: { heard: false } });
     expect(state().choices).toBe(choices);
   });
-  it('samples and questions do not unlock the model; pauses and errors never count as listening', async () => {
+  it('questions do not unlock the model; pauses and errors never count as listening', async () => {
     const { store, state, pending, player } = setup(); store.openLesson(lesson);
     const question = store.question(); pending[0]('ended'); await question; expect(state().state.heard).toBe(false);
-    const sample = store.sample('other.mp3'); pending[1]('ended'); await sample; expect(state().state.heard).toBe(false);
     const heard = store.listen(); store.togglePause(); expect(state()).toMatchObject({ paused: true, playing: true });
     expect(player.pause).toHaveBeenCalledOnce();
-    store.togglePause(); expect(player.resume).toHaveBeenCalledOnce(); pending[2]('error'); await heard;
+    store.togglePause(); expect(player.resume).toHaveBeenCalledOnce(); pending[1]('error'); await heard;
     expect(state()).toMatchObject({ playing: false, paused: false, feedback: 'error', state: { heard: false } });
-    const retry = store.listen(); pending[3]('ended'); await retry; expect(state().state.heard).toBe(true);
+    const retry = store.listen(); pending[2]('ended'); await retry; expect(state().state.heard).toBe(true);
   });
   it('resumes the next unanswered question with saved attempts and requires a new listening event', async () => {
     const { store, state, pending } = setup(); store.openLesson(lesson);
@@ -112,16 +111,5 @@ describe('curriculum store', () => {
       const heard = store.listen(); pending[0]('ended'); await heard; store.answer('yes'); store.next();
       expect(state()).toMatchObject({ persisted: false, state: { complete: true, records: [{ step: 'first' }] } });
     } finally { written.mockRestore(); }
-  });
-  it('restores a pair sequence and records oral variants under a separate identity', async () => {
-    const { store, state, pending, progress } = setup();
-    const pair: Lesson = { ...lesson, id: 'pair-0', steps: lesson.steps.map((step, index) => ({ ...step, id: 'words-' + index })) };
-    store.openLesson(pair); store.startPair(pair, 'words', 'repeat');
-    const sequence = state().lesson.steps.map(step => step.id), variant = state().lesson;
-    const playing = store.listen(); pending[0]('ended'); await playing; store.answer('teacher-confirmed');
-    expect(progress.read(null)[identity(variant)]).toMatchObject({ sequence, results: [{ assessment: 'teacher' }] });
-    store.leave(); store.openLesson(pair); store.startPair(pair, 'words', 'repeat');
-    expect(state().lesson.steps.map(step => step.id)).toEqual(sequence); expect(state().state.index).toBe(1);
-    expect(state().state.heard).toBe(false); expect(progress.read(null)[identity(pair)]).toBeUndefined();
   });
 });
