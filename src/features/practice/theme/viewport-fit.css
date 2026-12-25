@@ -7,18 +7,6 @@
 
   .screen > .task-flex-container[style*="100vh"] { height: var(--fit-height) !important; }
 
-  .alippe-panel,
-  .alippe-panel.alippe-focus-mode { height: calc(var(--fit-height) - 20px) !important; }
-
-  /* A fixed 680px alphabet left about half of a laptop screen for the task. */
-  .alippe-panel:not(.alippe-collapsed):not(.alippe-focus-mode) {
-    flex: 0 0 clamp(260px, 30vw, 600px);
-    width: auto !important;
-    max-width: 40%;
-  }
-
-  #g0TaskRepeatRhythm.screen { min-height: var(--fit-height); }
-
   .curriculum-screen {
     min-height: var(--fit-height);
     padding-block: 24px;

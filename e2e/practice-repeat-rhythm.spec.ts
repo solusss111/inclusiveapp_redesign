@@ -35,8 +35,11 @@ test('finishes five original levels using keyboard taps without coins or microph
       await page.keyboard.press(String(pads.indexOf(beats[index].pad) + 1));
     }
     await page.clock.runFor(400); await expect(exercise).toHaveAttribute('data-phase', 'result');
-    await expect(page.locator('.rhythm-feedback')).toContainText('Молодец!'); await expect(page.locator('.rhythm-progress')).toHaveAttribute('aria-label', `Выполнено заданий: ${round} / 3`);
-    await page.clock.runFor(2800);
+    await expect(page.locator('.rhythm-feedback')).toContainText('Молодец!'); await expect(page.locator('.rhythm-feedback')).toContainText(`Выполнено: ${round} из 3`);
+    await expect(exercise).toHaveAttribute('data-result', 'correct'); await page.clock.runFor(10_000); await expect(exercise).toHaveAttribute('data-phase', 'result');
+    // The next sample starts with the button; stop it, so that every round listens the same way.
+    await expect(exercise.locator('.exercise-next')).toBeFocused(); await page.keyboard.press('Enter');
+    if (level < 4 || round < 3) { await expect(exercise).toHaveAttribute('data-phase', 'playing'); await page.evaluate(() => (window as RhythmApp).stopAllAppAudio()); await expect(exercise).toHaveAttribute('data-phase', 'idle'); }
   }
   await expect(exercise).toHaveAttribute('data-phase', 'free'); await expect(page.locator('.rhythm-levels .done')).toHaveCount(5);
   expect(await page.evaluate(() => { const app = window as RhythmApp; return [app.rhythmCaptures, app.rhythmRewards]; })).toEqual([0, 0]); expect(errors).toEqual([]);
@@ -45,13 +48,14 @@ test('finishes five original levels using keyboard taps without coins or microph
 test('replays the same sample, rejects rushed input, and supports native keyboard buttons', async ({ page }) => {
   const { exercise, errors } = await open(page); await page.clock.install(); await page.clock.pauseAt(new Date());
   const beats = await sample(page); await page.keyboard.press('Enter'); await expect(page.locator('.rhythm-answer .rhythm-note')).toHaveCount(1);
-  await page.locator('.rhythm-replay').click(); await page.clock.runFor(6500);
+  await page.locator('.rhythm-listen').click(); await page.clock.runFor(6500);
   await expect(page.locator('.rhythm-answer .rhythm-note')).toHaveCount(0);
   expect(await page.locator('.rhythm-sample .rhythm-note').evaluateAll(notes => notes.map(note => ({ time: Number((note as HTMLElement).dataset.time), pad: (note as HTMLElement).dataset.pad! })))).toEqual(beats);
   for (const beat of beats) { await page.locator(`.rhythm-pad[data-pad="${beat.pad}"]`).focus(); await page.keyboard.press('Space'); }
   await page.clock.runFor(400); await expect(exercise).toHaveAttribute('data-phase', 'result');
-  await expect(page.locator('.rhythm-feedback')).toContainText('Ошибка'); await page.clock.runFor(3200);
-  await expect(page.locator('.rhythm-listen')).toBeFocused(); expect(errors).toEqual([]);
+  await expect(page.locator('.rhythm-feedback')).toContainText('Ошибка'); await expect(page.getByRole('button', { name: 'Попробовать ещё', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter'); await expect(exercise).toHaveAttribute('data-phase', 'playing'); await page.clock.runFor(6500);
+  expect(await page.locator('.rhythm-sample .rhythm-note').evaluateAll(notes => notes.map(note => ({ time: Number((note as HTMLElement).dataset.time), pad: (note as HTMLElement).dataset.pad! })))).toEqual(beats); expect(errors).toEqual([]);
 });
 
 test('touch-style pointer activation produces one beat and free play resets its strip', async ({ page }) => {
@@ -67,7 +71,7 @@ test('keeps a real sounding context until leaving, then opens a fresh exercise f
   await expect(exercise).toHaveAttribute('data-phase', 'repeat'); await expect(page.locator('.rhythm-silent')).toHaveCount(0);
   await page.locator('.rhythm-pad').first().click();
   expect(await page.evaluate(() => (window as RhythmApp).rhythmContexts.at(-1)?.state)).toBe('running');
-  await page.locator('.rhythm-back').click(); await expect(exercise).toHaveCount(0);
+  await page.locator('.rhythm-bar .exercise-back').click(); await expect(exercise).toHaveCount(0);
   expect(await page.evaluate(() => (window as RhythmApp).rhythmContexts.at(-1)?.state)).toBe('closed');
   await openEntry(page, 'repeat-rhythm', 'listening'); await expect(exercise).toHaveAttribute('data-phase', 'idle'); expect(errors).toEqual([]);
 });
@@ -115,13 +119,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
     await page.locator('.rhythm-levels button').last().click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const control of await screen.locator('button:not(:disabled)').all()) {
-      await control.scrollIntoViewIfNeeded(); expect(await control.evaluate(node => { const box = node.getBoundingClientRect(), hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2); return hit === node || node.contains(hit); })).toBe(true);
+      await control.scrollIntoViewIfNeeded(); expect(await control.evaluate(node => { const box = node.getBoundingClientRect(), hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2); return box.width >= 43.9 && box.height >= 43.9 && (hit === node || node.contains(hit)); }), await control.innerText()).toBe(true);
     }
     await page.locator('.rhythm-pad').first().click(); await expect(screen.locator('.rhythm-answer .rhythm-note')).toHaveCount(1);
     await page.screenshot({ path: info.outputPath('rhythm-free.png') });
-    await page.locator('.rhythm-levels button').first().click(); await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('.rhythm-levels button').first().click();
     await page.screenshot({ path: info.outputPath('rhythm-ready.png') });
-    await page.screenshot({ path: info.outputPath('rhythm-full.png'), fullPage: true });
     await page.locator('.rhythm-listen').click(); await expect(screen.locator('.rhythm-practice')).toHaveAttribute('data-phase', 'repeat'); expect(errors).toEqual([]);
   });
 }

@@ -71,7 +71,8 @@ it('completes all five levels with exactly three successful rounds and ends in f
     expect(h.store.getSnapshot()).toMatchObject({ phase: 'result', success: true, rounds: round });
     h.store.tap(h.store.getSnapshot().pattern[0].pad); await h.store.listen();
     expect(h.store.getSnapshot().rounds).toBe(round);
-    await vi.advanceTimersByTimeAsync(2800);
+    await vi.advanceTimersByTimeAsync(20_000); expect(h.store.getSnapshot().phase).toBe('result'); // nothing moves on by itself
+    h.store.next(); h.store.pause();
   }
   expect(h.store.getSnapshot()).toMatchObject({ phase: 'free', level: -1, done: [0, 1, 2, 3, 4], rounds: 0 }); h.store.dispose();
 });
@@ -81,7 +82,7 @@ it('handles incorrect timing and incomplete attempts without awarding a star', a
   for (const beat of h.store.getSnapshot().pattern) h.store.tap(beat.pad);
   await vi.advanceTimersByTimeAsync(400); expect(h.store.getSnapshot()).toMatchObject({ success: false, rounds: 0, matches: [true, false, false] });
   expect(h.error).toHaveBeenCalledTimes(1); const pattern = h.store.getSnapshot().pattern;
-  await vi.advanceTimersByTimeAsync(3200); expect(h.store.getSnapshot()).toMatchObject({ phase: 'idle', pattern }); await h.repeat(); h.store.tap(h.store.getSnapshot().pattern[0].pad);
+  h.store.next(); expect(h.store.getSnapshot()).toMatchObject({ phase: 'starting', pattern }); h.store.pause(); await h.repeat(); h.store.tap(h.store.getSnapshot().pattern[0].pad);
   await vi.advanceTimersByTimeAsync(4000); expect(h.store.getSnapshot()).toMatchObject({ phase: 'result', success: false, rounds: 0 }); h.store.dispose();
 });
 
@@ -105,16 +106,16 @@ it.each(['pause', 'close', 'level', 'grade', 'learner', 'dispose'])('cancels pla
   expect(h.store.getSnapshot()).toBe(snapshot); expect(h.audio.hit).not.toHaveBeenCalled(); expect(vi.getTimerCount()).toBe(0); h.store.dispose();
 });
 
-it('interrupts scheduled beats and pending result transitions; completed stars survive a pause', async () => {
+it('interrupts scheduled beats; the verdict survives a pause', async () => {
   const h = harness(); await h.store.listen(); await vi.advanceTimersByTimeAsync(400); h.store.pause();
   const hits = h.audio.hit.mock.calls.length; await vi.advanceTimersByTimeAsync(20_000); expect(h.audio.hit).toHaveBeenCalledTimes(hits);
   await h.repeat(); await h.answer(); h.store.pause();
-  expect(h.store.getSnapshot()).toMatchObject({ rounds: 1, phase: 'idle' });
+  expect(h.store.getSnapshot()).toMatchObject({ rounds: 1, phase: 'result', success: true });
   const next = h.store.getSnapshot(); await vi.advanceTimersByTimeAsync(20_000); expect(h.store.getSnapshot()).toBe(next); h.store.dispose();
 });
 
 it('keeps the running exercise and stars when only the language changes', async () => {
-  const h = harness(); await h.repeat(); await h.answer(); await vi.advanceTimersByTimeAsync(2800); await h.store.listen();
+  const h = harness(); await h.repeat(); await h.answer(); h.store.next(); await vi.advanceTimersByTimeAsync(0);
   const pattern = h.store.getSnapshot().pattern; h.identity({ locale: 'kk' });
   expect(h.store.getSnapshot()).toMatchObject({ phase: 'playing', rounds: 1, locale: 'kk' }); expect(h.store.getSnapshot().pattern).toBe(pattern); h.store.dispose();
 });
@@ -127,7 +128,7 @@ it('resets progress for another learner or grade and ignores invalid levels and 
 });
 
 it('continues the saved level, stars and rhythm, and ignores damaged records', async () => {
-  const storage = memory(), first = harness(storage); await first.repeat(); await first.answer(); await vi.advanceTimersByTimeAsync(2800);
+  const storage = memory(), first = harness(storage); await first.repeat(); await first.answer(); expect(storage.load({ learner: 'first', grade: 0 })).toMatchObject({ pattern: [] }); first.store.next(); first.store.pause();
   const { pattern } = first.store.getSnapshot(); first.store.selectLevel(2); first.store.selectLevel(0); expect(first.store.getSnapshot().rounds).toBe(1);
   first.store.dispose();
   const second = harness(storage); expect(second.store.getSnapshot()).toMatchObject({ level: 0, rounds: 1 }); expect(second.store.getSnapshot().pattern).toHaveLength(pattern.length);

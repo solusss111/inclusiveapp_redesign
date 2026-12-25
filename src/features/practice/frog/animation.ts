@@ -2,7 +2,7 @@ import type { FrogMotion } from './store';
 import type { FrogStep } from './content';
 
 type Point = { x: number; y: number };
-type Elements = { field: HTMLElement; board: HTMLElement; character: HTMLElement };
+type Elements = { field: HTMLElement; character: HTMLElement };
 const transform = ({ x, y }: Point, scale = 1) => `translate(${x}px, ${y}px) scale(${scale})`;
 
 /** Only this driver owns the character transform. React owns the cards and markers. */
@@ -13,11 +13,14 @@ export function createFrogAnimation(app = window) {
   const reduced = () => app.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   function location(index: number | null): Point | null {
     if (!elements || !elements.field.getBoundingClientRect().width) return null;
-    if (index === null) return { x: elements.field.clientWidth / 2 - 30, y: 8 };
-    const target = elements.field.querySelector<HTMLElement>(`[data-frog-step="${index}"]`);
+    const { field, character } = elements, size = character.offsetWidth || 60;
+    if (index === null) return { x: (field.clientWidth - size) / 2, y: 8 };
+    const target = field.querySelector<HTMLElement>(`[data-frog-step="${index}"]`);
     if (!target) return null;
-    const rect = target.getBoundingClientRect(), container = elements.field.getBoundingClientRect();
-    return { x: rect.left - container.left + rect.width / 2 - 30, y: rect.top - container.top - 60 };
+    const rect = target.getBoundingClientRect(), container = field.getBoundingClientRect();
+    // The frame shrinks a long task with `zoom`: rectangles are measured on the screen, the transform is not.
+    const zoom = container.width / field.offsetWidth || 1;
+    return { x: (rect.left - container.left + rect.width / 2) / zoom - size / 2 - field.clientLeft, y: (rect.top - container.top) / zoom - size - field.clientTop };
   }
   function place(index: number | null) {
     anchor = index;
@@ -57,15 +60,8 @@ export function createFrogAnimation(app = window) {
       if (!elements || signal.aborted) return false;
       const destination = location(step.index);
       if (!destination) return false;
-      const { board, field } = elements;
-      const top = field.offsetTop + destination.y;
-      if (top < board.scrollTop || top + 115 > board.scrollTop + board.clientHeight) board.scrollTop = Math.max(0, top - 16);
-      const visibleTop = board.parentElement?.querySelector('.frog-controls')?.getBoundingClientRect().bottom ?? 0;
-      const visibleBottom = app.innerHeight - (app.innerWidth <= 768 ? 80 : 16);
-      const characterTop = field.getBoundingClientRect().top + destination.y;
-      if (characterTop < visibleTop || characterTop + 115 > visibleBottom) board.scrollIntoView?.({ block: 'start', behavior: 'instant' });
       const long = step.syllableIndex === 0, distance = Math.hypot(destination.x - point.x, destination.y - point.y);
-      const height = long ? Math.min(distance / 2, 200) : 60;
+      const height = long ? Math.min(distance / 2, 90) : 50;
       return animate([
         { transform: transform(point) },
         { transform: transform({ x: (point.x + destination.x) / 2, y: (point.y + destination.y) / 2 - height }, 1.2), offset: .5 },

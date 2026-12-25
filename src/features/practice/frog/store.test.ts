@@ -21,9 +21,9 @@ describe('Frog reading lifecycle', () => {
     expect(frogSteps).toHaveLength(24);
     await h.store.advance();
     expect(h.motion.jump.mock.calls.map(([step]) => step.text)).toEqual(['а', 'та']);
-    expect(h.store.getSnapshot()).toMatchObject({ status: 'between', completedWords: 1, nextStep: 2, position: 1, markedCount: 1 });
+    expect(h.store.getSnapshot()).toMatchObject({ status: 'between', completedWords: 1, nextStep: 2, position: 1, markedCount: 2 });
     await h.store.advance();
-    expect(h.store.getSnapshot()).toMatchObject({ completedWords: 2, nextStep: 4, markedCount: 3 });
+    expect(h.store.getSnapshot()).toMatchObject({ completedWords: 2, nextStep: 4, markedCount: 4 });
   });
   it('finishes only after all 24 syllables and restarts without an extra jump', async () => {
     const h = setup();

@@ -119,7 +119,7 @@ export function MenuScreen({ store, snapshot, active, alphabet }: {
         </div>
         <div id="curriculum-lessons" key={section} className={settled === section ? undefined : 'menu-enter'}
           onAnimationEnd={event => { if (event.target === event.currentTarget) setSettled(section); }}>
-          {letters && active ? <AlphabetPanel key={locale} locale={locale} audio={alphabet} wrapper={popupHost} foldable={false} /> : content()}
+          {letters && active ? <AlphabetPanel key={locale} locale={locale} audio={alphabet} wrapper={popupHost} /> : content()}
         </div>
       </main>
     </div>

@@ -216,13 +216,12 @@ html body:not(#sv-a):not(#sv-b) {
   &.theme-dark .menu-consonant { color: #8ec5ff; }
 
   /* ---------- alphabet ---------- */
-  & :is(.menu, .exercise-sheet) .alippe-panel:not(.alippe-focus-mode) {
+  & :is(.menu, .exercise-sheet) .alippe-panel {
     position: static !important; display: block !important; width: auto !important; max-width: none !important; height: auto !important;
     margin: 18px 0 0 !important; padding: 0 !important; overflow: visible !important;
     border: 0 !important; background: transparent !important; box-shadow: none !important;
   }
-  & :is(.menu, .exercise-sheet) .alippe-panel:not(.alippe-focus-mode) .alippe-header { display: none !important; }
-  & :is(.menu, .exercise-sheet) .alippe-panel:not(.alippe-focus-mode) .alippe-grid {
+  & :is(.menu, .exercise-sheet) .alippe-panel .alippe-grid {
     display: grid !important; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important; gap: 12px !important;
     height: auto !important; max-height: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; opacity: 1 !important; pointer-events: auto !important;
   }

@@ -37,7 +37,7 @@ export function createRhythmStore(deps: { identity(): CardIdentity; audio: Rhyth
   function persist() {
     // Grade 2 repeats the junior listening programme.
     const objectiveLinks = listeningObjectives(state.grade === 2 ? 0 : state.grade, 'repeat-rhythm');
-    set({ saved: deps.storage.save(state, { level: state.level, rounds: solved, done: state.done, attempts, pattern: writeRhythm(state.pattern), objectiveLinks }) });
+    set({ saved: deps.storage.save(state, { level: state.level, rounds: solved, done: state.done, attempts, pattern: state.success ? [] : writeRhythm(state.pattern), objectiveLinks }) });
   }
   function setup(level = state.level, pattern?: RhythmBeat[] | null) {
     cancel();
@@ -55,11 +55,13 @@ export function createRhythmStore(deps: { identity(): CardIdentity; audio: Rhyth
     set({ done: Array.isArray(saved.done) ? [...new Set(saved.done.filter(value => Number.isInteger(value) && rhythmLevels[value]))] : [] });
     setup(level, readRhythm(saved.pattern, level));
   }
-  /** A finished level opens the next one; a mistake repeats the same rhythm. */
-  function proceed() {
+  /** After the verdict the child moves on: a finished level opens the next one, a mistake repeats the same rhythm. The new sample starts at once. */
+  function next() {
+    if (disposed || state.phase !== 'result') return;
     if (!state.success) setup(state.level, state.pattern);
     else if (state.rounds >= rhythmRounds) setup(state.level < rhythmLevels.length - 1 ? state.level + 1 : -1);
     else setup();
+    void listen();
   }
   function light(pad: RhythmPad) {
     const previous = lights.get(pad);
@@ -90,7 +92,6 @@ export function createRhythmStore(deps: { identity(): CardIdentity; audio: Rhyth
     set({ phase: 'result', ...result, rounds, done: result.success && rounds === rhythmRounds ? [...new Set([...state.done, state.level])] : state.done });
     if (!result.success) deps.error();
     persist();
-    later(proceed, result.success ? 2800 : 3200);
   }
   function tap(pad: RhythmPad) {
     if (disposed || !state.active || ![0, 1, 2, 3].includes(pad)) return;
@@ -112,13 +113,14 @@ export function createRhythmStore(deps: { identity(): CardIdentity; audio: Rhyth
   function pause() {
     if (!state.active || disposed) return;
     cancel();
-    if (state.phase === 'result') proceed();
+    // The verdict waits for the child.
+    if (state.phase === 'result') set({ lit: [] });
     else set({ phase: state.level < 0 ? 'free' : 'idle', shown: 0, taps: [], matches: [], lit: [] });
   }
   return {
     getSnapshot: () => state,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    open() { if (!disposed) reset(true); }, close() { if (state.active) reset(false); }, listen, tap, pause,
+    open() { if (!disposed) reset(true); }, close() { if (state.active) reset(false); }, listen, next, tap, pause,
     selectLevel(level: number) { if (!disposed && state.active && Number.isInteger(level) && level >= -1 && level < rhythmLevels.length) setup(level); },
     syncIdentity() {
       const next = deps.identity();

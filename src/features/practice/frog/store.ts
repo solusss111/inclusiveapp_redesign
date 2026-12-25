@@ -57,7 +57,7 @@ export function createFrogStore(deps: { identity(): CardIdentity; motion: FrogMo
       }
       if (!current(token)) return;
       const completedWords = word + 1, complete = completedWords === frogWords.length;
-      set({ completedWords, status: complete ? 'complete' : 'between', ...(complete && { markedCount: frogSteps.length }) });
+      set({ completedWords, status: complete ? 'complete' : 'between', markedCount: state.nextStep });
       if (complete) {
         // The decorative dance does not determine whether the words were completed.
         try { await deps.motion.celebrate(operation.signal); }

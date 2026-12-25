@@ -168,7 +168,7 @@ html body:not(#sv-a):not(#sv-b) {
   }
   /* The help text covers the sound only: the answers stay at hand. */
   & .exercise .curriculum-support .exercise-sheet { bottom: auto; max-height: 55cqh; font-size: 1.125rem; }
-  & .exercise .exercise-sheet .alippe-panel:not(.alippe-focus-mode) { margin: 8px 0 0 !important; }
+  & .exercise .exercise-sheet .alippe-panel { margin: 8px 0 0 !important; }
   /* One row for the choice of a set and the tools beside it. */
   & .exercise .exercise-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
   & .exercise .exercise-row > * { display: contents; }
@@ -364,7 +364,7 @@ html body:not(#sv-a):not(#sv-b) {
   /* The model is a background job; its label must not cover a task. */
   &:has(.screen.active .exercise) .train-model-status:not([data-state="error"]) { display: none; }
   /* These never listen through the model, so its failure is no news here either. */
-  &:has(.screen.active:is(#g4Task3, #g0TynysByOneBreath, [data-reading-mode])) .train-model-status { display: none; }
+  &:has(.screen.active:is(#g4Task3, #g0TynysByOneBreath, #g0TaskFrog, #g0TaskRepeatRhythm, [data-reading-mode])) .train-model-status { display: none; }
 }
 @keyframes exercise-rings {
   0%, 100% { box-shadow: 0 0 0 calc(var(--ring) * .7) var(--sv-wave-soft), 0 0 0 calc(var(--ring) * .7) var(--sv-ring); }

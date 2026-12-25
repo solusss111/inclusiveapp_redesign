@@ -14,13 +14,10 @@ export function installFrogPractice(navigator: ScreenNavigator, grades: GradeSto
   });
   const releaseLocale = subscribeToPracticeLocale(store.syncIdentity), releaseGrade = grades.subscribe(store.syncIdentity);
   const hidden = () => { if (app.document.hidden) store.pause(); };
-  const alphabet = (event: FocusEvent) => {
-    if (event.target instanceof Element && event.target.closest('#g0TaskFrog .alippe-panel, #g0TaskFrog #alippeWordDisplay')) store.pause();
-  };
-  app.document.addEventListener('visibilitychange', hidden); app.document.addEventListener('focusin', alphabet); app.addEventListener('pagehide', store.pause);
+  app.document.addEventListener('visibilitychange', hidden); app.addEventListener('pagehide', store.pause);
   return { store, animation, dispose() {
     releaseNavigation(); releaseLocale(); releaseGrade(); store.dispose(); animation.dispose();
-    app.document.removeEventListener('visibilitychange', hidden); app.document.removeEventListener('focusin', alphabet); app.removeEventListener('pagehide', store.pause);
+    app.document.removeEventListener('visibilitychange', hidden); app.removeEventListener('pagehide', store.pause);
   } };
 }
 export type FrogRuntime = ReturnType<typeof installFrogPractice>;

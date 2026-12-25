@@ -56,7 +56,7 @@ test('search covers the whole class in both languages and opens the task', async
   await search.fill('лягушка');
   await menu(page).locator('[data-activity="g0TaskFrog"]').click();
   await expect(page.locator('#g0TaskFrog')).toHaveClass(/active/);
-  await page.locator('.frog-back').click();
+  await page.locator('.frog-bar .exercise-back').click();
   await expect(menu(page).locator('[data-activity="g0TaskFrog"]')).toBeFocused();
 });
 

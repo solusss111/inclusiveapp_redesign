@@ -541,13 +541,6 @@ html body:not(#sv-a):not(#sv-b) .alippe-panel {
   backdrop-filter: none;
 }
 
-html body:not(#sv-a):not(#sv-b) .alippe-header {
-  background: var(--sv-ink) !important;
-  color: var(--sv-paper) !important;
-  font-family: var(--sv-font-display);
-  text-shadow: none !important;
-}
-
 html body:not(#sv-a):not(#sv-b) .alippe-item {
   background: var(--sv-paper) !important;
   border: 1px solid var(--sv-line) !important;
@@ -559,7 +552,7 @@ html body:not(#sv-a):not(#sv-b) .alippe-item:hover {
 }
 
 /* Andika: the reading face. Letters are what children study here. */
-html body:not(#sv-a):not(#sv-b) :is(.alippe-item-letter, .alippe-focus-letter, .option-circle, .alippe-word, .alippe-focus-word) {
+html body:not(#sv-a):not(#sv-b) :is(.alippe-item-letter, .option-circle, .alippe-word) {
   font-family: var(--sv-font-text) !important;
   color: var(--sv-ink) !important;
   text-shadow: none !important;

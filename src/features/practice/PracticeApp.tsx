@@ -17,7 +17,6 @@ import { menuScreen } from './menus/screens';
 import type { GradeRuntime } from './runtime/grades';
 import type { ReadingRuntime } from './runtime/reading';
 import { ReadingPractice } from './components/ReadingPractice';
-import { AlphabetPractice } from './components/AlphabetPanel';
 import type { CardRuntime } from './runtime/cards';
 import { CardPractice } from './components/CardPractice';
 import { VerbPractice } from './components/VerbPractice';
@@ -80,13 +79,12 @@ export function PracticeApp({ topControlsRoot, learning, curriculum, grades, rea
     <VoiceModePractice store={voiceModes} alphabet={reading.alphabet} />
     <VoicePresencePractice runtime={voicePresence} />
     <TrainPractice store={train} />
-    <FrogPractice runtime={frog} />
+    <FrogPractice runtime={frog} alphabet={reading.alphabet} />
     <RepeatRhythmPractice store={repeatRhythm} />
     <OneBreathPractice store={oneBreath} />
     <TextRecordingPractice store={textRecording} />
     <ChoicePractice store={choiceExercises} />
     <TrainModelStatus model={trainModel} locale={locale} />
-    <AlphabetPractice locale={locale} audio={reading.alphabet} />
     <ListeningPractice store={learning.store} sounds={learning.sounds} />
     <Lessons locale={locale} grades={grades.store} sounds={learning.sounds} />
     <CurriculumPractice store={curriculum} alphabet={reading.alphabet} />

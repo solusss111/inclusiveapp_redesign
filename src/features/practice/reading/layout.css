@@ -6,22 +6,3 @@
 .alippe-audio-error { font-size:14px; color:var(--sv-berry); text-align:center; }
 .alippe-popup-word svg, .alippe-popup-actions svg { flex:none; width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .alippe-popup-actions { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:20px; }
-/* Desktop only: the panel folds into a narrow strip, so the task gets the room. */
-.alippe-panel .alippe-header { display:flex; align-items:center; gap:6px; }
-.alippe-collapse-toggle { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding:0 8px; border:0; border-radius:16px; background:transparent; color:inherit; font:inherit; font-size:26px; font-weight:800; line-height:1; cursor:pointer; }
-.alippe-collapse-toggle:hover { background:color-mix(in srgb,currentColor 16%,transparent); }
-.alippe-collapse-toggle:focus-visible { outline:3px solid currentColor; outline-offset:-3px; }
-.alippe-collapse-label { display:none; }
-@media (min-width:769px) {
-  .alippe-panel.alippe-collapsed:not(.alippe-focus-mode) { flex:0 0 64px !important; width:64px !important; max-width:64px !important; padding:8px !important; overflow:hidden !important; }
-  .alippe-panel.alippe-collapsed:not(.alippe-focus-mode) :is(.alippe-grid,.alippe-header-button) { display:none !important; }
-  .alippe-panel.alippe-collapsed:not(.alippe-focus-mode) .alippe-header { flex:1; padding:4px; margin:0; }
-  .alippe-panel.alippe-collapsed:not(.alippe-focus-mode) .alippe-collapse-toggle { align-self:stretch; width:100%; min-width:0; padding:12px 0; flex-direction:column; justify-content:flex-start; }
-  .alippe-collapsed .alippe-collapse-icon { transform:rotate(180deg); }
-  .alippe-collapsed .alippe-collapse-label { display:block; writing-mode:vertical-rl; font-size:20px; }
-}
-@media (max-width:768px) {
-  /* The phone layout already shows only the header. */
-  .alippe-collapse-toggle { display:none; }
-  .alippe-panel .alippe-grid { display:none; }
-}

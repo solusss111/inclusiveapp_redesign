@@ -3,12 +3,12 @@ import { createFrogAnimation } from './animation';
 import { frogSteps } from './content';
 
 function setup(reduced = false, supported = true) {
-  document.body.innerHTML = '<div id="board"><div id="field"><span data-frog-step="0"></span><div id="character"></div></div></div>';
-  const field = document.getElementById('field')!, board = document.getElementById('board')!, character = document.getElementById('character')!;
+  document.body.innerHTML = '<div id="field"><span data-frog-step="0"></span><div id="character"></div></div>';
+  const field = document.getElementById('field')!, character = document.getElementById('character')!;
   vi.spyOn(field, 'getBoundingClientRect').mockReturnValue({ left: 20, top: 30, width: 300 } as DOMRect);
   vi.spyOn(field.querySelector('span')!, 'getBoundingClientRect').mockReturnValue({ left: 60, top: 130, width: 40 } as DOMRect);
   Object.defineProperty(field, 'clientWidth', { configurable: true, value: 300 });
-  Object.defineProperty(board, 'clientHeight', { value: 300 });
+  Object.defineProperty(field, 'offsetWidth', { configurable: true, value: 300 });
   const animations: Animation[] = [];
   const animate = vi.fn(() => {
     const animation = { onfinish: null, oncancel: null, cancel: vi.fn() } as unknown as Animation;
@@ -17,7 +17,7 @@ function setup(reduced = false, supported = true) {
   if (supported) character.animate = animate;
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: reduced })));
   const driver = createFrogAnimation(), interrupt = vi.fn(() => driver.cancel());
-  const detach = driver.attach({ field, board, character }, interrupt);
+  const detach = driver.attach({ field, character }, interrupt);
   return { driver, detach, interrupt, field, character, animations, animate };
 }
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); document.body.innerHTML = ''; });

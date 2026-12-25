@@ -113,13 +113,7 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 </div>
 </div>
-<div id="g0TaskFrog" className={"screen" + (active === "g0TaskFrog" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
-<div className="task-flex-container">
-<div className="practice-alphabet-root" data-react-owned="true" data-i18n-managed="true" style={{"display":"contents"}}>
-</div>
-<div className="task-content-wrapper" data-frog-root="">
-</div>
-</div>
+<div id="g0TaskFrog" className={"screen" + (active === "g0TaskFrog" ? " active" : "")} data-frog-root="" data-react-owned="true" data-i18n-managed="true">
 </div>
 <div id="g0Task3" className={"screen recognition-screen" + (active === "g0Task3" ? " active" : "")} data-category="instruments" data-i18n-managed="true">
 </div>
