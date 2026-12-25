@@ -172,20 +172,6 @@ html body:not(#sv-a):not(#sv-b) {
   /* One row for the choice of a set and the tools beside it. */
   & .exercise .exercise-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
   & .exercise .exercise-row > * { display: contents; }
-  /* A letter of the alphabet: a card over the task, under the bar. */
-  & .exercise > #alippeWordDisplay {
-    position: absolute; z-index: 30; inset: calc(var(--bar) + 8px) 16px 8px; display: grid; grid-template-columns: auto auto; align-content: center; justify-content: center; place-items: center; gap: 12px 24px;
-    width: auto; min-width: 0; max-width: 560px; height: fit-content; max-height: calc(100% - var(--bar) - 16px); box-sizing: border-box; margin: auto; padding: 24px; overflow: auto;
-    border: 1px solid var(--sv-line-strong); border-radius: 24px; background: var(--sv-surface); box-shadow: var(--sv-shadow);
-  }
-  & .exercise > #alippeWordDisplay::before, & .exercise > #alippeWordDisplay::after { display: none; }
-  & .exercise > #alippeWordDisplay > :is(img, div, h1) { position: static; margin: 0; }
-  & .exercise > #alippeWordDisplay .alippe-popup-icon { grid-area: 1 / 1; font-size: 4rem; line-height: 1.1; }
-  & .exercise > #alippeWordDisplay #alippeWordLetter { grid-area: 1 / 2; font-size: 5.5rem; }
-  & .exercise > #alippeWordDisplay .alippe-mouth { grid-area: 2 / 1 / 3 / -1; width: 118px; height: 84px; border: 1px solid var(--sv-line); box-shadow: none; }
-  & .exercise > #alippeWordDisplay .alippe-popup-words { grid-area: 3 / 1 / 4 / -1; display: grid; gap: 8px; }
-  & .exercise > #alippeWordDisplay .alippe-popup-word { width: 280px; max-width: 100%; min-height: 52px; margin: 0 !important; padding: 6px 18px; border: 1px solid var(--sv-line-strong); border-radius: 16px; background: var(--sv-surface); color: var(--sv-ink); box-shadow: none; font: 700 1.375rem/1.3 var(--sv-font-text); }
-  & .exercise > #alippeWordDisplay .alippe-popup-close { grid-area: 4 / 1 / 5 / -1; }
   & .exercise .exercise-sheet p { margin: 0 0 10px; }
   & .exercise details details > summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
   & .exercise .learning-drawing canvas { width: auto; max-width: 100%; max-height: calc(100cqh - 200px); margin: 0 auto 10px; border: 1px solid var(--sv-line-strong); }
@@ -324,10 +310,6 @@ html body:not(#sv-a):not(#sv-b) {
   }
   /* A phone on its side: the sound on the left, the answers on the right. */
   @media (max-height: 560px) and (min-width: 560px) {
-    & .exercise > #alippeWordDisplay { grid-template-columns: auto auto auto; max-width: 640px; padding: 12px 20px; gap: 6px 24px; }
-    & .exercise > #alippeWordDisplay .alippe-mouth { grid-area: 2 / 1 / 3 / 3; }
-    & .exercise > #alippeWordDisplay .alippe-popup-words { grid-area: 1 / 3 / 3 / 4; }
-    & .exercise > #alippeWordDisplay .alippe-popup-close { grid-area: 3 / 1 / 4 / -1; }
     & .exercise { --bar: 56px; }
     &:has(.screen.active .exercise) { --exercise-bar: 56px; }
     & .exercise .exercise-bar { padding-block: 4px; }

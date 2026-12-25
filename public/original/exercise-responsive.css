@@ -604,12 +604,6 @@ body:has(#levelsScreen.active) .container {
 :is(#grade3Menu, #grade4Menu) .radial-item[onclick*="openArticulationMap"] {
   --angle: 324deg !important;
 }
-@media (min-width: 769px) {
-  :is(#g0TynysByTask, #g0TynysByTask2) .task-content-wrapper {
-    padding-top: 84px !important;
-    scroll-padding-top: 84px;
-  }
-}
 @media (max-width: 480px) {
   :is(#grade2Menu, #grade3Menu, #grade4Menu) .task-content-wrapper > .btn-secondary {
     margin-top: -16px !important;

@@ -27,10 +27,12 @@ for (const locale of ['kk', 'ru']) test(`all reading screens are React-owned and
     await section.locator(`#tynsbyInput${suffix}`).press('Enter');
     await expect(section.locator(selector)).toHaveCount(count);
     await expect(section.locator('[onclick], [oninput], [onkeydown]')).toHaveCount(0);
+    await section.locator('.exercise-tools summary').click();
     await expect(section.locator('.alippe-grid button')).toHaveCount(locale === 'kk' ? 42 : 33);
+    await section.locator('.exercise-tools summary').click();
     if (suffix === '3') await page.screenshot({ path: `test-results/reading-words-${locale}-desktop.png`, animations: 'disabled' });
-    await section.locator('.reading-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
-    await expect(section.locator('.reading-screen')).toHaveCount(0);
+    await section.locator('.exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+    await expect(section.locator('.exercise')).toHaveCount(0);
   }
   expect(await page.evaluate(() => ['tynsbyGenerate2', 'tynsbyGenerate3', 'tynsbyGenerate4', 'initAlippe', 'initAlippeLocal', 'CorexSyllableContext']
     .filter(key => key in window))).toEqual([]);
@@ -68,8 +70,12 @@ test('alphabet popup preserves words, keyboard focus and language without duplic
   await page.setViewportSize({ width: 1440, height: 900 }); await page.locator('[data-menu-alphabet]').click();
   const first = page.locator('#curriculumCatalog .alippe-item').first(); await first.focus(); await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'А', exact: true }); await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.alippe-popup-word')).toHaveText(['Алма🔊', 'Ата🔊', 'Ана🔊']);
+  await expect(dialog.locator('.alippe-popup-word')).toHaveText(['Алма', 'Ата', 'Ана']);
   await expect(dialog.locator('img')).toHaveAttribute('src', 'assets/mouth/mouth4.png');
+  // The card moves on to the next letter without closing.
+  const card = page.locator('#alippeWordDisplay');
+  await card.locator('[data-letter-move="next"]').click(); await expect(card.locator('#alippeWordLetter')).toHaveText('Ә');
+  await card.locator('[data-letter-move="back"]').click(); await expect(card.locator('#alippeWordLetter')).toHaveText('А');
   await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); await expect(first).toBeFocused();
   await page.locator('#top-lang-btn-ru').click();
   await expect(page.locator('#curriculumCatalog .alippe-item')).toHaveCount(33);
@@ -77,6 +83,20 @@ test('alphabet popup preserves words, keyboard focus and language without duplic
   await expect(dialog.locator('.alippe-popup-word').first()).toContainText('Арбуз');
   await navigate(page, 'g0TynysByOneBreath'); await expect(page.locator('#alippeWordDisplay')).toHaveCount(0);
   await expect(page.locator('#curriculumCatalog .alippe-panel')).toHaveCount(0);
+});
+
+test('a long sentence scrolls inside its card and keeps the task on the screen', async ({ page }) => {
+  await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => new Promise(() => {}); });
+  await page.reload();
+  for (const [width, height] of [[390, 844], [320, 568], [844, 390]]) {
+    await page.setViewportSize({ width, height }); await navigate(page, 'g0TynysByTask4');
+    await page.locator('#tynsbyInput4').fill('Мен бүгін ана мен әке және іні бар үйде ән айтып би биледім'); await page.locator('#tynsbyInput4').press('Enter');
+    await expect(page.locator('.tynsby-sentence-row4')).toHaveCount(13);
+    expect(await page.locator('.screen.active .exercise-main').evaluate(main => main.scrollHeight <= main.clientHeight + 1)).toBe(true);
+    await page.locator('.tynsby-sentence-row4').last().scrollIntoViewIfNeeded();
+    await expect(page.locator('.tynsby-sentence-row4').last()).toBeInViewport();
+    await navigate(page, 'curriculumCatalog');
+  }
 });
 
 for (const locale of ['kk', 'ru']) test(`reading and alphabet fit a narrow phone in ${locale}`, async ({ page }) => {
@@ -92,19 +112,17 @@ for (const locale of ['kk', 'ru']) test(`reading and alphabet fit a narrow phone
     if (suffix === '2') await page.screenshot({ path: `test-results/reading-syllables-${locale}-320.png`, animations: 'disabled' });
   }
   await navigate(page, 'g0TynysByTask2');
-  await page.locator('.screen.active .alippe-header-button').focus();
-  await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.alippe-grid')))).toBe(false);
-  await page.locator('.screen.active .alippe-header-button').click();
-  await expect(page.locator('.alippe-focus-card')).toBeVisible();
-  await page.locator('[data-alippe-action="next"]').click();
-  await expect(page.locator('.alippe-focus-letter')).toHaveText(locale === 'kk' ? 'Ә' : 'Б');
-  for (const action of ['back', 'toggle', 'next']) {
-    const box = await page.locator(`[data-alippe-action="${action}"]`).boundingBox();
-    expect(box && box.x >= 0 && box.x + box.width <= 320 && box.y + box.height <= 568).toBeTruthy();
+  await page.locator('.screen.active .exercise-tools summary').click();
+  await page.locator('.screen.active .alippe-item').first().click();
+  const card = page.locator('#alippeWordDisplay');
+  await card.locator('[data-letter-move="next"]').click();
+  await expect(card.locator('#alippeWordLetter')).toHaveText(locale === 'kk' ? 'Ә' : 'Б');
+  for (const button of await card.getByRole('button').all()) {
+    const box = await button.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= 320 && box.y >= 0 && box.y + box.height <= 568).toBeTruthy();
   }
   await page.screenshot({ path: `test-results/reading-alphabet-${locale}-320.png`, animations: 'disabled' });
-  await page.locator('[data-alippe-action="toggle"]').click();
-  await expect(page.locator('body')).not.toHaveClass(/alippe-focus-active/);
-  await page.locator('.reading-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+  await page.keyboard.press('Escape'); await expect(card).toHaveCount(0);
+  await page.locator('.screen.active .exercise-tools summary').click();
+  await page.locator('.screen.active .exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
 });

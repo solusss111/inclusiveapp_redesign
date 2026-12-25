@@ -1,22 +1,11 @@
-.reading-screen { display:flex; height:100vh; width:100%; overflow:hidden; }
-.reading-screen > .task-content-wrapper { flex:1; min-width:0; position:relative; display:flex; justify-content:center; align-items:flex-start; overflow-y:auto; }
-.reading-back { position:absolute; bottom:20px; left:20px; }
-.reading-empty { color:var(--sv-ink-soft); font-size:20px; }
-button.tynsby-syllable { appearance:none; background:none; border:0; padding:0; font:inherit; }
-.reading-screen button:focus-visible, .alippe-item:focus-visible { outline:3px solid var(--sv-wave); outline-offset:3px; }
+.alippe-item:focus-visible { outline:3px solid var(--sv-wave); outline-offset:3px; }
 .alippe-item { font:inherit; padding:4px; gap:2px; }
 .alippe-item-icon { font-size:24px; line-height:1.2; }
 .alippe-item-letter { font-size:18px; font-weight:bold; color:var(--sv-ink); }
 .alippe-word { font-size:10px; color:var(--sv-ink-soft); margin-top:0; }
 .alippe-audio-error { font-size:14px; color:var(--sv-berry); text-align:center; }
-#alippeWordDisplay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:20px; z-index:100; text-align:center; overflow-y:auto; padding:24px 16px; }
-#alippeWordDisplay.alippe-popup-floating { inset:5% 5% auto auto; min-width:300px; max-width:100%; max-height:90%; padding:20px; border-radius:15px; }
-.alippe-mouth { position:absolute; top:24px; left:24px; width:118px; height:92px; object-fit:contain; background:rgba(255,255,255,.95); border-radius:14px; box-shadow:0 6px 16px rgba(0,0,0,.08); padding:6px; }
-.alippe-popup-icon { font-size:100px; margin-bottom:20px; }
-#alippeWordLetter { font-size:120px; color:var(--sv-wave); margin:0; line-height:1; text-shadow:none; font-family:var(--sv-font-text); }
-.alippe-popup-words { margin-top:30px; width:100%; display:flex; flex-direction:column; align-items:center; }
-button.alippe-popup-word { font-size:32px; color:var(--sv-ink); cursor:pointer; padding:15px 20px; border-radius:12px; font-weight:bold; font-family:inherit; }
-.alippe-popup-close { margin-top:20px; }
+.alippe-popup-word svg, .alippe-popup-actions svg { flex:none; width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.alippe-popup-actions { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:20px; }
 /* Desktop only: the panel folds into a narrow strip, so the task gets the room. */
 .alippe-panel .alippe-header { display:flex; align-items:center; gap:6px; }
 .alippe-collapse-toggle { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding:0 8px; border:0; border-radius:16px; background:transparent; color:inherit; font:inherit; font-size:26px; font-weight:800; line-height:1; cursor:pointer; }
@@ -35,15 +24,4 @@ button.alippe-popup-word { font-size:32px; color:var(--sv-ink); cursor:pointer; 
   /* The phone layout already shows only the header. */
   .alippe-collapse-toggle { display:none; }
   .alippe-panel .alippe-grid { display:none; }
-  .reading-screen > .task-content-wrapper { flex-direction:column; align-items:stretch; }
-  .reading-screen [id^="tynsbyWrap"] { height:auto; min-height:0; overflow:visible; padding:24px 12px; }
-  .reading-screen [id^="tynsbyInputRow"] { max-width:100%; }
-  .reading-screen input[id^="tynsbyInput"] { min-width:0; width:100%; max-width:100%; }
-  .reading-back { position:static; align-self:flex-start; margin:12px 12px 100px; }
-  #alippeWordDisplay, #alippeWordDisplay.alippe-popup-floating { position:fixed; inset:8px 8px 80px; min-width:0; max-height:none; justify-content:flex-start; border-radius:16px; }
-  .alippe-mouth { width:70px; height:55px; top:12px; left:12px; }
-  .alippe-popup-icon { font-size:65px; margin-bottom:8px; }
-  #alippeWordLetter { font-size:80px; }
-  .alippe-popup-words { margin-top:12px; }
-  button.alippe-popup-word { font-size:24px; padding:10px 14px; }
 }

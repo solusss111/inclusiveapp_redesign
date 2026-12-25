@@ -201,6 +201,8 @@ In the menu, Nunito replaces Rubik for titles and controls; task names stay in A
 - **No scrolling.** The page is one screen: bar, task, bottom bar. `ExerciseMain` sizes its parts from the free height and, when a long task still does not fit, shrinks it step by step (`--fit`, not below 0.6). Extra tools open over the task as a sheet. `e2e/exercise-fit.spec.ts` checks every lesson on five screen sizes.
 - **Two buttons in the bottom bar** (for example «Барлығын тыңдау» and «Келесі»): the main one stays right and filled, the other is outlined. On phones they take the whole bar and the tip is only read aloud by a screen reader.
 - **The alphabet opens as a sheet** (`exercise/AlphabetSheet.tsx`), beside the choice of a set. A letter opens as a card above it.
+- **A letter opens as one card everywhere** (`reading/letterCard.css`): over the menu and over a task, with arrows to the letters beside it.
+- **Reading («Буындап оқу», words, sentences) has no answers.** Examples and the child's own text are above, the text to read is in the card, the part that a row adds is highlighted. On phones the examples are one row that scrolls sideways.
 - **Touch targets keep 44px** when a task is shrunk: divide the size by `var(--fit, 1)`, as the set buttons do.
 - Exercises that have not moved yet show the verdict as a coloured bar at the bottom edge (`PracticeNotices.tsx`).
 - A letter, syllable or number is the picture itself: no emoji beside it.

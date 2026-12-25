@@ -28,6 +28,11 @@ for (const [width, height] of [[1440, 900], [1366, 650], [390, 844], [320, 568],
       };
       for (const mode of ['numbers', 'rhythm', 'tempo', 'pitch', 'count', 'dance']) { app.practiceListening.open(mode); await measure(mode); }
       for (const screen of screens) { app.showScreen(screen); await measure(screen); }
+      // Reading: every ready example, because the text sets the height.
+      for (const suffix of ['', '2', '3', '4']) {
+        app.showScreen('g0TynysByTask' + suffix); await measure('reading' + suffix);
+        for (const example of Array.from(document.querySelectorAll<HTMLElement>(`#tynsbyPresets${suffix} button`))) { example.click(); await measure('reading' + suffix + example.textContent); }
+      }
       app.showScreen('grade3Menu'); app.showScreen('g0Task3'); await measure('g0Task3');
       // The longest step stands for its lesson.
       const size = ({ prompt, display, options, orderItems, groups, promptImage }: Step) =>

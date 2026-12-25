@@ -43,7 +43,7 @@ for (const locale of ['kk', 'ru']) {
     await openEntry(page, 'syllables', 'speech');
     await expect(page.locator('#g0TynysByTask2')).toHaveClass(/active/);
     await expect(page.locator('#learningSyllableContext')).toBeVisible();
-    await page.locator('#g0TynysByTask2 > .task-flex-container > .task-content-wrapper > button').click();
+    await page.locator('#g0TynysByTask2 .exercise-back').click();
     await expect(page.locator('#curriculumCatalog [data-activity="syllables"]')).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });

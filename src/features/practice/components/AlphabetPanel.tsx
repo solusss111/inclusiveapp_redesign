@@ -16,7 +16,7 @@ function trapTab(event: KeyboardEvent<HTMLElement>) {
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
 }
 
-function WordPopup({ entry, locale, play, close, floating }: { entry: AlphabetEntry; locale: Locale; play(word: string): void; close(): void; floating: boolean }) {
+function WordPopup({ entry, locale, play, move, close, floating }: { entry: AlphabetEntry; locale: Locale; play(word: string): void; move(direction: number): void; close(): void; floating: boolean }) {
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -31,9 +31,15 @@ function WordPopup({ entry, locale, play, close, floating }: { entry: AlphabetEn
     <div className="alippe-popup-icon" aria-hidden="true">{entry.icon}</div>
     <h1 id="alippeWordLetter">{entry.letter}</h1>
     <div className="alippe-popup-words">{entry.words.map(word => <button type="button" key={word} className="alippe-popup-word" onClick={() => play(word)}>
-      <span>{word}</span><span aria-hidden="true">🔊</span>
+      <span>{word}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5l4.5 4z" /><path d="M15 9a4.2 4.2 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12" /></svg>
     </button>)}</div>
-    <button type="button" className="btn btn-secondary alippe-popup-close" onClick={close}>{locale === 'ru' ? 'Закрыть ❌' : 'Жабу ❌'}</button>
+    <div className="alippe-popup-actions">
+      <button type="button" className="btn btn-secondary" data-letter-move="back" aria-label={locale === 'ru' ? 'Предыдущая буква' : 'Алдыңғы әріп'} onClick={() => move(-1)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7" /></svg></button>
+      <button type="button" className="btn btn-secondary" data-letter-move="next" aria-label={locale === 'ru' ? 'Следующая буква' : 'Келесі әріп'} onClick={() => move(1)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" /></svg></button>
+      <button type="button" className="btn btn-secondary alippe-popup-close" onClick={close}>{locale === 'ru' ? 'Закрыть' : 'Жабу'}</button>
+    </div>
   </div>;
 }
 
@@ -65,10 +71,10 @@ export function AlphabetPanel({ locale, audio, wrapper, foldable = true }: { loc
     setCollapsed(!collapsed);
     try { localStorage.setItem(collapsedKey, String(!collapsed)); } catch { /* The choice lasts until the next screen. */ }
   }
-  function move(direction: number) {
-    const next = (index + direction + entries.length) % entries.length;
-    setIndex(next); play(entries[next].letter);
-  }
+  /** In the letter's window a Russian letter is heard in its word, as when it is opened from the grid. */
+  function open(position: number) { setIndex(position); play(entries[position].letter, locale === 'ru' ? entries[position].word : undefined); }
+  const neighbour = (direction: number) => (index + direction + entries.length) % entries.length;
+  function move(direction: number) { const next = neighbour(direction); setIndex(next); play(entries[next].letter); }
   return <aside className={`alippe-panel${focus ? ' alippe-focus-mode' : ''}${collapsed ? ' alippe-collapsed' : ''}`} aria-label={title}
     data-react-owned="true" data-i18n-managed="true" data-reading-audio="true">
     <div className="alippe-header"><button type="button" ref={header} className="alippe-header-button" onClick={() => {
@@ -78,7 +84,7 @@ export function AlphabetPanel({ locale, audio, wrapper, foldable = true }: { loc
         <span className="alippe-collapse-icon" aria-hidden="true">‹</span><span className="alippe-collapse-label" aria-hidden="true">{title}</span></button>}</div>
     <div className="alippe-grid">{entries.map((item, position) => <button type="button" key={item.letter}
       className={`alippe-item${popup && position === index ? ' expanded' : ''}`} aria-label={`${item.letter} — ${item.word}`}
-      onClick={() => { setIndex(position); setPopup(true); play(item.letter, locale === 'ru' ? item.word : undefined); }}>
+      onClick={() => { setPopup(true); open(position); }}>
       <span className="alippe-item-icon" aria-hidden="true">{item.icon}</span><span className="alippe-item-letter">{item.letter}</span><span className="alippe-word">{item.word}</span>
     </button>)}</div>
     {focus && <div className="alippe-focus-card" ref={card} onKeyDown={event => {
@@ -95,7 +101,7 @@ export function AlphabetPanel({ locale, audio, wrapper, foldable = true }: { loc
       </div>
     </div>}
     {failed && <p role="status" className="alippe-audio-error">{locale === 'ru' ? 'Звук не загрузился. Попробуйте ещё раз.' : 'Дыбыс жүктелмеді. Қайталап көріңіз.'}</p>}
-    {popup && !focus && wrapper && createPortal(<WordPopup entry={entry} locale={locale} close={closePopup} play={word => play(entry.letter, word)}
+    {popup && !focus && wrapper && createPortal(<WordPopup entry={entry} locale={locale} close={closePopup} move={direction => open(neighbour(direction))} play={word => play(entry.letter, word)}
       floating={!wrapper.querySelector('.radial-menu-container')} />, wrapper)}
   </aside>;
 }

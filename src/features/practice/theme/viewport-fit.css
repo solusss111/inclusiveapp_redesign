@@ -5,8 +5,7 @@
 @media (min-width: 769px) {
   :root { --fit-height: calc(100dvh - 40px); }
 
-  .screen > .task-flex-container[style*="100vh"],
-  .reading-screen { height: var(--fit-height) !important; }
+  .screen > .task-flex-container[style*="100vh"] { height: var(--fit-height) !important; }
 
   .alippe-panel,
   .alippe-panel.alippe-focus-mode { height: calc(var(--fit-height) - 20px) !important; }
