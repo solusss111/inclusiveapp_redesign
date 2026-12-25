@@ -7,13 +7,13 @@ import { resolveScreen } from '../menus/screens';
 import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
-type ArticulationWindow = AudioWindow & { openArticulationMap?(from?: string): void; goBackFromArticulationMap?(): void; showReward?(): void; playError?(): void };
+type ArticulationWindow = AudioWindow & { openArticulationMap?(from?: string): void; goBackFromArticulationMap?(): void; playSuccess?(): void; playError?(): void };
 export function installPracticeArticulation(navigator: ScreenNavigator, grades: GradeStore,
   audio: { stopContentPlayback(): void; stopAllAppAudio(): void }, app = window as ArticulationWindow) {
   const store = createArticulationStore({
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
     player: createCardPlayback(app, audio.stopContentPlayback), recorder: createArticulationRecorder(app), prepareRecording: audio.stopAllAppAudio,
-    reward: () => app.showReward?.(), error: () => app.playError?.(),
+    reward: () => app.playSuccess?.(), error: () => app.playError?.(),
   });
   const normalize = (screen: string) => {
     if (screen === 'grade0VoiceMenu' || screen === 'grade1Menu') return 'grade0Menu';

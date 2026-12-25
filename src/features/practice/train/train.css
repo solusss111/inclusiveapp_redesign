@@ -1,28 +1,24 @@
-#g0Task2 { content-visibility: visible; animation: none; padding-bottom: 0 !important; }
-#g0Task2 > .task-flex-container { display: flex; width: 100%; align-items: flex-start; padding-bottom: 0 !important; }
-#g0Task2 [data-train-root] { display: contents; }
-#g0Task2 .voice-game-wrapper.train-practice { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 24px 16px 120px !important; }
-#g0Task2 .train-practice [hidden] { display: none !important; }
-.train-practice h2 { margin: 12px 0; }
-.train-practice #trainVoiceNote { max-width: 640px; text-align: center; line-height: 1.5; }
-.train-practice #phonemeControls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; max-width: 100%; margin: 12px 0; }
-.train-practice #phonemeMode { max-width: 100%; padding: 10px; border-radius: 12px; color: var(--sv-ink); background: var(--sv-surface); border: 2px solid var(--sv-line); }
-.train-practice #voiceFeedback { max-width: 640px; text-align: center; overflow-wrap: anywhere; min-height: 2em; }
-.train-practice #voiceTrainContainer { text-align: center; padding: 12px; }
-.train-track { position: relative; padding-top: 68px; }
-.train-icon-track { position: absolute; top: 0; left: 0; right: 65px; height: 65px; }
-#trainIcon { position: absolute; font-size: 60px; line-height: 1; transform: scaleX(-1); white-space: nowrap; }
-.train-progress-track { position: relative; height: 50px; border: 2px solid var(--sv-line); border-radius: 25px; overflow: hidden; background: var(--sv-surface); }
-#voiceProgressBar { height: 100%; background: var(--sv-wave); border-radius: 25px; }
-.train-percent { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--sv-ink); text-shadow: 0 0 4px var(--sv-surface), 0 0 4px var(--sv-surface); }
-#trainVoiceEvidence { min-height: 3em; line-height: 1.5; margin: 16px 0; }
-.train-practice button { scroll-margin-block: 100px; }
-.train-practice :is(h2, p, label) { text-shadow: none; }
-@media (min-width: 769px) {
-  #g0Task2 .voice-game-wrapper.train-practice { padding: 12px 16px !important; }
+/* «Пойыз»: the road and the letters; the rest is the exercise frame (exercise/exercise.css). */
+html body:not(#sv-a):not(#sv-b) {
+  & .train-practice button.exercise-answer[aria-pressed="true"] { border-color: var(--sv-wave); background: var(--sv-wave-soft); color: var(--sv-wave-ink); box-shadow: 0 0 0 2px var(--sv-wave); }
+  & .train-practice #phonemeMode { min-height: calc(44px / var(--fit, 1)); border-radius: 22px; }
+  & .train-practice #voiceFeedback { max-width: 640px; min-height: 2.9em; margin: 0 auto; align-content: center; overflow-wrap: anywhere; }
+  & .exercise.train-practice .train-road { flex-flow: column nowrap; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; padding: 20px 28px; box-sizing: border-box; }
+  & .train-letter { position: relative; min-width: 1.9em; padding: 0 .3em; border-radius: 24px; background: var(--sv-wave-soft); color: var(--sv-wave-ink); font: 700 clamp(2.5rem, 14cqh, 5rem)/1.4 var(--sv-font-text); }
+  & .exercise .train-letter .exercise-mark { top: -8px; right: -8px; padding: 4px; border-radius: 50%; background: var(--sv-surface); color: var(--sv-berry); }
+  & .exercise[data-result="correct"] .train-letter .exercise-mark { color: var(--sv-mint); }
+  & .train-track { --train: clamp(48px, 14cqh, 84px); position: relative; width: 100%; padding-top: calc(var(--train) * 1.1); box-sizing: border-box; }
+  & #trainIcon { position: absolute; bottom: 14px; font-size: var(--train); line-height: 1; transform: scaleX(-1); }
+  & .train-rail { height: 16px; overflow: hidden; border-radius: 8px; background: var(--sv-line); }
+  & .train-rail > i { display: block; height: 100%; border-radius: 8px; background: var(--sv-wave); }
+  & .exercise[data-result="correct"] .train-rail > i { background: var(--sv-mint); }
+  & #trainVoiceEvidence { min-height: 1.45em; margin: 0; color: var(--sv-ink-soft); line-height: 1.45; }
+  @media (max-width: 640px), (max-height: 560px) {
+    & .exercise.train-practice .train-road { gap: 6px; padding: 12px 16px; }
+    & .train-practice #voiceFeedback { font-size: 1rem; }
+    & .exercise.train-practice #trainLetters { --height: clamp(56px, 18cqh, 96px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  }
+  @media (max-width: 640px) and (max-height: 640px) {
+    & .train-practice .instruction { display: none; }
+  }
 }
-@media (max-width: 768px) {
-  #g0Task2 > .task-flex-container { flex-direction: column; }
-  #g0Task2 .voice-game-wrapper.train-practice { padding-top: 72px !important; }
-}
-@media (prefers-reduced-motion: reduce) { .train-practice *, .train-practice *::before { animation-duration: 1ms !important; transition-duration: 1ms !important; } }

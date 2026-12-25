@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { coordinates, spatialCard, spatialCaption, spatialLabels, spatialMedia, type SpatialAudioKey, type SpatialKey } from '../cards/content';
+import { coordinates, spatialCard, spatialCards, spatialCaption, spatialLabels, spatialMedia, type SpatialAudioKey, type SpatialKey } from '../cards/content';
 import type { SpatialSnapshot, SpatialStore } from '../cards/spatialStore';
+import { ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain, Verdict, type Result } from '../exercise/ExerciseFrame';
 import { playPracticeClick } from '../runtime/bridge';
 import { useNavigator } from '../navigation/navigationContext';
 
 interface TouchDrag { key: SpatialKey; pointer: number; startX: number; startY: number; x: number; y: number; width: number; height: number; moved: boolean }
 
 export function SpatialMatrix({ snapshot, store }: { snapshot: SpatialSnapshot; store: SpatialStore }) {
-  const navigator = useNavigator(), root = useRef<HTMLDivElement>(null);
+  const navigator = useNavigator(), root = useRef<HTMLElement>(null);
   const { locale, order, placed, selected, status, playing } = snapshot;
   const labels = spatialLabels[locale], text = (kk: string, ru: string) => locale === 'ru' ? ru : kk;
   const [dragged, setDragged] = useState<SpatialKey | null>(null), [hovered, setHovered] = useState<SpatialKey | null>(null);
@@ -92,15 +93,26 @@ export function SpatialMatrix({ snapshot, store }: { snapshot: SpatialSnapshot; 
       <img src={spatialMedia(key)!.image} alt="" draggable={false} /><span className="spatial-caption">{caption}</span>
     </button>;
   }
-  const selectedCard = selected ? spatialCard(selected) : undefined;
-  const feedback = status === 'selected' && selectedCard ? `${labels.selected} · ${spatialCaption(selectedCard.row, selectedCard.col, locale)}`
+  const selectedCard = selected ? spatialCard(selected) : undefined, complete = status === 'complete';
+  const result: Result = complete ? 'correct' : status === 'wrong' ? 'wrong' : undefined;
+  const feedback = status === 'selected' && selectedCard ? `${labels.selected}: ${spatialCaption(selectedCard.row, selectedCard.col, locale)}`
     : status && status !== 'selected' ? labels[status] : '';
-  return <div ref={root} className="task-flex-container card-exercise spatial-matrix" data-react-owned="true" data-i18n-managed="true" data-card-audio="true">
-    <div className="task-content-wrapper">
-      <div className="card-exercise-heading"><h2 tabIndex={-1}>{labels.title}</h2><p id="spatialInstructions">{labels.hint}</p></div>
-      <p id="spatialResult" role="status">{feedback}</p>
-      <div className="spatial-scroll" tabIndex={0} role="region" aria-label={text('Жануарлар кестесі', 'Таблица животных')}>
-        <table className="spatial-table" aria-describedby="spatialInstructions">
+  return <section ref={root} className="exercise spatial-matrix" data-result={result} data-react-owned="true" data-i18n-managed="true" data-card-audio="true"
+    aria-labelledby="spatialTitle" lang={locale}>
+    <ExerciseBar back={text('Артқа', 'Назад')} onBack={() => navigator.navigate('grade0Menu')} destination="grade0Menu" index={placed.length - 1} total={spatialCards.length} />
+    <ExerciseMain fitKey={[locale, status, complete].join()}>
+      <div className="exercise-lead">
+        <ExerciseHead id="spatialTitle" locale={locale} index={0} result={result} answer title={labels.title} sub={result ? undefined : labels.hint} />
+        <p id="spatialResult" className="learning-feedback" role="status" data-tone={status === 'correct' ? 'correct' : snapshot.audioError ? 'error' : undefined}>
+          {complete ? feedback : feedback && <Verdict result={result}>{feedback}</Verdict>}
+          {snapshot.audioError && <span className="spatial-audio-status"> {text('Дыбыс жүктелмеді. Қайталап көр.', 'Звук не загрузился. Попробуй ещё раз.')}</span>}</p>
+        <div id="spatialCardsArea" role="group" aria-label={labels.cards} hidden={complete} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); clearDrag(); }}>
+          {/* A placed card leaves its place empty, so the others do not move. */}
+          {order.map(key => placed.includes(key) ? <span key={key} className="spatial-gap" aria-hidden="true" /> : card(key))}
+        </div>
+      </div>
+      <div className="exercise-choices">
+        <table className="spatial-table" aria-label={text('Жануарлар кестесі', 'Таблица животных')}>
           <thead><tr>
             <th scope="col">{header('corner_icon', labels.corner, labels.corner, 'spatialCornerCell')}</th>
             {coordinates.map(col => <th key={col} scope="col">{header(`header_col_${col}`, labels.headers[col], labels.positions[col], `spatialHeaderCol${col}`)}</th>)}
@@ -125,17 +137,11 @@ export function SpatialMatrix({ snapshot, store }: { snapshot: SpatialSnapshot; 
           </tr>)}</tbody>
         </table>
       </div>
-      <div className="spatial-pool">
-        <h3 id="spatialCardsLabel">{labels.cards}</h3>
-        <div id="spatialCardsArea" role="group" aria-labelledby="spatialCardsLabel" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); clearDrag(); }}>
-          {order.filter(key => !placed.includes(key)).map(card)}
-        </div>
-        {status === 'complete' && <button type="button" className="btn btn-success spatial-restart" onClick={() => store.reset()}>{text('🔄 Қайталау', '🔄 Повторить')}</button>}
-      </div>
-      <p className="spatial-audio-status" role="status">{snapshot.audioError && text('Дыбыс жүктелмеді. Қайталап көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.')}</p>
-      <button type="button" className="btn btn-secondary card-exercise-back" onClick={() => navigator.navigate('grade0Menu')}>{text('⬅️ Артқа', '⬅️ Назад')}</button>
-    </div>
+    </ExerciseMain>
+    <ExerciseFoot locale={locale} result={complete ? result : undefined} tip={selected ? text('Енді кестедегі орнын тап.', 'Теперь найди её место в таблице.') : text('Алдымен суретті таңда.', 'Сначала выбери картинку.')}>
+      {complete && <button type="button" className="btn exercise-next spatial-restart" onClick={() => store.reset()}>{text('Қайта бастау', 'Начать сначала')}</button>}
+    </ExerciseFoot>
     {ghost && createPortal(<div className="spatial-card spatial-drag-ghost" data-react-owned="true" data-i18n-managed="true" aria-hidden="true"
       style={{ left: ghost.x - ghost.width / 2, top: ghost.y - ghost.height / 2, width: ghost.width, height: ghost.height }}>{picture(ghost.key)}</div>, document.body)}
-  </div>;
+  </section>;
 }

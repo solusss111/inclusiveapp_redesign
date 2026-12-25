@@ -25,8 +25,8 @@ for (const locale of ['kk', 'ru']) test(`card exercises use React and retain men
   const spatial = page.locator('#grade0SpatialMatrixScreen');
   await expect(spatial).toHaveAttribute('data-react-owned', 'true'); await expect(spatial.locator('#spatialCardsArea button')).toHaveCount(16);
   await expect(spatial.locator('[onclick], [ondrop], [ondragover]')).toHaveCount(0);
-  await spatial.locator('.card-exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
-  await expect(spatial.locator('.card-exercise')).toHaveCount(0);
+  await spatial.locator('.exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
+  await expect(spatial.locator('.exercise')).toHaveCount(0);
   expect(await page.evaluate(() => ['sbRender', 'sbPlaySentence', 'sbResetCards', 'initSpatialGame', 'spatialDrop', 'checkSpatialWin'].filter(name => name in window))).toEqual([]);
 });
 
@@ -76,7 +76,7 @@ test('spatial placements survive translation, finish once, and restart only on r
     if (row === 0 && col === 0) continue;
     await pool.locator(`#spcard_${row}_${col}`).click(); await page.locator(`#spatial_${row}_${col}`).click();
   }
-  await acceptPraise(page);
+  await expect(page.locator('#grade0SpatialMatrixScreen .exercise')).toHaveAttribute('data-result', 'correct'); await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(pool.locator('.spatial-card')).toHaveCount(0); await expect(page.locator('#spatialResult')).toContainText('Все животные на своих местах');
   await page.locator('#spatial_0_0 #spcard_0_0').click(); await expect(page.locator('#spatialResult')).toContainText('Все животные');
   await page.locator('.spatial-restart').click(); await expect(pool.locator('.spatial-card')).toHaveCount(16); await expect(page.locator('#spatialResult')).toBeEmpty();
@@ -136,6 +136,6 @@ for (const locale of ['kk', 'ru']) test(`card exercises fit a narrow phone in ${
       await root.locator('#spcard_0_3').click(); await root.locator('#spatial_0_3').click(); await expect(root.locator('#spatial_0_3 #spcard_0_3')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
-    await root.locator('.card-exercise-back, .exercise-back').click();
+    await root.locator('.exercise-back').click();
   }
 });

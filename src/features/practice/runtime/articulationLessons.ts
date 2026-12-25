@@ -7,11 +7,11 @@ import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
 export function installArticulationLessons(navigator: ScreenNavigator, grades: GradeStore, stopContent: () => void,
-  app = window as AudioWindow & { showReward?(next?: () => void): void; playError?(): void }) {
+  app = window as AudioWindow & { playSuccess?(): void; playError?(): void }) {
   const store = createLessonStore({
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
     player: createCardPlayback(app, stopContent, { exactMatch: true }),
-    reward: next => app.showReward?.(next), error: () => app.playError?.(),
+    reward: () => app.playSuccess?.(), error: () => app.playError?.(),
   });
   const releaseNavigation = navigator.register({ name: 'react-articulation-lessons', leave: store.close,
     enter({ to }) { if (lessonScreens.includes(to)) store.start(to as LessonScreen); },

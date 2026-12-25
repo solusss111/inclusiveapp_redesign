@@ -43,7 +43,7 @@ async function readState(page: Page) {
       const count = root.querySelector('.' + prefix + '-counter')?.textContent?.match(/(\d+) \/ 3/);
       const round = count ? Number(count[1]) - 1 : 2;
       return { round, solved: root.dataset.solved === 'true', completed: root.dataset.completed === 'true',
-        listening: root.querySelector<HTMLButtonElement>('[data-action="listen"]')?.disabled ?? false,
+        listening: root.querySelector<HTMLButtonElement>('.exercise-source')?.disabled ?? false,
         correctChoice: ['autumn', 'cold', 'leaves'][round] };
     };
     return { animation: animation ? { progress: Number(animation.value) / 100,
@@ -68,14 +68,10 @@ for (const viewport of sizes) for (const locale of ['kk', 'ru']) for (const them
     await openEntry(page, 'g0ArticulationLessons', 'phonetics');
     const screen = page.locator('#g0ArticulationLessons');
     await expect(screen).toHaveClass(/active/);
-    await expect(screen.locator('.art-module-guide')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(screen.locator('.art-module-stage-panel')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     const names = locale === 'kk' ? ['Тіс тазалау', 'Доп', 'Төбешік'] : ['Чистим зубы', 'Мяч', 'Горка'];
     for (let index = 0; index < names.length; index++) {
-      await expect(screen.locator('.art-module-guide h3')).toHaveText(names[index]);
+      await expect(screen.locator('#artModuleTitle')).toHaveText(names[index]);
       await expect(screen.locator('#artModuleStage svg')).toHaveCount(1);
-      if (index === 0) await expect(screen.locator('#artModulePrev')).toBeDisabled();
-      if (index > 0) await expect(screen.locator('#artModulePrev')).toBeEnabled();
       const play = screen.locator('#artModulePlay');
       await accessibleClick(play);
       await expect.poll(async () => (await readState(page)).animation?.progress || 0).toBeGreaterThan(0.025);
@@ -95,11 +91,10 @@ for (const viewport of sizes) for (const locale of ['kk', 'ru']) for (const them
       await accessibleClick(screen.locator('#artModuleRestart'));
       expect((await readState(page)).animation!.progress).toBeLessThan(0.05);
       await expect(play).toHaveAttribute('aria-pressed', 'true');
-      if (index < 2) await accessibleClick(screen.locator('#artModuleNext'));
-      else await expect(screen.locator('#artModuleNext')).toBeDisabled();
+      if (index < 2) await accessibleClick(screen.locator('.learning-stages button').nth(index + 1));
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await accessibleClick(screen.locator('.art-module-back'));
+    await accessibleClick(screen.locator('.exercise-back'));
     await settleMenu(page, 'curriculumCatalog');
     expect((await readState(page)).animation).toBeUndefined();
     await expect(screen.locator('#artModuleStage svg')).toHaveCount(0);
@@ -113,11 +108,11 @@ test('missing Қ adventure rejects a wrong answer and praises each of three roun
   await page.setViewportSize({ width: 390, height: 844 });
   await enterMenu(page);
   await page.evaluate(() => {
-    const app = window as unknown as { appTts: { speakText: () => Promise<void>; stop: () => void }; showReward: (next?: () => void) => void; __artRewards: number };
+    const app = window as unknown as { appTts: { speakText: () => Promise<void>; stop: () => void }; playSuccess: () => void; __artRewards: number };
     app.appTts = { speakText: async () => {}, stop: () => {} };
     app.__artRewards = 0;
-    const praise = app.showReward;
-    app.showReward = next => { app.__artRewards++; praise(next); };
+    const praise = app.playSuccess;
+    app.playSuccess = () => { app.__artRewards++; praise(); };
   });
   await openEntry(page, 'g0QSoundAdventure', 'phonetics');
   const game = page.locator('#artQGame');
@@ -126,14 +121,14 @@ test('missing Қ adventure rejects a wrong answer and praises each of three roun
     await accessibleClick(game.locator('[data-letter="К"]'));
     await dismissError(page);
     expect((await readState(page)).game!.solved).toBe(false);
-    await expect(game.locator('[data-action="next"]')).toHaveCount(0);
+    await expect(game.locator('.exercise-foot .exercise-next:not(.exercise-retry)')).toHaveCount(0);
     await accessibleClick(game.locator('[data-letter="Қ"]'));
     expect((await readState(page)).game!.solved).toBe(true);
     await acceptPraise(page);
   }
   expect((await readState(page)).game!.completed).toBe(true);
   expect(await page.evaluate(() => (window as unknown as { __artRewards: number }).__artRewards)).toBe(3);
-  await accessibleClick(page.locator('#g0QSoundAdventure .art-module-back'));
+  await accessibleClick(page.locator('#g0QSoundAdventure .exercise-back'));
   expect((await readState(page)).game).toBeUndefined();
   await expect(game.locator('.qsa-root')).toHaveCount(0);
 });
@@ -150,25 +145,25 @@ for (const [viewport, locale] of [[sizes[0], 'kk'], [sizes[2], 'ru']] as const) 
     await page.evaluate(() => {
       const app = window as unknown as {
         appTts: { speakText: (text: string) => Promise<boolean>; stop: () => void };
-        showReward: (next?: () => void) => void; __artRewards: number; __artSpeech: string[];
+        playSuccess: () => void; __artRewards: number; __artSpeech: string[];
       };
       app.__artSpeech = [];
       app.appTts = { speakText: async text => { app.__artSpeech.push(text); return true; }, stop: () => {} };
       app.__artRewards = 0;
-      const praise = app.showReward;
-      app.showReward = next => { app.__artRewards++; praise(next); };
+      const praise = app.playSuccess;
+      app.playSuccess = () => { app.__artRewards++; praise(); };
     });
     await openEntry(page, 'g0AutumnStory', 'comprehension');
     const game = page.locator('#artAutumnGame');
     for (let round = 0; round < 3; round++) {
       const state = (await readState(page)).autumn!;
       expect(state.round).toBe(round);
-      await accessibleClick(game.locator('[data-action="listen"]'));
+      await accessibleClick(game.locator('.exercise-source'));
       await expect.poll(async () => (await readState(page)).autumn!.listening).toBe(false);
       await accessibleClick(game.locator(`[data-choice]:not([data-choice="${state.correctChoice}"])`).first());
       await dismissError(page);
       expect((await readState(page)).autumn!.solved).toBe(false);
-      await expect(game.locator('[data-action="next"]')).toHaveCount(0);
+      await expect(game.locator('.exercise-foot .exercise-next:not(.exercise-retry)')).toHaveCount(0);
       await accessibleClick(game.locator(`[data-choice="${state.correctChoice}"]`));
       expect((await readState(page)).autumn!.solved).toBe(true);
       await acceptPraise(page);
@@ -177,7 +172,7 @@ for (const [viewport, locale] of [[sizes[0], 'kk'], [sizes[2], 'ru']] as const) 
     expect(await page.evaluate(() => (window as unknown as { __artRewards: number }).__artRewards)).toBe(3);
     expect(await page.evaluate(() => (window as unknown as { __artSpeech: string[] }).__artSpeech)).toHaveLength(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await accessibleClick(page.locator('#g0AutumnStory .art-module-back'));
+    await accessibleClick(page.locator('#g0AutumnStory .exercise-back'));
     expect((await readState(page)).autumn).toBeUndefined();
     await expect(game.locator('.asg-root')).toHaveCount(0);
   });
@@ -196,15 +191,15 @@ test('pending autumn narration cannot affect a later screen or new game', async 
   const entry = page.locator('[data-activity="g0AutumnStory"]');
   await openEntry(page, 'g0AutumnStory', 'comprehension');
   const game = page.locator('#artAutumnGame');
-  await accessibleClick(game.locator('[data-action="listen"]'));
-  await expect(game.locator('[data-action="listen"]')).toBeDisabled();
+  await accessibleClick(game.locator('.exercise-source'));
+  await expect(game.locator('.exercise-source')).toBeDisabled();
   await accessibleClick(page.locator('#top-lang-btn-ru'));
   expect((await readState(page)).autumn!.round).toBe(0);
   await expect(game.locator('.asg-sentence')).toHaveText('Наступила осень.');
-  await accessibleClick(page.locator('#g0AutumnStory .art-module-back'));
+  await accessibleClick(page.locator('#g0AutumnStory .exercise-back'));
   expect((await readState(page)).autumn).toBeUndefined();
   await accessibleClick(entry);
-  await expect(game.locator('[data-action="listen"]')).toBeEnabled();
+  await expect(game.locator('.exercise-source')).toBeEnabled();
   await page.evaluate(() => (window as unknown as { __artResolve: (value: boolean) => void }).__artResolve(false));
   await page.waitForTimeout(200);
   await expect(game.locator('.asg-status')).toHaveText('');

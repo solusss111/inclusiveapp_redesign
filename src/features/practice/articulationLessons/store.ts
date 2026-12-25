@@ -7,12 +7,14 @@ export interface LessonSnapshot extends CardIdentity {
   screen: LessonScreen | null; selected: Exercise; progress: number; speed: number; playing: boolean;
   round: number; solved: boolean; completed: boolean; listening: boolean;
   feedback: '' | 'wrong' | 'right' | 'unavailable'; choices: string[];
+  /** The last answer given in this round. */
+  chosen: string | null;
 }
-interface Dependencies { identity(): CardIdentity; player: CardPlayback; reward(next: () => void): void; error(): void; random?: () => number }
+interface Dependencies { identity(): CardIdentity; player: CardPlayback; reward(): void; error(): void; random?: () => number }
 
 export function createLessonStore({ identity, player, reward, error, random = Math.random }: Dependencies) {
   const initial = (): LessonSnapshot => ({ ...identity(), screen: null, selected: 'teeth', progress: 0, speed: .75, playing: false,
-    round: 0, solved: false, completed: false, listening: false, feedback: '', choices: [] });
+    round: 0, solved: false, completed: false, listening: false, feedback: '', choices: [], chosen: null });
   let snapshot = initial(), version = 0, disposed = false;
   const listeners = new Set<() => void>();
   const update = (changes: Partial<LessonSnapshot>) => { snapshot = { ...snapshot, ...changes }; listeners.forEach(listener => listener()); };
@@ -28,7 +30,7 @@ export function createLessonStore({ identity, player, reward, error, random = Ma
   function reset() {
     const screen = snapshot.screen;
     if (!screen || disposed) return;
-    stop(); update({ round: 0, solved: false, completed: false, feedback: '', choices: choices(screen, 0), progress: 0 });
+    stop(); update({ round: 0, solved: false, completed: false, feedback: '', chosen: null, choices: choices(screen, 0), progress: 0 });
   }
   function syncIdentity() {
     const next = identity();
@@ -47,14 +49,14 @@ export function createLessonStore({ identity, player, reward, error, random = Ma
     if (!canPlayGame() || !snapshot.solved || snapshot.completed) return;
     stop();
     if (snapshot.round === 2) update({ completed: true });
-    else { const round = snapshot.round + 1; update({ round, solved: false, feedback: '', choices: choices(snapshot.screen!, round) }); }
+    else { const round = snapshot.round + 1; update({ round, solved: false, feedback: '', chosen: null, choices: choices(snapshot.screen!, round) }); }
   }
   async function listen() {
     syncIdentity();
     if (!canPlayGame() || snapshot.completed || snapshot.listening) return;
     const speech = narration(snapshot.screen!, snapshot.round, snapshot.locale);
     stop(); const token = version;
-    update({ listening: true, feedback: snapshot.solved ? 'right' : '' });
+    update({ listening: true, feedback: snapshot.solved ? 'right' : '', ...(snapshot.solved ? {} : { chosen: null }) });
     try {
       const result = await player.speak(speech.text, speech.locale);
       if (token !== version || disposed) return;
@@ -90,8 +92,9 @@ export function createLessonStore({ identity, player, reward, error, random = Ma
       syncIdentity();
       if (!canPlayGame() || snapshot.completed || snapshot.solved || !snapshot.choices.includes(choice)) return;
       const correct = choice === (snapshot.screen === 'g0QSoundAdventure' ? 'Қ' : autumnRounds[snapshot.round].key);
-      update({ solved: correct, feedback: correct ? 'right' : 'wrong' });
-      if (correct) reward(next); else error();
+      stop(); // An answer ends the recording.
+      update({ solved: correct, chosen: choice, feedback: correct ? 'right' : 'wrong' });
+      if (correct) reward(); else error();
     },
     dispose() { stop(); disposed = true; snapshot = { ...snapshot, screen: null }; listeners.clear(); },
   };

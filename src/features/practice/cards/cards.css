@@ -24,123 +24,67 @@ html body:not(#sv-a):not(#sv-b) {
   }
 }
 
-/* Spatial Matrix Game */
-.spatial-card {
-  background: var(--sv-surface);
-  border: 3px solid var(--sv-line-strong);
-  border-radius: 10px;
-  padding: 4px;
-  box-sizing: border-box;
-  font-weight: bold;
-  color: var(--sv-ink);
-  cursor: grab;
-  user-select: none;
-  box-shadow: 0 3px 0 var(--sv-line);
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 140px;
-  height: 100px;
-  font-size: 18px;
-  text-align: center;
-  line-height: 1.1;
-  margin: 0;
-}
-
-.spatial-card:active {
-  cursor: grabbing;
-  transform: scale(0.95);
-}
-
-.spatial-card:hover {
-  border-color: var(--sv-wave);
-  box-shadow: 0 5px 0 var(--sv-line);
-  transform: translateY(-3px);
-}
-
-.spatial-audio-trigger {
-  cursor: pointer;
-  outline: none;
-  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
-}
-
-.spatial-audio-trigger:hover,
-.spatial-audio-trigger:focus-visible {
-  filter: saturate(1.1);
-  box-shadow: 0 0 0 4px var(--sv-wave-soft);
-  transform: translateY(-2px);
-}
-
-.spatial-card.spatial-audio-trigger {
-  cursor: grab;
-}
-
-.spatial-card.spatial-audio-trigger:active {
-  cursor: grabbing;
-}
-
-.spatial-audio-trigger.spatial-audio-playing {
-  animation: spatialAudioPulse 0.55s ease-in-out;
-  box-shadow: 0 0 0 5px var(--sv-mint-fill);
-}
-
-.spatial-card.spatial-audio-playing {
-  border-color: var(--sv-mint);
-  background: var(--sv-mint-fill);
-}
-
-@keyframes spatialAudioPulse {
-  0% {
-    transform: scale(1);
+/* «Кеңістікке бағдарлау»: the pictures on the left, the table on the right; on upright phones one above the other. */
+html body:not(#sv-a):not(#sv-b) {
+  & .exercise.spatial-matrix .exercise-main { flex-direction: row; align-items: safe center; gap: 28px; }
+  & .exercise.spatial-matrix :is(.exercise-lead, .exercise-choices) { flex: 1 1 0; }
+  & .exercise.spatial-matrix .exercise-choices { flex-grow: 1.2; }
+  & .exercise.spatial-matrix .exercise-lead { gap: clamp(6px, 2cqh, 14px); }
+  & #spatialCardsArea { --card: clamp(44px, calc((100cqh - 190px) / 4), 116px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  & .spatial-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; width: 100%; height: var(--card); min-height: 0; margin: 0; padding: 4px; box-sizing: border-box;
+    border: 2px solid var(--sv-line); border-radius: 16px; background: var(--sv-surface); color: var(--sv-ink); box-shadow: none; cursor: grab; user-select: none; font: 600 .8125rem/1.2 var(--sv-font-text); text-align: center;
+  }
+  & .spatial-card:hover { border-color: var(--sv-wave); }
+  & .spatial-card:not(.spatial-card-placed) { touch-action: none; }
+  & .spatial-card img, & .spatial-header img { flex: 1 1 0; width: 100%; min-height: 0; object-fit: contain; pointer-events: none; }
+  & .spatial-card[aria-pressed="true"] { border-color: var(--sv-wave); background: var(--sv-wave-soft); box-shadow: 0 0 0 2px var(--sv-wave); }
+  & .spatial-card.spatial-audio-playing, & .spatial-header.spatial-audio-playing { border-color: var(--sv-mint); background: var(--sv-mint-fill); }
+  & .spatial-card.card-dragging { opacity: .4; }
+  & .spatial-gap { height: var(--card); box-sizing: border-box; border: 2px dashed var(--sv-line); border-radius: 16px; }
+  /* The words of a chosen card also stand in the status line, so small cards show only the picture. */
+  & .spatial-card .spatial-caption { display: none; }
+  @container (min-width: 900px) and (min-height: 560px) {
+    & #spatialCardsArea .spatial-caption { display: block; }
   }
 
-  45% {
-    transform: scale(1.06);
+  & .spatial-table { --cell: clamp(44px, calc((100cqh - 16px) / 5), 118px); width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; text-align: center; }
+  & .spatial-table :is(th, td) { height: var(--cell); padding: 0; box-sizing: border-box; }
+  & .spatial-cell { border: 2px dashed var(--sv-line-strong); border-radius: 14px; background: var(--sv-surface); }
+  & .spatial-cell:not(:has(.spatial-card)) { cursor: pointer; }
+  & .spatial-cell:not(:has(.spatial-card)):hover, & .spatial-cell.drag-over { border-color: var(--sv-wave); background: var(--sv-wave-soft); }
+  & .spatial-cell:has(.spatial-card) { border-style: solid; border-color: var(--sv-mint); }
+  & .spatial-cell:focus-visible, & .spatial-matrix button:focus-visible { outline: 3px solid var(--sv-wave); outline-offset: 2px; }
+  & .spatial-table .spatial-card-placed { height: calc(var(--cell) - 4px); padding: 2px; border: 0; border-radius: 12px; cursor: pointer; }
+  & .exercise button.spatial-header {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: var(--cell); min-height: 0; padding: 2px; box-sizing: border-box;
+    border: 0; border-radius: 14px; background: var(--sv-wave-soft); color: var(--sv-ink); font: 700 .8125rem/1.15 var(--sv-font-text);
   }
+  @container (max-width: 640px) or (max-height: 460px) {
+    & .spatial-header .spatial-caption { display: none; }
+  }
+  & .spatial-drag-ghost { position: fixed; z-index: 10000; pointer-events: none; opacity: .85; background: var(--sv-wave-soft); }
 
-  100% {
-    transform: scale(1);
+  @media (max-width: 1000px) and (min-height: 561px), (max-width: 559px) {
+    & .exercise.spatial-matrix .exercise-main { flex-direction: column; justify-content: safe center; align-items: stretch; gap: clamp(4px, 1.6cqh, 16px); }
+    & .exercise.spatial-matrix :is(.exercise-lead, .exercise-choices) { flex: none; }
+    & #spatialCardsArea { --card: clamp(44px, calc((100cqh - 300px) / 6), 96px); grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; }
+    & .spatial-table { --cell: clamp(44px, calc((100cqh - 350px) / 5), 104px); border-spacing: 2px; }
+  }
+  @media (max-height: 560px) and (min-width: 560px) {
+    & #spatialCardsArea { --card: clamp(44px, calc((100cqh - 100px) / 3), 80px); grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    & .spatial-table { border-spacing: 2px; }
+    & .exercise.spatial-matrix .instruction { display: none; }
+  }
+  @media (max-width: 640px) and (max-height: 700px) {
+    & .exercise.spatial-matrix .instruction { display: none; }
+    & .exercise.spatial-matrix .exercise-lead { gap: 4px; }
+    /* One line for the heading or the chosen card, not both. */
+    & .exercise.spatial-matrix:not([data-result]) .exercise-head:has(~ #spatialResult:not(:empty)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & .exercise.spatial-matrix #spatialResult:empty, & .exercise.spatial-matrix[data-result="wrong"] #spatialResult { min-height: 0; }
+    & .exercise.spatial-matrix #spatialResult { font-size: .9375rem; line-height: 1.25; }
+    & .exercise.spatial-matrix h2 { font-size: 1.125rem; }
+    & .exercise.spatial-matrix .exercise-eyebrow { display: none; }
+    & .spatial-table thead { --cell: 36px; }
   }
 }
-
-.spatial-cell {
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.spatial-cell.drag-over {
-  background: var(--sv-wave-soft) !important;
-  border-color: var(--sv-wave) !important;
-}
-
-.card-exercise { display: flex; width: 100%; min-height: calc(100dvh - 80px); color: var(--sv-ink); }
-.card-exercise .task-content-wrapper { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: clamp(12px, 3vw, 30px); padding-bottom: 100px; }
-.card-exercise-heading { text-align: center; padding: 10px 0; }
-.card-exercise-heading h2 { color: inherit; font-size: clamp(24px, 4vw, 36px); margin: 0; }
-.card-exercise-heading p { color: var(--sv-ink-soft); font-size: clamp(16px, 2.5vw, 22px); margin: 10px 0; }
-.card-exercise h3 { color: inherit; margin: 0 0 12px; font-size: clamp(20px, 3vw, 24px); }
-.card-exercise .card-exercise-back { position: static; align-self: flex-start; margin-top: 20px; font-size: 20px; }
-.card-dragging { opacity: .4; }
-.card-exercise button:disabled { opacity: .55; cursor: default; }
-.spatial-matrix .task-content-wrapper { align-items: center; }
-#grade0SpatialMatrixScreen .spatial-scroll { width: 100%; max-width: 800px; box-sizing: border-box; border-radius: 20px; padding: 4px; margin-bottom: 15px; overflow-x: auto; border: 1px solid var(--sv-line); }
-#grade0SpatialMatrixScreen .spatial-table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: center; border-spacing: 0; table-layout: fixed; }
-#grade0SpatialMatrixScreen .spatial-table :is(th, td) { height: 120px; width: 20%; border: 2px solid var(--sv-line); padding: 0; box-sizing: border-box; }
-.spatial-header { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 120px; border: 0; background: transparent; padding: 4px; color: inherit; font: inherit; }
-.spatial-matrix .spatial-card img { pointer-events: none; object-fit: contain; }
-.spatial-header img { pointer-events: none; }
-.spatial-card:not(.spatial-card-placed) { touch-action: none; }
-.spatial-pool { border-radius: 20px; padding: 10px 15px; border: 3px dashed var(--sv-line-strong); width: 100%; max-width: 800px; min-height: 200px; box-sizing: border-box; }
-.spatial-pool h3 { font-size: 18px; text-align: center; }
-#spatialCardsArea { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
-#grade0SpatialMatrixScreen .spatial-table .spatial-card-placed { cursor: pointer; width: 100%; height: 100%; border: none; padding: 2px; margin: 0; box-shadow: none; transform: none; font: inherit; }
-.spatial-restart { display: block; margin: 16px auto; }
-.spatial-audio-status { margin: 0; }
-.spatial-drag-ghost { position: fixed; z-index: 10000; pointer-events: none; opacity: .85; margin: 0; background: var(--sv-wave-soft); }
-.spatial-drag-ghost img { max-width: 100%; min-height: 0; flex: 1; object-fit: contain; }
-body.theme-dark .card-exercise .spatial-header { color: var(--sv-ink); }
-@media (prefers-reduced-motion: reduce) {
-  .spatial-card, .spatial-audio-trigger { transition: none; animation: none !important; }
-}
-

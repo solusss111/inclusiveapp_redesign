@@ -67,7 +67,7 @@ Microphone exercises (train, voice presence, etc.) run a local phoneme model in 
 
 ### No backend
 
-The project has no server-side code: no API routes, no accounts, no database. Do not add network calls to an own backend. The learner is always a guest; progress lives in `localStorage`. There are no coins; The answer exercises on the `exercise/` frame show the verdict in place (`data-result`), without a dialog, and must fit the screen without scrolling. `rewards/runtime.ts` owns the shared praise and «Қате / Ошибка» notices of the other exercises. `server/production-server.mjs` only serves `dist/` (used by Docker and production-mode e2e).
+The project has no server-side code: no API routes, no accounts, no database. Do not add network calls to an own backend. The learner is always a guest; progress lives in `localStorage`. There are no coins. All exercises use the `exercise/` frame: they show the verdict in place (`data-result`), without a dialog, and must fit the screen without scrolling. `rewards/runtime.ts` keeps the shared praise and «Қате / Ошибка» notices behind `showReward` / `showWrongAnswer`; no exercise calls them now. `server/production-server.mjs` only serves `dist/` (used by Docker and production-mode e2e).
 
 ### Content tooling
 

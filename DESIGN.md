@@ -175,7 +175,7 @@ A cool paper-and-ink palette with one warm sun. Colour here is a vocabulary the 
 - **Vowel Red** (`vowel-red`, dark `#ff9292`) and **Consonant Blue** (`consonant-blue`, dark `#8ec5ff`) in reading and frog exercises. They belong to the teaching method, not the brand, and must not be retuned to the palette.
 
 ### New palette (from Figma «EduCorex · Redesign»)
-Moved so far: the menu and the answer exercises (listening tasks, choice exercises, programme lessons, sound quizzes), the small lessons (`lessons/`), vowel chains and quiz, voice strength, sentence builder, verbs and «Дауыс бар ма?». While the menu or an element with the class `exercise` is on screen, `theme/edu-tokens.css` gives the shared `--sv-*` tokens these values, so buttons, dialogs and focus rings follow. The other exercises (train, frog, articulation, reading, text recording, spatial cards, breathing, repeat the rhythm) keep the palette above until they are moved too.
+The menu and every exercise use it. While the menu or an element with the class `exercise` is on screen, `theme/edu-tokens.css` gives the shared `--sv-*` tokens these values, so buttons, dialogs and focus rings follow.
 
 | Token | Light | Dark |
 |---|---|---|
@@ -208,7 +208,7 @@ In the menu, Nunito replaces Rubik for titles and controls; task names stay in A
 - **One word at a time** («Оқы және белгіле»): the frog, the word and a drop under every read syllable. The bar counts the words. All words lie in one place, so the card never changes its size.
 - **A rhythm is shown on two strips** («Ырғақты қайталау»): the sample and the child's own beats. Pads are answer cards; each instrument keeps its own shape and colour, so the task also works without sound.
 - **Touch targets keep 44px** when a task is shrunk: divide the size by `var(--fit, 1)`, as the set buttons do.
-- Exercises that have not moved yet show the verdict as a coloured bar at the bottom edge (`PracticeNotices.tsx`).
+- The bottom bar of `PracticeNotices.tsx` remains only behind the public `showReward` / `showWrongAnswer`; no exercise calls it.
 - A letter, syllable or number is the picture itself: no emoji beside it.
 
 ### Named Rules

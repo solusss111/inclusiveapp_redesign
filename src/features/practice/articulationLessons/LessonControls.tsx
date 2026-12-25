@@ -1,10 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import { ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain } from '../exercise/ExerciseFrame';
+import { useNavigator } from '../navigation/navigationContext';
 import { exercises, lessonCopy } from './content';
 import { phases } from './animation';
 import { LessonScene } from './LessonScene';
 import type { LessonSnapshot, LessonStore } from './store';
 
-export function LessonControls({ state, store, back }: { state: LessonSnapshot; store: LessonStore; back: ReactNode }) {
+/** «Артикуляция»: a drawn mouth shows the movement; the child repeats it. */
+export function LessonControls({ state, store }: { state: LessonSnapshot; store: LessonStore }) {
+  const navigator = useNavigator();
   const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,37 +28,37 @@ export function LessonControls({ state, store, back }: { state: LessonSnapshot; 
   const copy = lessonCopy[state.locale], lesson = copy[state.selected];
   const phase = phases[state.selected][Math.min(3, Math.floor(state.progress * 4))];
   const index = exercises.indexOf(state.selected);
-  return <>
-    <div className="art-module-tabs" role="group" aria-label={copy.title}>
-      {exercises.map((exercise, number) => <button type="button" key={exercise} data-art-lesson={exercise}
-        aria-pressed={state.selected === exercise} className="art-module-tab" onClick={() => store.select(exercise)}>
-        <span>0{number + 1}</span><strong>{copy[exercise].title}</strong>
-      </button>)}
-    </div>
-    <div className="art-module-workspace">
-      <div className="art-module-stage-panel">
-        <div className="art-module-stage-heading"><span>{copy.intro}</span><span className="art-module-stage-dot" aria-hidden="true" /></div>
-        <div id="artModuleStage" className="art-module-stage"><LessonScene exercise={state.selected} progress={state.progress}
-          reducedMotion={reducedMotion} label={lesson.title} description={lesson.steps.join(' ')} /></div>
-        <p className="art-module-phase" aria-live="polite"><span>{copy.phase}: </span><strong id="artModulePhase">{copy.phases[phase]}</strong></p>
+  const steps = <ol className="movement-steps">{lesson.steps.map(step => <li key={step}>{step}</li>)}</ol>;
+  return <section className="exercise movement-lesson" data-react-owned="true" data-i18n-managed="true" lang={state.locale} aria-labelledby="artModuleTitle">
+    <ExerciseBar back={copy.back} note={copy.title} onBack={() => navigator.navigate('grade0DauysShakMenu')} destination="grade0DauysShakMenu" index={index} total={exercises.length} />
+    <ExerciseMain fitKey={[state.locale, state.selected].join()}>
+      <div className="exercise-lead">
+        <ExerciseHead id="artModuleTitle" locale={state.locale} index={index} title={lesson.title} sub={lesson.hint} />
+        <div className="exercise-row">
+          <div className="learning-stages" role="group" aria-label={copy.title}>{exercises.map(exercise => <button type="button" key={exercise} data-art-lesson={exercise}
+            aria-pressed={state.selected === exercise} onClick={() => store.select(exercise)}>{copy[exercise].title}</button>)}</div>
+          <div className="exercise-tools movement-help"><details><summary>{copy.steps}</summary><div className="exercise-sheet">{steps}</div></details></div>
+        </div>
+        <div className="exercise-card movement-guide"><h3>{copy.steps}</h3>{steps}</div>
       </div>
-      <article className="art-module-guide"><span className="art-module-lesson-number">0{index + 1}</span><h3>{lesson.title}</h3>
-        <p className="art-module-hint">{lesson.hint}</p><h4>{copy.steps}</h4><ol>{lesson.steps.map(step => <li key={step}>{step}</li>)}</ol>
-      </article>
-    </div>
-    <div className="art-module-controls">
-      <div className="art-module-playback"><button type="button" id="artModulePlay" className="art-module-primary" aria-pressed={state.playing}
-        onClick={state.playing ? store.pause : store.play}>{state.playing ? `Ⅱ ${copy.pause}` : `▶ ${copy.play}`}</button>
-        <button type="button" id="artModuleRestart" className="art-module-secondary" onClick={store.restart}>↻ {copy.restart}</button></div>
-      <label className="art-module-speed">{copy.speed}<select id="artModuleSpeed" value={state.speed} onChange={event => store.setSpeed(Number(event.target.value))}>
-        <option value="0.5">{copy.slow} · 0.5×</option><option value="0.75">0.75×</option><option value="1">{copy.normal} · 1×</option>
-      </select></label>
-      <label className="art-module-timeline"><span>{copy.progress}</span><input type="range" id="artModuleProgress" min="0" max="100" step="0.1"
-        value={state.progress * 100} onChange={event => store.seek(Number(event.target.value) / 100)} /></label>
-    </div>
-    <div className="art-module-bottom">{back}<div className="art-module-nextprev">
-      <button type="button" id="artModulePrev" disabled={index === 0} onClick={() => store.select(exercises[index - 1])}>← {copy.prev}</button>
-      <button type="button" id="artModuleNext" disabled={index === 2} onClick={() => store.select(exercises[index + 1])}>{copy.next} →</button>
-    </div></div>
-  </>;
+      <div className="exercise-choices">
+        <div className="exercise-card movement-stage">
+          <div id="artModuleStage"><LessonScene exercise={state.selected} progress={state.progress}
+            reducedMotion={reducedMotion} label={lesson.title} description={lesson.steps.join(' ')} /></div>
+          <p className="learning-feedback" aria-live="polite"><span className="exercise-sr-only">{copy.phase}: </span><span id="artModulePhase">{copy.phases[phase]}</span></p>
+          <div className="movement-time">
+            <label><span className="exercise-sr-only">{copy.progress}</span><input type="range" id="artModuleProgress" min="0" max="100" step="0.1"
+              value={state.progress * 100} onChange={event => store.seek(Number(event.target.value) / 100)} /></label>
+            <label><span className="exercise-sr-only">{copy.speed}</span><select id="artModuleSpeed" value={state.speed} onChange={event => store.setSpeed(Number(event.target.value))}>
+              <option value="0.5">{copy.slow}</option><option value="0.75">0.75×</option><option value="1">{copy.normal}</option>
+            </select></label>
+          </div>
+        </div>
+      </div>
+    </ExerciseMain>
+    <ExerciseFoot locale={state.locale} tip={copy.tip}>
+      <button type="button" id="artModuleRestart" className="btn btn-secondary" onClick={store.restart}>{copy.restart}</button>
+      <button type="button" id="artModulePlay" className="btn exercise-next" aria-pressed={state.playing} onClick={state.playing ? store.pause : store.play}>{state.playing ? copy.pause : copy.play}</button>
+    </ExerciseFoot>
+  </section>;
 }

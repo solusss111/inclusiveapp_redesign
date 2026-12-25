@@ -31,7 +31,7 @@ export function visibleLetters(open: boolean, first: string | null, second: stri
 }
 const angles = (start: number, end: number, count: number) => Array.from({ length: count }, (_, index) => start + (end - start) * index / (count - 1));
 const ringAngles = { 1: angles(180, 520, 18), 2: [182, 216, 248, 278, 302, 330, 360, 390, 424, 454, 488, 520], 3: angles(228, 620, 20) };
-export const radii = { 1: 176, 2: 278, 3: 378 };
+export const radii = { 1: 200, 2: 292, 3: 378 };
 export function point(ring: Ring, letter: string) {
   const radians = ringAngles[ring][rings[ring].indexOf(letter)] * Math.PI / 180;
   return { x: 460 + Math.cos(radians) * radii[ring], y: 470 + Math.sin(radians) * radii[ring] };

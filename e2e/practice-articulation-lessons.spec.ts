@@ -16,9 +16,9 @@ test('React owns all three screens without legacy lesson controllers', async ({ 
   const lessons = [['g0ArticulationLessons', 'phonetics'], ['g0QSoundAdventure', 'phonetics'], ['g0AutumnStory', 'comprehension']] as const;
   for (const [id, module] of lessons) {
     await openEntry(page, id, module);
-    await expect(page.locator(`#${id} [data-react-owned="true"]`)).toBeVisible();
-    await page.locator(`#${id} .art-module-back`).click();
-    await expect(page.locator(`#${id} .art-module-wrap`)).toHaveCount(0);
+    await expect(page.locator(`#${id} .exercise[data-react-owned="true"]`)).toBeVisible();
+    await page.locator(`#${id} .exercise-back`).click();
+    await expect(page.locator(`#${id} .exercise`)).toHaveCount(0);
   }
   expect(await page.evaluate(() => ['EduArticulationLessons', 'EduArticulationAnimations', 'EduQSoundAdventure', 'EduAutumnStory'].some(key => key in window))).toBe(false);
 });
@@ -29,7 +29,7 @@ test('language, grade and page visibility cancel pending speech without corrupti
     const app = window as App;
     app.appTts = { speakText: () => new Promise(resolve => { app.lessonResolve = resolve; }), stop() {} };
   });
-  const listen = page.locator('#artAutumnGame [data-action="listen"]');
+  const listen = page.locator('#artAutumnGame .exercise-source');
   await listen.click(); await expect(listen).toBeDisabled();
   await page.evaluate(() => (window as App).setLangProfile('kk')); await expect(listen).toBeEnabled();
   await expect(page.locator('.asg-sentence')).toHaveText('Күз келді.');
@@ -72,7 +72,7 @@ for (const [width, height, theme] of [[320, 568, 'light'], [844, 390, 'dark'], [
       await expect(screen.locator('svg[role="img"]').first()).toBeVisible();
       await expect(screen).toHaveCSS('opacity', '1');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const back = screen.locator('.art-module-back'); await back.scrollIntoViewIfNeeded();
+      const back = screen.locator('.exercise-back'); await back.scrollIntoViewIfNeeded();
       expect(await back.evaluate(element => { const b = element.getBoundingClientRect(); return element.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })).toBe(true);
       await page.screenshot({ path: info.outputPath(`${id}-controls.png`), animations: 'disabled' });
       await screen.evaluate(element => {

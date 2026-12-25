@@ -347,7 +347,7 @@ html body:not(#sv-a):not(#sv-b) {
     & .exercise[data-kind] .exercise-answers:not([data-long]) { --height: clamp(52px, calc(56cqh / var(--phone-rows)), 110px); }
   }
 
-  /* ---------- praise and mistakes in the exercises that are not moved yet: a bottom bar, not a window ---------- */
+  /* ---------- shared praise and mistake notices (rewards/runtime.ts): a bottom bar, not a window ---------- */
   & dialog.notice-dialog { padding: 0; background: none; backdrop-filter: none; }
   & dialog.notice-dialog[open] { display: flex; align-items: flex-end; }
   & dialog.notice-dialog .modal-content {
@@ -362,7 +362,9 @@ html body:not(#sv-a):not(#sv-b) {
   & #errorModal .modal-content :is(h2, p) { color: var(--sv-berry); }
 
   /* The model is a background job; its label must not cover a task. */
-  &:has(.screen.active .exercise) .train-model-status:not([data-state="error"]) { display: none; }
+  &:has(.screen.active .exercise:not(.train-practice)) .train-model-status:not([data-state="error"]) { display: none; }
+  /* «Пойыз» listens through it: there the label stands under the bar, away from the buttons. */
+  &:has(.screen.active .train-practice) .train-model-status { top: calc(var(--exercise-bar, 80px) + 4px); bottom: auto; }
   /* These never listen through the model, so its failure is no news here either. */
   &:has(.screen.active:is(#g4Task3, #g0TynysByOneBreath, #g0TaskFrog, #g0TaskRepeatRhythm, [data-reading-mode])) .train-model-status { display: none; }
 }

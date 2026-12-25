@@ -47,6 +47,14 @@ describe('React articulation lessons', () => {
     expect(store.getSnapshot().listening).toBe(true); finish('error'); await pending;
     expect(store.getSnapshot()).toMatchObject({ listening: false, feedback: 'unavailable', solved: false });
   });
+  it('stops the recording on an answer and remembers a wrong choice until the next try', async () => {
+    const { store, player } = setup(); let finish!: (result: PlaybackResult) => void;
+    player.speak.mockImplementation(() => new Promise(resolve => { finish = resolve; })); store.start('g0QSoundAdventure');
+    const pending = store.listen(); player.stop.mockClear(); store.answer('К');
+    expect(player.stop).toHaveBeenCalled(); expect(store.getSnapshot()).toMatchObject({ listening: false, feedback: 'wrong', chosen: 'К' });
+    finish('error'); await pending; expect(store.getSnapshot().feedback).toBe('wrong');
+    void store.listen(); expect(store.getSnapshot()).toMatchObject({ feedback: '', chosen: null }); store.stop();
+  });
   it.each(['navigation', 'locale', 'learner', 'grade', 'reset', 'stop', 'dispose'] as const)('invalidates late narration after %s', async change => {
     const { store, player, identity, reward } = setup(); let finish!: (result: PlaybackResult) => void;
     player.speak.mockImplementation(() => new Promise(resolve => { finish = resolve; }));

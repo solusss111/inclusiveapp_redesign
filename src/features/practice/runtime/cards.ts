@@ -7,13 +7,12 @@ import type { ScreenNavigator } from '../navigation/screenNavigator';
 import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 
 /** Navigation and identity are shared across the React exercises. */
-export function installPracticeCards(navigator: ScreenNavigator, grades: GradeStore, stopContent: () => void, app = window as AudioWindow & { showReward?(): void; playError?(): void; playSuccess?(): void }) {
+export function installPracticeCards(navigator: ScreenNavigator, grades: GradeStore, stopContent: () => void, app = window as AudioWindow & { playError?(): void; playSuccess?(): void }) {
   const player = createCardPlayback(app, stopContent);
   const identity = () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null });
   const sentence = createSentenceStore(player, identity);
   const spatial = createSpatialStore(player, identity, result => {
-    if (result === 'complete') app.showReward?.();
-    else if (result === 'wrong') app.playError?.(); else app.playSuccess?.();
+    if (result === 'wrong') app.playError?.(); else app.playSuccess?.();
   });
   const releaseNavigation = navigator.register({
     name: 'react-cards',

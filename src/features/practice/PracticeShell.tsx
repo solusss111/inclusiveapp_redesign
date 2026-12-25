@@ -85,11 +85,11 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 <div id="g0DauyspTask1" className={"screen" + (active === "g0DauyspTask1" ? " active" : "")} data-i18n-managed="true">
 </div>
-<section id="g0ArticulationLessons" className={"screen art-module-screen" + (active === "g0ArticulationLessons" ? " active" : "")} aria-labelledby="artModuleTitle" data-react-owned="true" data-i18n-managed="true">
+<section id="g0ArticulationLessons" className={"screen" + (active === "g0ArticulationLessons" ? " active" : "")} aria-labelledby="artModuleTitle" data-react-owned="true" data-i18n-managed="true">
 </section>
-<section id="g0QSoundAdventure" className={"screen art-module-screen" + (active === "g0QSoundAdventure" ? " active" : "")} aria-labelledby="artGameTitle" data-react-owned="true" data-i18n-managed="true">
+<section id="g0QSoundAdventure" className={"screen" + (active === "g0QSoundAdventure" ? " active" : "")} aria-labelledby="artGameTitle" data-react-owned="true" data-i18n-managed="true">
 </section>
-<section id="g0AutumnStory" className={"screen art-module-screen" + (active === "g0AutumnStory" ? " active" : "")} aria-labelledby="artAutumnTitle" data-react-owned="true" data-i18n-managed="true">
+<section id="g0AutumnStory" className={"screen" + (active === "g0AutumnStory" ? " active" : "")} aria-labelledby="artAutumnTitle" data-react-owned="true" data-i18n-managed="true">
 </section>
 <section id="g0DShakJattugu" className={"screen" + (active === "g0DShakJattugu" ? " active" : "")} aria-labelledby="vowelPracticeTitle">
 </section>
@@ -108,10 +108,6 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 <div id="g0Task1" className={"screen" + (active === "g0Task1" ? " active" : "")}>
 </div>
 <div id="g0Task2" className={"screen" + (active === "g0Task2" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
-<div className="task-flex-container">
-<div data-train-root="">
-</div>
-</div>
 </div>
 <div id="g0TaskFrog" className={"screen" + (active === "g0TaskFrog" ? " active" : "")} data-frog-root="" data-react-owned="true" data-i18n-managed="true">
 </div>

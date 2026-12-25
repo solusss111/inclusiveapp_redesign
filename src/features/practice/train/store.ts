@@ -6,7 +6,7 @@ import type { SessionOptions, TrainMode, TrainProgress, TrainSession, Verdict } 
 export type TrainStatus = 'idle' | 'selected' | 'loading' | 'requesting' | 'listening' | 'checking' | 'arriving' | 'complete' | 'incorrect' | 'error' | 'stopped';
 export type TrainError = 'model' | 'denied' | 'timeout' | 'microphone';
 export interface TrainState extends CardIdentity {
-  active: boolean; letters: string[]; expanded: boolean; selected: string; mode: TrainMode;
+  active: boolean; letters: string[]; selected: string; mode: TrainMode;
   status: TrainStatus; progress: number; evidence: TrainProgress | null; result: Verdict | null; error: TrainError | null;
   preview: 'idle' | 'playing' | 'ended' | 'error';
 }
@@ -18,7 +18,7 @@ interface Dependencies {
   random?: () => number;
 }
 export function createTrainStore(deps: Dependencies) {
-  let state: TrainState = { ...deps.identity(), active: false, letters: [], expanded: false, selected: '', mode: 'long',
+  let state: TrainState = { ...deps.identity(), active: false, letters: [], selected: '', mode: 'long',
     status: 'idle', progress: 0, evidence: null, result: null, error: null, preview: 'idle' };
   let session: TrainSession | null = null, frame: number | null = null, generation = 0, previewVersion = 0, disposed = false, rewarded = false;
   const listeners = new Set<() => void>();
@@ -31,7 +31,7 @@ export function createTrainStore(deps: Dependencies) {
     if (state.preview === 'playing') deps.alphabet.stop();
   }
   function reset(active: boolean) {
-    cancel(); set({ ...deps.identity(), active, selected: '', expanded: false, letters: [], status: 'idle', progress: 0,
+    cancel(); set({ ...deps.identity(), active, selected: '', letters: active ? nextLetters([], deps.random) : [], status: 'idle', progress: 0,
       result: null, evidence: null, error: null, preview: 'idle' });
   }
   function stop() {
@@ -40,15 +40,16 @@ export function createTrainStore(deps: Dependencies) {
     cancel();
     if (interrupted) set({ status: state.selected ? 'stopped' : 'idle', progress: 0, evidence: null, result: null, error: null, preview: 'idle' });
   }
-  function expand() {
+  /** Deals eight letters again, first of all those not shown before. */
+  function newLetters() {
     if (!state.active || disposed || isBusy(state.status)) return;
-    cancel(); set({ expanded: true, letters: nextLetters(state.letters, deps.random), selected: '', status: 'idle',
+    cancel(); set({ letters: nextLetters(state.letters, deps.random), selected: '', status: 'idle',
       progress: 0, evidence: null, result: null, error: null, preview: 'idle' });
   }
   async function select(letter: string) {
     if (!state.active || disposed || isBusy(state.status) || !isVowel(letter)) return;
     cancel(); const token = generation, previewToken = previewVersion;
-    set({ selected: letter, expanded: false, status: 'selected', progress: 0, evidence: null, result: null, error: null, preview: 'playing' });
+    set({ selected: letter, status: 'selected', progress: 0, evidence: null, result: null, error: null, preview: 'playing' });
     try {
       const result = await deps.alphabet.letter(letter);
       if (current(token) && previewToken === previewVersion) set({ preview: result === 'ended' ? 'ended' : result === 'error' ? 'error' : 'idle' });
@@ -77,7 +78,7 @@ export function createTrainStore(deps: Dependencies) {
     if (!state.active || disposed || !state.selected || isBusy(state.status)) return;
     deps.prepareCapture(); // May call stop() through the application's microphone coordinator.
     cancel(); const token = generation; rewarded = false;
-    set({ status: 'loading', expanded: false, progress: 0, evidence: null, result: null, error: null, preview: 'idle' });
+    set({ status: 'loading', progress: 0, evidence: null, result: null, error: null, preview: 'idle' });
     try {
       session = deps.createSession({ letter: state.selected, mode: state.mode,
         onState(value) {
@@ -103,9 +104,8 @@ export function createTrainStore(deps: Dependencies) {
   return {
     getSnapshot: () => state,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    open() { if (!disposed) reset(true); }, close() { if (state.active) reset(false); }, stop, select, start, expand,
+    open() { if (!disposed) reset(true); }, close() { if (state.active) reset(false); }, stop, select, start, newLetters,
     contentStarted() { if (isBusy(state.status)) stop(); },
-    center() { if (state.expanded) set({ expanded: false }); else if (state.selected) void start(); else expand(); },
     setMode(mode: TrainMode) { if (!disposed && state.active && mode !== state.mode) { stop(); set({ mode, status: state.selected ? 'selected' : 'idle', progress: 0, result: null, evidence: null, error: null }); } },
     syncIdentity() {
       const next = deps.identity();

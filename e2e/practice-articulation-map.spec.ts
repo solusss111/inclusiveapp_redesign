@@ -1,4 +1,4 @@
-import { acceptPraise, expect, openEntry, test, type Page } from './fixtures';
+import { expect, openEntry, test, type Page } from './fixtures';
 
 // Exercise the browser media pipeline with Chromium's synthetic microphone.
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }, permissions: ['microphone'] });
@@ -70,7 +70,7 @@ for (const locale of ['kk', 'ru']) test(`React sound map preserves rings, keyboa
   await page.keyboard.press('Escape'); await expect(modal).toHaveCount(0); await expect(node(page, 2, 'Х')).toBeFocused();
   expect(await page.locator('.container').evaluate(element => element.closest('[inert]') !== null)).toBe(false);
   await page.locator('#articResetBtn').click(); await expect(page.locator('.artic-map-node[tabindex="0"]')).toHaveCount(0);
-  await page.locator('.artic-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/); await expect(screen.locator('svg')).toHaveCount(0);
+  await page.locator('.artic-bar .exercise-back').click(); await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/); await expect(screen.locator('svg')).toHaveCount(0);
   expect(await page.evaluate(() => ['initArticulationMap', 'closeArticulationModal', 'startMicrophoneCheck', 'playLessonAudio'].filter(name => name in window))).toEqual([]);
 });
 
@@ -85,14 +85,14 @@ test('the real letter sample plays locally, retries failures and stops on langua
   await expect.poll(() => page.evaluate(() => (window as App)._activeAudios.filter(audio => audio.src.includes('/sounds/letters/') && !audio.paused).length)).toBe(0);
   await page.locator('#articListen').click(); await navigate(page, 'grade2Menu'); await expect(page.locator('#articulationModal')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (window as App)._activeAudios.filter(audio => audio.src.includes('/sounds/letters/') && !audio.paused).length)).toBe(0);
-  await page.evaluate(() => (window as App).openArticulationMap('grade2Menu')); await page.locator('.artic-back').click();
+  await page.evaluate(() => (window as App).openArticulationMap('grade2Menu')); await page.locator('.artic-bar .exercise-back').click();
   await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
 });
 
 test('microphone permission errors close their context and can be retried', async ({ page }) => {
   await language(page, 'ru'); await openLesson(page); await probeMicrophone(page);
   await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError'); }; });
-  await page.locator('#articRecord').click(); await expect(page.locator('#aiFeedback')).toContainText('Разрешите доступ'); await released(page);
+  await page.locator('#articRecord').click(); await expect(page.locator('#aiFeedback')).toContainText('Разреши доступ'); await released(page);
   await page.locator('#articRecord').click(); await expect.poll(() => page.evaluate(() => (window as App).mapContexts.length)).toBe(2);
   await released(page); await expect(page.locator('#rewardModal')).toBeHidden(); await page.keyboard.press('Escape');
 });
@@ -146,7 +146,8 @@ test.describe('browser microphone', () => {
     await expect.poll(() => page.locator('.artic-level').evaluateAll(nodes => nodes.some(node => Number((node as HTMLElement).style.transform.match(/[\d.]+/)?.[0]) > .05))).toBe(true);
     await page.locator('#articRecord').click(); await released(page);
     await expect(page.locator('#aiFeedback')).toContainText('Звук похож на образец');
-    await acceptPraise(page); await language(page, 'kk'); await expect(page.locator('#rewardModal')).toBeHidden();
+    await expect(page.locator('#aiFeedback')).toHaveAttribute('data-tone', 'correct'); await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await language(page, 'kk'); await expect(page.locator('#rewardModal')).toBeHidden();
     await page.keyboard.press('Escape'); await openLesson(page); await expect(page.locator('#rewardModal')).toBeHidden();
   });
 });
@@ -174,7 +175,7 @@ test.describe('touch controls', () => {
     await page.setViewportSize({ width: 844, height: 390 }); await page.locator('#articRecord').scrollIntoViewIfNeeded();
     expect(await page.locator('.artic-lesson-close').evaluate(element => { const box = element.getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight; })).toBe(true);
     await page.screenshot({ path: info.outputPath('lesson-landscape.png'), animations: 'disabled' });
-    await page.locator('.artic-lesson-close').tap(); await page.locator('.artic-back').tap();
+    await page.locator('.artic-lesson-close').tap(); await page.locator('.artic-bar .exercise-back').tap();
     await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   });
 });

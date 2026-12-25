@@ -611,77 +611,6 @@ button.profile-action-row {
   margin-top: 5px;
 }
 
-/* ========== VOICE TASK (BUBBLE INTERFACE) ========== */
-.voice-bubble-container {
-  position: relative;
-  width: 500px;
-  height: 500px;
-  margin: 20px auto;
-  border-radius: 50%;
-}
-
-.voice-center-bubble {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  font-size: 22px;
-  font-weight: bold;
-  color: #fff;
-  /* White text for contrast */
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
-  z-index: 20;
-  box-shadow: 0 0 30px rgba(255, 154, 158, 0.6);
-  transition: all 0.4s ease;
-  border: 4px solid rgba(255, 255, 255, 0.4);
-}
-
-.voice-center-bubble:active {
-  transform: translate(-50%, -50%) scale(0.95);
-}
-
-.small-bubble {
-  position: absolute;
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 28px;
-  font-weight: bold;
-  color: #667eea;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
-  transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  opacity: 0;
-  z-index: 10;
-}
-
-/* Bubbles expansion is handled by JS setting left/top */
-.voice-bubble-container.expanded .small-bubble {
-  opacity: 1;
-}
-
-.small-bubble:hover {
-  transform: translate(-50%, -50%) scale(1.2);
-  background: #fff;
-  z-index: 15;
-}
-
 /* ========== GENERAL UI ELEMENTS ========== */
 .btn {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -827,8 +756,7 @@ button.profile-action-row {
 /* Responsive */
 @media (max-width: 768px) {
   /* Make main container vertical list */
-  .radial-menu-container,
-  .voice-bubble-container {
+  .radial-menu-container {
     width: 100% !important;
     height: auto !important;
     display: flex;
@@ -840,8 +768,7 @@ button.profile-action-row {
     gap: 24px;
   }
 
-  .radial-center-btn,
-  .voice-center-bubble {
+  .radial-center-btn {
     position: relative !important;
     transform: none !important;
     top: auto !important;
@@ -854,8 +781,7 @@ button.profile-action-row {
   }
 
   /* Hide items when inactive so they don't take up layout space */
-  .radial-menu-container:not(.active) .radial-item,
-  .voice-bubble-container:not(.expanded) .small-bubble {
+  .radial-menu-container:not(.active) .radial-item {
     display: none !important;
   }
 
@@ -914,21 +840,6 @@ button.profile-action-row {
     margin-top: 4px !important;
     text-shadow: none !important;
     font-weight: 500;
-  }
-
-  .small-bubble {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    transform: none !important;
-    width: 80px !important;
-    height: 80px !important;
-    font-size: 28px !important;
-  }
-
-  .voice-bubble-container.expanded .small-bubble {
-    display: flex !important;
-    transform: none !important;
   }
 
   /* Ensure the screen can actually scroll */
@@ -1024,8 +935,7 @@ button.profile-action-row {
   }
 
   /* Main container logic - Let it wrap! */
-  .radial-menu-container,
-  .voice-bubble-container {
+  .radial-menu-container {
     width: 100% !important;
     height: auto !important;
     display: flex;
@@ -1039,8 +949,7 @@ button.profile-action-row {
   }
 
   /* Center button takes full apparent width (via margin) to break lines */
-  .radial-center-btn,
-  .voice-center-bubble {
+  .radial-center-btn {
     position: relative !important;
     transform: none !important;
     top: auto !important;
@@ -1053,8 +962,7 @@ button.profile-action-row {
     margin: 0 calc(50% - 70px) 24px calc(50% - 70px) !important; /* Force line break in flex-row */
   }
 
-  .radial-menu-container:not(.active) .radial-item,
-  .voice-bubble-container:not(.expanded) .small-bubble {
+  .radial-menu-container:not(.active) .radial-item {
     display: none !important;
   }
 
@@ -1125,21 +1033,6 @@ button.profile-action-row {
     font-weight: 500;
     text-align: center;
     line-height: 1.1;
-  }
-
-  .small-bubble {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    transform: none !important;
-    width: 80px !important;
-    height: 80px !important;
-    font-size: 28px !important;
-  }
-
-  .voice-bubble-container.expanded .small-bubble {
-    display: flex !important;
-    transform: none !important;
   }
 
   .screen {
@@ -1510,7 +1403,6 @@ body.show-header .header {
 .image-card,
 .radial-menu-container,
 .letter-circle-container,
-.voice-center-bubble,
 .center-circle,
 .radial-item,
 .option-circle {
@@ -1520,7 +1412,6 @@ body.show-header .header {
 
 .radial-item,
 .option-circle,
-.voice-center-bubble,
 .center-circle,
 .verb-picto-card {
   will-change: transform;
@@ -1646,8 +1537,7 @@ body.show-header .header {
     line-height: 1.35 !important;
   }
 
-  .radial-menu-container,
-  .voice-bubble-container {
+  .radial-menu-container {
     width: 100% !important;
     max-width: 430px;
     height: auto !important;
@@ -1661,8 +1551,7 @@ body.show-header .header {
     justify-content: center !important;
   }
 
-  .radial-center-btn,
-  .voice-center-bubble {
+  .radial-center-btn {
     position: relative !important;
     inset: auto !important;
     transform: none !important;

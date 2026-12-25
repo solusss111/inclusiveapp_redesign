@@ -43,7 +43,7 @@ async function expectRealAudio(page: Page, listenSelector: string, file: string)
 test('all three Қ words play bundled audio with TTS API unavailable', async ({ page }) => {
   const apiCalls = await prepare(page, 'kk', 'g0QSoundAdventure');
   for (const file of ['q-wolf-kk.mp3', 'q-rabbit-kk.mp3', 'q-tortoise-kk.mp3']) {
-    await expectRealAudio(page, '#artQGame [data-action="listen"]', file);
+    await expectRealAudio(page, '#artQGame .exercise-source', file);
     await page.locator('#artQGame [data-letter="Қ"]').click();
     await acceptPraise(page);
   }
@@ -54,7 +54,7 @@ for (const locale of ['kk', 'ru'] as const) {
   test(`all autumn ${locale} sentences play bundled audio with TTS API unavailable`, async ({ page }) => {
     const apiCalls = await prepare(page, locale, 'g0AutumnStory');
     for (const [key, choice] of [['arrived', 'autumn'], ['cold', 'cold'], ['leaves', 'leaves']]) {
-      await expectRealAudio(page, '#artAutumnGame [data-action="listen"]', `autumn-${key}-${locale}.mp3`);
+      await expectRealAudio(page, '#artAutumnGame .exercise-source', `autumn-${key}-${locale}.mp3`);
       await page.locator(`#artAutumnGame [data-choice="${choice}"]`).click();
       await acceptPraise(page);
     }
@@ -64,8 +64,8 @@ for (const locale of ['kk', 'ru'] as const) {
 
 test('leaving an exercise stops real narration', async ({ page }) => {
   await prepare(page, 'kk', 'g0AutumnStory');
-  await page.locator('#artAutumnGame [data-action="listen"]').click();
+  await page.locator('#artAutumnGame .exercise-source').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __lessonMedia: HTMLAudioElement[] }).__lessonMedia.at(-1)?.paused)).toBe(false);
-  await page.locator('#g0AutumnStory .art-module-back').click();
+  await page.locator('#g0AutumnStory .exercise-back').click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __lessonMedia: HTMLAudioElement[] }).__lessonMedia.at(-1)?.paused)).toBe(true);
 });

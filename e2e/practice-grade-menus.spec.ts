@@ -72,6 +72,6 @@ test('addresses of the former menus open the one menu, and a class address selec
 test('a task shared by several classes returns to the class it was opened from', async ({ page }) => {
   await openClass(page, 2); await openModule(page, 'spatial');
   await (await findEntry(page, 'grade0SpatialMatrixScreen')).click();
-  await page.locator('#grade0SpatialMatrixScreen .card-exercise-back').click();
+  await page.locator('#grade0SpatialMatrixScreen .exercise-back').click();
   await expect(page.locator('[data-grade="2"]')).toHaveAttribute('aria-pressed', 'true');
 });

@@ -8,11 +8,11 @@ import { getPracticeLocale, subscribeToPracticeLocale } from './bridge';
 import type { AlphabetAudio } from './reading';
 
 export function installTrainPractice(navigator: ScreenNavigator, grades: GradeStore, model: PhonemeModel, alphabet: AlphabetAudio,
-  prepareCapture: () => void, app = window as AudioWindow & { showReward?(): void }) {
+  prepareCapture: () => void, app = window as AudioWindow & { playSuccess?(): void }) {
   const store = createTrainStore({
     identity: () => ({ locale: getPracticeLocale(), grade: grades.getSnapshot().current, learner: null }),
     createSession: options => createTrainSession(options, model, app), alphabet, prepareCapture,
-    reward: () => app.showReward?.(), animation: { request: app.requestAnimationFrame.bind(app), cancel: app.cancelAnimationFrame.bind(app),
+    reward: () => app.playSuccess?.(), animation: { request: app.requestAnimationFrame.bind(app), cancel: app.cancelAnimationFrame.bind(app),
       reducedMotion: () => app.matchMedia('(prefers-reduced-motion: reduce)').matches },
   });
   const previous = app.stopVoiceGame, previousCapture = app.stopTrainCapture;

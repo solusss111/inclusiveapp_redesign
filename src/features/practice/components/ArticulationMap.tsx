@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useSyncExternalStore, type KeyboardEvent } fro
 import { createPortal } from 'react-dom';
 import { firstToSecond, firstToThird, mouthPosition, point, radii, rings, secondToThird, visibleLetters, type Ring } from '../articulation/content';
 import type { ArticulationSnapshot, ArticulationStore } from '../articulation/store';
+import { ExerciseBar, ExerciseFoot, ExerciseHead, ExerciseMain } from '../exercise/ExerciseFrame';
 import { useNavigator } from '../navigation/navigationContext';
 import '../articulation/map.css';
 
@@ -24,21 +25,21 @@ function LessonModal({ store, state }: { store: ArticulationStore; state: Articu
     };
   }, []);
   const message = {
-    idle: t('Үлгіні тыңдап, дыбысты қайталаңыз.', 'Послушайте образец и повторите звук.'),
+    idle: t('Үлгіні тыңда да, дыбысты қайтала.', 'Послушай образец и повтори звук.'),
     playing: t('Үлгі ойнатылып жатыр…', 'Звучит образец…'),
     starting: t('Микрофон қосылуда…', 'Подключаем микрофон…'),
-    recording: t(`«${state.lesson}» дыбысын айтыңыз.`, `Произнесите «${state.lesson}».`),
-    audioError: t('Дыбыс жүктелмеді. Қайта тыңдап көріңіз.', 'Не удалось загрузить звук. Попробуйте ещё раз.'),
-    denied: t('Микрофонға рұқсат беріп, қайта көріңіз.', 'Разрешите доступ к микрофону и попробуйте ещё раз.'),
-    unavailable: t('Микрофон қолжетімсіз. Қосылымды тексеріп, қайта көріңіз.', 'Микрофон недоступен. Проверьте подключение и повторите.'),
+    recording: t(`«${state.lesson}» дыбысын айт.`, `Произнеси «${state.lesson}».`),
+    audioError: t('Дыбыс жүктелмеді. Қайта тыңдап көр.', 'Не удалось загрузить звук. Попробуй ещё раз.'),
+    denied: t('Микрофонға рұқсат беріп, қайта көр.', 'Разреши доступ к микрофону и попробуй ещё раз.'),
+    unavailable: t('Микрофон қолжетімсіз. Қосылымды тексеріп, қайта көр.', 'Микрофон недоступен. Проверь подключение и повтори.'),
     unsupported: t('Бұл браузерде микрофон қолжетімсіз.', 'Микрофон недоступен в этом браузере.'),
     interrupted: t('Жаттығу тоқтатылды. Қайта бастауға болады.', 'Тренировка остановлена. Можно начать снова.'),
     done: state.result ? {
-      silent: t('Дыбыс естілмеді. Тағы қайталаңыз.', 'Звук не слышен. Попробуйте ещё раз.'),
-      quiet: t('Сәл қаттырақ айтып көріңіз.', 'Попробуйте произнести немного громче.'),
-      heard: t('Дыбыс естілді! Педагогпен бірге тексеріңіз.', 'Звук слышен! Проверьте произношение вместе с педагогом.'),
-      matched: t('Дыбыс үлгіге ұқсайды. Педагогпен бірге тексеріңіз.', 'Звук похож на образец. Проверьте вместе с педагогом.'),
-      retry: t('Үлгіні қайта тыңдап, қайталаңыз.', 'Послушайте образец ещё раз и повторите.'),
+      silent: t('Дыбыс естілмеді. Тағы қайтала.', 'Звук не слышен. Попробуй ещё раз.'),
+      quiet: t('Сәл қаттырақ айтып көр.', 'Попробуй произнести немного громче.'),
+      heard: t('Дыбыс естілді! Педагогпен бірге тексер.', 'Звук слышен! Проверь его вместе с педагогом.'),
+      matched: t('Дыбыс үлгіге ұқсайды. Педагогпен бірге тексер.', 'Звук похож на образец. Проверь его вместе с педагогом.'),
+      retry: t('Үлгіні қайта тыңдап, қайтала.', 'Послушай образец ещё раз и повтори.'),
     }[state.result.kind] : '',
   }[state.phase];
   return <div ref={dialog} id="articulationModal" className="active" role="dialog" aria-modal="true" aria-labelledby="articLessonTitle"
@@ -56,17 +57,19 @@ function LessonModal({ store, state }: { store: ArticulationStore; state: Articu
       <button ref={close} type="button" className="artic-lesson-close" aria-label={t('Жабу', 'Закрыть')} onClick={store.closeLesson}>×</button>
       <h2 id="articLessonTitle">{t('Дыбысты қайталаймыз', 'Повторяем звук')}</h2>
       <div className="lesson-preview">
-        <div id="lessonMouth" role="img" aria-label={t('Ауыздың қалпы', 'Положение рта')} data-mouth-index={mouth.index} style={{ backgroundPosition: mouth.position }} />
-        <div className="lesson-preview-main"><div id="lessonLetter">{state.lesson}</div><p id="lessonDesc">{t('Тыңдаңыз, бірге қайталаңыз.', 'Послушайте, повторите вместе.')}</p></div>
+        <div id="lessonMouth" className="artic-mouth" role="img" aria-label={t('Ауыздың қалпы', 'Положение рта')} data-mouth-index={mouth.index} style={{ backgroundPosition: mouth.position }} />
+        <div className="lesson-preview-main"><div id="lessonLetter">{state.lesson}</div><p id="lessonDesc">{t('Тыңда, бірге қайталайық.', 'Послушай, повторим вместе.')}</p></div>
       </div>
-      <button type="button" id="articListen" className="btn btn-secondary" onClick={() => { if (state.phase === 'playing') store.cancelWork(); else void store.play(); }}>
-        {state.phase === 'playing' ? t('⏹ Тоқтату', '⏹ Остановить') : t('🔊 Үлгіні тыңдау', '🔊 Послушать образец')}
-      </button>
       <div id="aiVisualizer" className="sound-visualizer" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span key={index} className="artic-level" style={{ transform: `scaleY(${Math.max(.05, state.levels[index] ?? .05)})` }} />)}</div>
-      <button type="button" id="articRecord" className={`btn btn-primary${state.phase === 'recording' ? ' btn-danger' : ''}`} onClick={() => { void store.record(); }}>
-        {state.phase === 'recording' ? t('⏹ Аяқтау', '⏹ Завершить') : state.phase === 'starting' ? t('Бас тарту', 'Отмена') : t('🎤 Айтып көр!', '🎤 Попробуй произнести!')}
-      </button>
-      <p id="aiFeedback" role="status" className={state.result?.success ? 'artic-feedback-success' : ''}>{message}</p>
+      <p id="aiFeedback" role="status" data-tone={state.phase === 'done' ? state.result?.success ? 'correct' : 'wrong' : undefined}>{message}</p>
+      <div className="lesson-actions">
+        <button type="button" id="articListen" className="btn btn-secondary" onClick={() => { if (state.phase === 'playing') store.cancelWork(); else void store.play(); }}>
+          {state.phase === 'playing' ? t('Тоқтату', 'Остановить') : t('Үлгіні тыңдау', 'Послушать образец')}
+        </button>
+        <button type="button" id="articRecord" className="btn exercise-next" data-recording={state.phase === 'recording' || undefined} onClick={() => { void store.record(); }}>
+          {state.phase === 'recording' ? t('Аяқтау', 'Завершить') : state.phase === 'starting' ? t('Бас тарту', 'Отмена') : t('Айтып көр', 'Попробуй произнести')}
+        </button>
+      </div>
     </div>
   </div>;
 }
@@ -81,12 +84,18 @@ function MapScreen({ store, state }: { store: ArticulationStore; state: Articula
   }
   const choose = (ring: Ring, letter: string) => store.select(ring, letter);
   const title = t('Дыбыс картасы', 'Карта звуков');
-  return <div className="artic-map-exercise" data-react-owned="true" data-i18n-managed="true" data-card-audio="true">
-    <header className="artic-map-heading"><h2>🗣️ {title}</h2><p>{t('Бірінші басқанда — тыңдаймыз, екінші басқанда — жаттығамыз.', 'Первое нажатие — слушаем, второе — тренируемся.')}</p>
-      <button type="button" id="articResetBtn" className="artic-reset-btn" hidden={!state.open} onClick={store.collapse}>{t('↺ Жабу', '↺ Свернуть')}</button>
-    </header>
-    <div className="articulation-circle-wrap">
-      <svg id="articulationCircle" viewBox="0 0 920 920" aria-label={title}>
+  // The letter that was pressed last: a second press on it, or the button below, opens its lesson.
+  const pending = state.pending?.split(':'), last = state.third ?? state.second ?? state.first;
+  return <section className="exercise artic-map-exercise" data-react-owned="true" data-i18n-managed="true" data-card-audio="true" aria-labelledby="articMapTitle" lang={state.locale}>
+    <ExerciseBar className="artic-bar" back={t('Артқа', 'Назад')} onBack={() => navigator.navigate(state.returnTo)} destination={state.returnTo} />
+    <ExerciseMain fitKey={[state.locale, state.open, last].join()}>
+      <div className="exercise-lead">
+        <ExerciseHead id="articMapTitle" locale={state.locale} title={title} sub={t('Әріпті бас та, дыбысын тыңда.', 'Нажми на букву и послушай звук.')} />
+        {last && <div className="exercise-card artic-picked" aria-hidden="true"><div className="artic-mouth" style={{ backgroundPosition: mouthPosition(last).position }} /><b lang="kk">{last}</b></div>}
+        <p id="articPlaybackStatus" className="learning-feedback" role="status" data-tone={!state.lesson && state.phase === 'audioError' ? 'error' : undefined}>{state.lesson ? '' : state.phase === 'playing' ? t(`Тыңдаймыз: ${state.sample}`, `Слушаем: ${state.sample}`) : state.phase === 'audioError' ? t('Дыбыс жүктелмеді. Қайта көр.', 'Звук не загрузился. Попробуй ещё раз.') : ''}</p>
+      </div>
+      <div className="exercise-choices">
+      <svg id="articulationCircle" viewBox="46 56 828 828" aria-label={title}>
         {ringNumbers.filter(ring => visible[ring].length > 0).map(ring => <circle key={ring} cx="460" cy="470" r={radii[ring]} className="artic-map-ring" />)}
         {connections.map(([fromRing, from, toRing, to]) => <line key={`${fromRing}:${from}:${toRing}:${to}`} x1={point(fromRing, from).x} y1={point(fromRing, from).y} x2={point(toRing, to).x} y2={point(toRing, to).y} className="artic-map-connection" />)}
         {ringNumbers.flatMap(ring => rings[ring].map(letter => {
@@ -95,8 +104,8 @@ function MapScreen({ store, state }: { store: ArticulationStore; state: Articula
             aria-hidden={!shown} aria-pressed={selected[ring] === letter}
             className={`artic-map-node ring-${ring}${shown ? ' is-visible' : ''}${selected[ring] === letter ? ' is-active' : ''}`}
             onClick={() => choose(ring, letter)} onKeyDown={event => activate(event, () => choose(ring, letter))}>
-            <circle cx={p.x} cy={p.y} r="26" fill="transparent" />
-            <circle cx={p.x} cy={p.y} r={24 - ring * 2} className="artic-map-node-circle" />
+            <circle cx={p.x} cy={p.y} r="36" fill="transparent" />
+            <circle cx={p.x} cy={p.y} r="32" className="artic-map-node-circle" />
             <text x={p.x} y={p.y + .5} className="artic-map-node-text">{letter}</text>
           </g>;
         }))}
@@ -106,17 +115,20 @@ function MapScreen({ store, state }: { store: ArticulationStore; state: Articula
           <text x="460" y="522" className="artic-center-subtitle">{t('ТАҢДАУ', 'ВЫБРАТЬ')}</text>
         </g>
       </svg>
-    </div>
-    <div className="artic-mobile-map">
-      <button type="button" className="artic-mobile-center" aria-expanded={state.open} onClick={store.center}>{title}</button>
-      {ringNumbers.filter(ring => visible[ring].length).map(ring => <section key={ring} className="artic-mobile-ring" aria-label={t(`${ring}-шеңбер`, `${ring}-й круг`)}>
-        <h3>{t(`${ring}-шеңбер`, `${ring}-й круг`)}</h3><div>{visible[ring].map(letter => <button type="button" key={letter} data-artic-ring={ring} data-artic-letter={letter}
-          aria-pressed={selected[ring] === letter} className={selected[ring] === letter ? 'is-active' : ''} onClick={() => choose(ring, letter)}>{letter}</button>)}</div>
-      </section>)}
-    </div>
-    <p id="articPlaybackStatus" role="status">{state.lesson ? '' : state.phase === 'playing' ? t(`Тыңдаймыз: ${state.sample}`, `Слушаем: ${state.sample}`) : state.phase === 'audioError' ? t('Дыбыс жүктелмеді. Қайта көріңіз.', 'Звук не загрузился. Попробуйте ещё раз.') : ''}</p>
-    <button type="button" className="btn btn-secondary artic-back" onClick={() => navigator.navigate(state.returnTo)}>{t('⬅️ Артқа', '⬅️ Назад')}</button>
-  </div>;
+        <div className="artic-mobile-map">
+          {!state.open && <button type="button" className="artic-mobile-center" aria-expanded={state.open} onClick={store.center}>{t('Әріптерді аш', 'Открыть буквы')}</button>}
+          {ringNumbers.filter(ring => visible[ring].length).map(ring => <section key={ring} className="artic-mobile-ring" aria-label={t(`${ring}-шеңбер`, `${ring}-й круг`)}>
+            <h3>{t(`${ring}-шеңбер`, `${ring}-й круг`)}</h3><div>{visible[ring].map(letter => <button type="button" key={letter} data-artic-ring={ring} data-artic-letter={letter}
+              aria-pressed={selected[ring] === letter} className={selected[ring] === letter ? 'is-active' : ''} onClick={() => choose(ring, letter)}>{letter}</button>)}</div>
+          </section>)}
+        </div>
+      </div>
+    </ExerciseMain>
+    <ExerciseFoot locale={state.locale} tip={pending ? t('Енді осы дыбысты өзің айтып көр.', 'Теперь произнеси этот звук сам.') : t('Әр әріптің өз дыбысы бар.', 'У каждой буквы свой звук.')}>
+      <button type="button" id="articResetBtn" className="btn btn-secondary" hidden={!state.open} onClick={store.collapse}>{t('Жабу', 'Свернуть')}</button>
+      {pending && <button type="button" id="articPractise" className="btn exercise-next" onClick={() => choose(Number(pending[0]) as Ring, pending[1])}>{t('Айтып көру', 'Произнести')}</button>}
+    </ExerciseFoot>
+  </section>;
 }
 export function ArticulationMap({ store }: { store: ArticulationStore }) {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);

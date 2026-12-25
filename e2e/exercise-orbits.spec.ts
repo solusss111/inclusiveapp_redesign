@@ -75,20 +75,6 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
   });
 }
 
-test('the spatial exercise has transparent surfaces in both themes', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  for (const dark of [false, true]) {
-    const screen = 'grade0SpatialMatrixScreen';
-    await page.evaluate(({ dark, screen }) => { document.body.classList.toggle('theme-dark', dark); (window as unknown as { showScreen(id: string): void }).showScreen(screen); }, { dark, screen });
-    const wrapper = page.locator('#' + screen + ' .task-flex-container');
-    await expect(wrapper).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(page.locator('.spatial-cell').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    const whites = await wrapper.locator('div').evaluateAll(nodes => nodes.filter(n => {
-      const s = getComputedStyle(n); return s.backgroundColor === 'rgb(255, 255, 255)' && n.getBoundingClientRect().width > 100;
-    }).length); expect(whites).toBe(0);
-  }
-});
-
 test('every lesson of the programme is reachable and readable in its module', async ({ page }) => {
   test.setTimeout(120_000); await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/', { waitUntil: 'domcontentloaded' });

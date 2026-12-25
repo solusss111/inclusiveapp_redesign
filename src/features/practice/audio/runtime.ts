@@ -6,7 +6,7 @@ import type { ScreenNavigator } from '../navigation/screenNavigator';
 
 const voiceoverSelector = 'button, [role="button"]';
 const interactive = 'button, a[href], summary, input:not([type="hidden"]), select, [role="button"], [role="tab"], .sb-card, .verb-drop-slot';
-const voiceoverSkip = '[data-no-ru-voiceover], .profile-lang-btn, .theme-toggle, .center-circle, #voiceCenterBtn, [data-reading-audio], [data-card-audio], .voice-btn, .verb-picto-card, .spatial-audio-trigger, .rhythm-practice';
+const voiceoverSkip = '[data-no-ru-voiceover], .profile-lang-btn, .theme-toggle, .center-circle, [data-reading-audio], [data-card-audio], .voice-btn, .verb-picto-card, .spatial-audio-trigger, .rhythm-practice';
 function attempt(action: () => unknown) { try { action(); } catch { /* One source failure must not prevent other audio from stopping. */ } }
 
 export function installPracticeAudio(app: AudioWindow, root: Document, navigator: ScreenNavigator, stopInputs: () => void) {

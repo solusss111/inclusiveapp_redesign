@@ -3,7 +3,8 @@ import catalog from '../src/features/practice/choiceExercises/catalog.json' with
 
 const screens = [...Object.keys(catalog), 'g0Task1', 'g2Task5', 'g3Task2', 'g4Task2', 'g3SingerVoices',
   'g0TaskDybysAzhyratu', 'g0SentenceEkpin', 'g2MathMisaldary', 'g2Punctuation', 'speechPyramids',
-  'g0DShakJattugu', 'g0DShakTapsyrma', 'sentenceBuilderScreen', 'g2VerbModule', 'g0DauyspTask1', 'voicePresenceScreen', 'g0TynysByOneBreath', 'g4Task3', 'g0TaskFrog', 'g0TaskRepeatRhythm'];
+  'g0DShakJattugu', 'g0DShakTapsyrma', 'sentenceBuilderScreen', 'g2VerbModule', 'g0DauyspTask1', 'voicePresenceScreen', 'g0TynysByOneBreath', 'g4Task3', 'g0TaskFrog', 'g0TaskRepeatRhythm',
+  'grade0SpatialMatrixScreen', 'g0ArticulationMap', 'g0ArticulationLessons', 'g0QSoundAdventure', 'g0AutumnStory', 'g0Task2'];
 
 type Step = { prompt?: string; display?: string; options?: { label: string }[]; orderItems?: { label: string }[]; groups?: string[]; promptImage?: unknown };
 type FitApp = Window & {

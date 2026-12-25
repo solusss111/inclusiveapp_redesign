@@ -28,10 +28,10 @@ function setup() {
 
 describe('React train exercise state', () => {
   it('chooses eight supported letters, previews selection and starts with the selected duration', async () => {
-    const h = setup(); h.store.open(); h.store.center();
+    const h = setup(); h.store.open();
     expect(h.store.getSnapshot().letters).toHaveLength(8); expect(new Set(h.store.getSnapshot().letters).size).toBe(8);
     await h.store.select('Ә'); expect(h.alphabet.letter).toHaveBeenCalledWith('Ә');
-    expect(h.store.getSnapshot()).toMatchObject({ expanded: false, selected: 'Ә', preview: 'ended' });
+    expect(h.store.getSnapshot()).toMatchObject({ selected: 'Ә', preview: 'ended' });
     h.store.setMode('short'); await h.store.start();
     expect(h.prepareCapture).toHaveBeenCalledOnce(); expect(h.callbacks[0]).toMatchObject({ letter: 'Ә', mode: 'short' });
     await h.store.start(); expect(h.sessions).toHaveLength(1);
@@ -96,7 +96,7 @@ describe('React train exercise state', () => {
   it('stops the current session before changing letters and ignores prior callbacks during retry', async () => {
     const h = setup(); await h.begin(); h.callbacks[0].onState?.('incorrect'); await h.store.start(); h.complete(0);
     expect(h.store.getSnapshot().status).toBe('loading'); expect(h.reward).not.toHaveBeenCalled();
-    h.store.stop(); h.store.expand(); expect(h.store.getSnapshot()).toMatchObject({ selected: '', expanded: true });
+    h.store.stop(); h.store.newLetters(); expect(h.store.getSnapshot()).toMatchObject({ selected: '', status: 'idle' }); expect(h.store.getSnapshot().letters).toHaveLength(8);
   });
   it('does not interrupt a session for a profile update with unchanged identity', async () => {
     const h = setup(); await h.begin(); h.change({}); expect(h.sessions[0].dispose).not.toHaveBeenCalled();

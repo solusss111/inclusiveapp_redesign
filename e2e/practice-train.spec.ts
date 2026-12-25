@@ -16,7 +16,7 @@ test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-
 test.describe.configure({ timeout: 90_000 });
 
 type TrainApp = Window & typeof globalThis & {
-  showScreen(id: string): void; stopAllAppAudio(): void; showReward(): void;
+  showScreen(id: string): void; stopAllAppAudio(): void; playSuccess(): void;
   CorexGrades: { selectJunior(grade: number): void }; trainTracks: MediaStreamTrack[]; trainContexts: AudioContext[];
   trainRewards: number; releaseTrainPermission(): void;
 };
@@ -46,17 +46,17 @@ async function open(page: Page, locale = 'ru', theme = 'light', permission: 'nor
       else { self.requestId = data.id; if (!self.hold) self.postMessage({id:data.id,segments:[{phone:self.phone,confidence:.99},{phone:self.phone,confidence:.99},{phone:self.phone,confidence:.99}]}); }
     };` }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.evaluate(() => { const app = window as TrainApp; app.showReward = () => { app.trainRewards++; }; app.showScreen('g0Task2'); });
+  await page.evaluate(() => { const app = window as TrainApp; app.playSuccess = () => { app.trainRewards++; }; app.showScreen('g0Task2'); });
   const screen = page.locator('#g0Task2'); await expect(screen).toHaveClass(/active/);
   await expect(screen.locator('.train-practice')).toHaveAttribute('data-react-owned', 'true');
   return { screen, errors };
 }
 async function select(page: Page, mode = 'short') {
   await page.locator('#phonemeMode').selectOption(mode);
-  await page.locator('#voiceCenterBtn').focus(); await page.keyboard.press('Enter');
-  const letters = page.locator('#voiceGameContainer .small-bubble'); await expect(letters).toHaveCount(8);
+  const letters = page.locator('#trainLetters button'); await expect(letters).toHaveCount(8);
   const letter = (await letters.first().textContent())!;
-  await letters.first().click(); await expect(page.locator('#voiceCenterBtn')).toContainText(letter);
+  await expect(page.locator('#trainVoiceStart')).toBeDisabled(); await letters.first().focus(); await page.keyboard.press('Enter');
+  await expect(letters.first()).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('#trainVoiceStart')).toBeEnabled();
   await expect.poll(() => page.workers().length).toBeGreaterThan(0);
   await page.workers()[0].evaluate(phone => { (self as unknown as StubWorker).phone = phone; }, phones[letter]);
   return letter;
@@ -71,15 +71,15 @@ async function stopped(page: Page) {
 test('native capture completes both modes only after recognition, retries and rewards once', async ({ page }) => {
   const { errors } = await open(page);
   for (const mode of ['short', 'long']) {
-    await select(page, mode); await page.locator('#voiceCenterBtn').click();
+    await select(page, mode); await page.locator('#trainVoiceStart').click();
     await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'listening');
     await expect(page.locator('#trainVoiceStop')).toBeFocused();
     await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'complete', { timeout: 25000 });
     await stopped(page);
     await expect(page.getByRole('progressbar', { name: 'Путь поезда' })).toHaveAttribute('aria-valuenow', '100');
-    await expect(page.locator('#trainVoiceRetry')).toBeFocused();
+    await expect(page.locator('#trainVoiceChoose')).toBeFocused(); await expect(page.locator('.train-practice')).toHaveAttribute('data-result', 'correct');
     expect(await page.evaluate(() => (window as TrainApp).trainRewards)).toBe(mode === 'short' ? 1 : 2);
-    if (mode === 'short') { await page.locator('#trainVoiceChoose').click(); await page.locator('#voiceCenterBtn').click(); }
+    if (mode === 'short') { await page.locator('#trainVoiceChoose').click(); }
   }
   expect(errors).toEqual([]);
 });
@@ -87,7 +87,7 @@ test('native capture completes both modes only after recognition, retries and re
 test('incorrect recognition permits retry and does not reward noise as the selected letter', async ({ page }) => {
   const { errors } = await open(page); await select(page);
   await page.workers()[0].evaluate(() => { (self as unknown as StubWorker).phone = '?'; });
-  await page.locator('#voiceCenterBtn').click();
+  await page.locator('#trainVoiceStart').click();
   await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'incorrect', { timeout: 20000 });
   await expect(page.locator('#voiceFeedback')).toContainText('не подтверждён'); expect(await page.evaluate(() => (window as TrainApp).trainRewards)).toBe(0);
   await stopped(page); await page.locator('#trainVoiceRetry').click(); await expect(page.locator('#trainVoiceStop')).toBeVisible();
@@ -97,8 +97,8 @@ test('incorrect recognition permits retry and does not reward noise as the selec
 test('leaving during inference ignores a late correct result and releases microphone', async ({ page }) => {
   const { errors } = await open(page); await select(page);
   await page.workers()[0].evaluate(() => { (self as unknown as StubWorker).hold = true; });
-  await page.locator('#voiceCenterBtn').click(); await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'checking', { timeout: 20000 });
-  await stopped(page); await page.locator('.train-back').click();
+  await page.locator('#trainVoiceStart').click(); await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'checking', { timeout: 20000 });
+  await stopped(page); await page.locator('.train-bar .exercise-back').click();
   await page.workers()[0].evaluate(() => { const w = self as unknown as StubWorker; w.postMessage({ id: w.requestId, segments: [{ phone: w.phone, confidence: 1 }] }); });
   await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
   expect(await page.evaluate(() => (window as TrainApp).trainRewards)).toBe(0); expect(errors).toEqual([]);
@@ -106,7 +106,7 @@ test('leaving during inference ignores a late correct result and releases microp
 
 for (const reason of ['language', 'grade', 'hidden', 'audio', 'content', 'navigation']) {
   test(`capture stops on ${reason}`, async ({ page }) => {
-    const { errors } = await open(page); await select(page); await page.locator('#voiceCenterBtn').click();
+    const { errors } = await open(page); await select(page); await page.locator('#trainVoiceStart').click();
     await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'listening');
     if (reason === 'language') await page.locator('#top-lang-btn-kk').click();
     else await page.evaluate(reason => {
@@ -122,15 +122,15 @@ for (const reason of ['language', 'grade', 'hidden', 'audio', 'content', 'naviga
 }
 
 test('microphone denial has a keyboard retry', async ({ page }) => {
-  const { errors } = await open(page, 'ru', 'light', 'denied'); await select(page); await page.locator('#voiceCenterBtn').click();
+  const { errors } = await open(page, 'ru', 'light', 'denied'); await select(page); await page.locator('#trainVoiceStart').click();
   await expect(page.locator('#voiceFeedback')).toContainText('Доступ к микрофону запрещён');
   await expect(page.locator('#trainVoiceRetry')).toBeFocused(); await page.keyboard.press('Enter'); await expect(page.locator('#voiceFeedback')).toContainText('Доступ к микрофону запрещён');
   expect(errors).toEqual([]);
 });
 
 test('permission can be cancelled before the browser returns a stream', async ({ page }) => {
-  const { errors } = await open(page, 'ru', 'light', 'delayed'); await select(page); await page.locator('#voiceCenterBtn').click();
-  await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'requesting'); await page.locator('.train-back').click();
+  const { errors } = await open(page, 'ru', 'light', 'delayed'); await select(page); await page.locator('#trainVoiceStart').click();
+  await expect(page.locator('.train-practice')).toHaveAttribute('data-status', 'requesting'); await page.locator('.train-bar .exercise-back').click();
   await page.evaluate(() => (window as TrainApp).releaseTrainPermission());
   await expect.poll(() => page.evaluate(() => (window as TrainApp).trainTracks.length)).toBe(1); await stopped(page);
   expect(errors).toEqual([]);
@@ -139,25 +139,18 @@ test('permission can be cancelled before the browser returns a stream', async ({
 for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
   for (const locale of ['kk', 'ru']) test(`train controls fit ${viewport.width}x${viewport.height} ${locale}`, async ({ page }, info) => {
     await page.setViewportSize(viewport); const { screen, errors } = await open(page, locale, locale === 'ru' ? 'dark' : 'light');
-    await page.locator('#voiceCenterBtn').click();
-    await expect(page.locator('#voiceGameContainer')).toHaveClass(/expanded/);
-    for (const letter of await screen.locator('.small-bubble').all()) { await expect(letter).toBeVisible(); }
+    const letters = screen.locator('#trainLetters button'); await expect(letters).toHaveCount(8);
+    for (const letter of await letters.all()) { await expect(letter).toBeInViewport({ ratio: 1 }); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.evaluate(() => scrollTo(0, 0));
     await expect.poll(() => screen.evaluate(node => node.getAnimations({ subtree: true }).some(animation => animation.playState === 'running' && animation.effect?.getTiming().iterations !== Infinity))).toBe(false);
-    expect(await page.locator('#voiceGameContainer').evaluate(menu => {
-      const boxes = Array.from(menu.querySelectorAll('button')).map(button => button.getBoundingClientRect());
-      // These hit targets are circles; the empty corners of their bounding boxes may overlap.
-      return boxes.some((a, index) => boxes.slice(index + 1).some(b =>
-        Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) < (a.width + b.width) / 2 - .5));
-    })).toBe(false);
     // The exercise itself is the alphabet of vowels, so it has no alphabet panel.
     await expect(screen.locator('.alippe-panel')).toHaveCount(0);
     await page.screenshot({ path: info.outputPath('train-menu.png') });
-    await page.locator('#voiceCenterBtn').click(); await select(page); await page.locator('#voiceCenterBtn').click();
+    await select(page); await page.locator('#trainVoiceStart').click();
     await expect(page.locator('#trainVoiceStop')).toBeVisible(); await page.locator('#trainVoiceStop').scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath('train-capture.png') });
-    await page.locator('#trainVoiceStop').click(); await stopped(page); await page.locator('.train-back').click();
+    await page.locator('#trainVoiceStop').click(); await stopped(page); await page.locator('.train-bar .exercise-back').click();
     await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/); expect(errors).toEqual([]);
   });
 }
