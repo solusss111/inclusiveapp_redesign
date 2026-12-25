@@ -1,4 +1,4 @@
-import { openEntry, expect, test, type Page } from './fixtures';
+import { openEntry, expect, test, type Locator, type Page } from './fixtures';
 
 type BreathApp = Window & typeof globalThis & {
   showScreen(screen: string): void;
@@ -28,6 +28,13 @@ async function open(page: Page, locale = 'ru', theme = 'light', standalone = fal
   return { screen, exercise, errors };
 }
 
+/** The teacher's settings open over the pyramid and close after a syllable is chosen. */
+const settings = (exercise: Locator) => exercise.locator('.exercise-tools summary').click();
+async function own(exercise: Locator, syllable: string) {
+  await settings(exercise); await exercise.locator('#breathOwn').fill(syllable); await exercise.locator('#breathOwn').press('Enter');
+  await expect(exercise.locator('#breathOwn')).toBeHidden(); await expect(exercise.locator('.breath-go')).toBeFocused();
+}
+
 test('reads all six rows manually with keyboard, keeps completion, and repeats without microphone or rewards', async ({ page }) => {
   const { exercise, errors } = await open(page); const advance = exercise.locator('.breath-go'), rows = exercise.locator('.breath-row');
   await expect(page.locator('#breathTitle')).toBeFocused(); await expect(rows).toHaveCount(6);
@@ -53,28 +60,29 @@ test('reads all six rows manually with keyboard, keeps completion, and repeats w
 test('keeps original presets, applies custom text safely, validates empty input, and resets on selection', async ({ page }) => {
   const { exercise, errors } = await open(page); const input = exercise.getByLabel('Свой слог'), chips = exercise.locator('.breath-chip');
   await expect(chips).toHaveText(['ТА', 'МА', 'ПА', 'КО', 'БА', 'КА', 'НА', 'ЗА', 'ЛА', 'РА']);
-  await chips.last().click(); await exercise.getByRole('button', { name: '➡️ Следующий слог', exact: true }).click();
+  await chips.last().click(); await settings(exercise); await exercise.getByRole('button', { name: 'Следующий слог', exact: true }).click();
   await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
-  await exercise.locator('.breath-go').click(); await input.fill('   '); await input.press('Enter');
+  await exercise.locator('.breath-go').click(); await settings(exercise); await input.fill('   '); await input.press('Enter');
   await expect(exercise.getByRole('alert')).toContainText('Введите слог'); await expect(input).toBeFocused();
   await expect(exercise).toHaveAttribute('data-step', '1');
+  await settings(exercise);
   for (const [draft, result] of [['құ', 'ҚҰ'], ['өң', 'ӨҢ'], ['үй', 'ҮЙ']]) {
-    await input.fill(draft); await input.press('Enter'); await expect(input).toHaveValue(result);
+    await own(exercise, draft); await expect(input).toHaveValue(result);
     await expect(chips.first()).toHaveText(result); await expect(exercise.locator('.breath-row').last()).toHaveText(result.repeat(6));
   }
   // Anything but letters is refused instead of being shown.
-  await input.fill('<b>'); await input.press('Enter'); await expect(exercise.getByRole('alert')).toContainText('Введите слог');
+  await settings(exercise); await input.fill('<b>'); await input.press('Enter'); await expect(exercise.getByRole('alert')).toContainText('Введите слог');
   await input.fill('үй'); await input.press('Enter');
   await expect(chips).toHaveCount(12); await expect(exercise.locator('.breath-row b')).toHaveCount(0);
   await expect(exercise).toHaveAttribute('data-step', '0');
-  await exercise.getByRole('button', { name: '🎲 Случайный', exact: true }).click();
+  await settings(exercise); await exercise.getByRole('button', { name: 'Случайный', exact: true }).click();
   expect(await chips.allTextContents()).toContain(await input.inputValue());
   await expect(exercise.locator('.breath-chip[aria-pressed="true"]')).toHaveCount(1); expect(errors).toEqual([]);
 });
 
 test('opens from the old address, returns to the menu, and reopens the saved syllable', async ({ page }) => {
   const { exercise, screen, errors } = await open(page, 'ru', 'light', true);
-  await exercise.getByLabel('Свой слог').fill('ҚҰ'); await exercise.getByLabel('Свой слог').press('Enter');
+  await own(exercise, 'ҚҰ');
   await exercise.locator('.breath-row').last().click(); await expect(exercise.locator('.flashed')).toHaveCount(1);
   await exercise.getByRole('button', { name: /Назад/ }).click(); await expect(exercise).toHaveCount(0);
   await expect(page.locator('#curriculumCatalog')).toHaveClass(/active/);
@@ -86,10 +94,10 @@ test('opens from the old address, returns to the menu, and reopens the saved syl
 });
 
 test('changes language without losing a custom syllable or the current row', async ({ page }) => {
-  const { exercise, errors } = await open(page); await exercise.getByLabel('Свой слог').fill('ҚҰ'); await exercise.getByLabel('Свой слог').press('Enter');
+  const { exercise, errors } = await open(page); await own(exercise, 'ҚҰ');
   await exercise.locator('.breath-go').click(); await exercise.locator('.breath-go').click();
-  await page.locator('#top-lang-btn-kk').click(); await expect(page.locator('#breathTitle')).toHaveText('🌬️ Бір тыныспен оқу');
-  await expect(exercise).toHaveAttribute('data-step', '2'); await expect(exercise.locator('.breath-toolbar [role="status"]')).toHaveText('2 / 6');
+  await page.locator('#top-lang-btn-kk').click(); await expect(page.locator('#breathTitle')).toHaveText('Бір тыныспен оқу');
+  await expect(exercise).toHaveAttribute('data-step', '2'); await expect(exercise.locator('.exercise-count')).toHaveText('2 / 6');
   await expect(exercise.getByLabel('Өз буыныңыз')).toHaveValue('ҚҰ'); await expect(exercise.locator('.breath-row').nth(1)).toHaveText('ҚҰҚҰ');
   await expect(exercise.locator('.breath-go')).toContainText('Келесі'); expect(errors).toEqual([]);
 });
@@ -110,9 +118,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
   test(`one-breath layout fits ${viewport.width}x${viewport.height} ${locale}`, async ({ page }, info) => {
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
     const { exercise, errors } = await open(page, locale, locale === 'ru' ? 'dark' : 'light');
-    await exercise.locator('input').fill('ҚҰҢ'); await exercise.locator('input').press('Enter');
+    await own(exercise, 'ҚҰҢ');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (const control of await exercise.locator('button:not(:disabled), input').all()) {
+    for (const place of ['task', 'settings']) {
+      if (place === 'settings') await settings(exercise);
+      const controls = place === 'task' ? exercise.locator('button:not(:disabled):visible') : exercise.locator('.breath-settings :is(button, input, select)');
+      for (const control of await controls.all()) {
       await control.scrollIntoViewIfNeeded();
       const target = await control.evaluate(node => {
         const box = node.getBoundingClientRect(), hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
@@ -120,7 +131,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
           available: box.width >= 44 && box.height >= 44 && (hit === node || node.contains(hit)) };
       });
       expect(target.available, JSON.stringify(target)).toBe(true);
+      }
     }
+    await settings(exercise);
     await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: info.outputPath('breath-ready.png') });
     await exercise.locator('.breath-go').click(); await expect(exercise).toHaveAttribute('data-step', '1');
     await page.screenshot({ path: info.outputPath('breath-reading.png') });

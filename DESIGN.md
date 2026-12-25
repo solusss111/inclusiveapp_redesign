@@ -203,6 +203,8 @@ In the menu, Nunito replaces Rubik for titles and controls; task names stay in A
 - **The alphabet opens as a sheet** (`exercise/AlphabetSheet.tsx`), beside the choice of a set. A letter opens as a card above it.
 - **A letter opens as one card everywhere** (`reading/letterCard.css`): over the menu and over a task, with arrows to the letters beside it.
 - **Reading («Буындап оқу», words, sentences) has no answers.** Examples and the child's own text are above, the text to read is in the card, the part that a row adds is highlighted. On phones the examples are one row that scrolls sideways.
+- **What only a teacher needs is in a sheet** («Баптау» in «Бір тыныспен оқу»: own syllable, number of rows). The child sees the syllables, the pyramid and one button.
+- **One button starts and stops a recording** («Мәтін оқу»). Afterwards the teacher's button becomes the main one, and it opens once the recording was heard to the end.
 - **Touch targets keep 44px** when a task is shrunk: divide the size by `var(--fit, 1)`, as the set buttons do.
 - Exercises that have not moved yet show the verdict as a coloured bar at the bottom edge (`PracticeNotices.tsx`).
 - A letter, syllable or number is the picture itself: no emoji beside it.

@@ -49,14 +49,14 @@ function ReadingScreen({ runtime, grades, snapshot }: { runtime: ReadingRuntime;
     <ExerciseMain fitKey={[input, rows.length, split.length, status, snapshot.progress, locale].join()}>
       <div className="exercise-lead">
         <ExerciseHead id={`tynsbyTitle${suffix}`} ref={heading} locale={locale} title={plainTitle(titles[mode][language])} sub={sub} />
-        <div className="reading-tools">
+        <div className="exercise-set">
           <AlphabetSheet locale={locale} audio={alphabet} />
-          <div id={`tynsbyPresets${suffix}`} className="learning-stages reading-presets" role="group" aria-label={text('Дайын үлгілер', 'Готовые примеры')}>{presets[mode][locale].map(value =>
+          <div id={`tynsbyPresets${suffix}`} className="learning-stages exercise-strip" role="group" aria-label={text('Дайын үлгілер', 'Готовые примеры')}>{presets[mode][locale].map(value =>
             <button type="button" key={value} aria-pressed={!empty && normalizeInput(mode, value, true) === input} onClick={() => store.preset(value)}>
               {mode === 'split' ? splitWord(value).join('-') : value}</button>)}</div>
         </div>
         <form id={`tynsbyInputRow${suffix}`} className="reading-form" onSubmit={event => { event.preventDefault(); store.generate(); }}>
-          <input id={`tynsbyInput${suffix}`} type="text" value={input} placeholder={placeholder} aria-label={placeholder} autoComplete="off"
+          <input id={`tynsbyInput${suffix}`} className="exercise-input" type="text" value={input} placeholder={placeholder} aria-label={placeholder} autoComplete="off"
             maxLength={syllables ? 2 : mode === 'words' ? 24 : mode === 'sentences' ? 64 : undefined} onChange={event => store.setInput(event.target.value)} />
           <button type="submit" id={`tynsbyBtn${suffix}`} className="btn btn-secondary">{mode === 'split' ? text('Буындарға бөлу', 'Разделить на слоги')
             : mode === 'sentences' ? text('Құрастыру', 'Составить') : text('Көрсету', 'Показать')}</button>

@@ -172,6 +172,20 @@ html body:not(#sv-a):not(#sv-b) {
   /* One row for the choice of a set and the tools beside it. */
   & .exercise .exercise-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
   & .exercise .exercise-row > * { display: contents; }
+  /* The choice of a set with a tool before it. On phones and low windows it is one row that scrolls sideways. */
+  & .exercise .exercise-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  & .exercise .exercise-set > :is(.exercise-tools, .exercise-strip.learning-stages) { display: contents; }
+  @media (max-width: 640px), (max-height: 560px) {
+    & .exercise .exercise-set { flex-wrap: nowrap; justify-content: flex-start; }
+    & .exercise .exercise-set > .exercise-tools:not(.exercise-strip) { display: block; flex: none; }
+    & .exercise .exercise-set > .exercise-strip.learning-stages { display: flex; flex: 1 1 0; flex-wrap: nowrap; justify-content: flex-start; min-width: 0; margin: -4px 0; padding: 4px 2px; overflow-x: auto; scrollbar-width: none; }
+    & .exercise .exercise-strip button { flex: none; padding-inline: 14px; }
+  }
+  & .exercise .exercise-input {
+    min-height: calc(48px / var(--fit, 1)); margin: 0; padding: 4px 16px; box-sizing: border-box; border: 1px solid var(--sv-line-strong); border-radius: 14px; box-shadow: none;
+    background: var(--sv-surface); color: var(--sv-ink); font: 700 1.25rem/1.3 var(--sv-font-text); text-align: left; text-transform: none;
+  }
+  & .exercise .exercise-input::placeholder { color: var(--sv-ink-soft); font-weight: 400; opacity: 1; }
   & .exercise .exercise-sheet p { margin: 0 0 10px; }
   & .exercise details details > summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
   & .exercise .learning-drawing canvas { width: auto; max-width: 100%; max-height: calc(100cqh - 200px); margin: 0 auto 10px; border: 1px solid var(--sv-line-strong); }
@@ -349,6 +363,8 @@ html body:not(#sv-a):not(#sv-b) {
 
   /* The model is a background job; its label must not cover a task. */
   &:has(.screen.active .exercise) .train-model-status:not([data-state="error"]) { display: none; }
+  /* These never listen through the model, so its failure is no news here either. */
+  &:has(.screen.active:is(#g4Task3, #g0TynysByOneBreath, [data-reading-mode])) .train-model-status { display: none; }
 }
 @keyframes exercise-rings {
   0%, 100% { box-shadow: 0 0 0 calc(var(--ring) * .7) var(--sv-wave-soft), 0 0 0 calc(var(--ring) * .7) var(--sv-ring); }

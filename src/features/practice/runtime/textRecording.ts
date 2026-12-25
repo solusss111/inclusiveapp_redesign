@@ -3,11 +3,11 @@ import type { ScreenNavigator } from '../navigation/screenNavigator';
 import type { GradeStore } from '../menus/gradeStore';
 import type { AudioWindow } from '../audio/types';
 
-export function installTextRecording(navigator: ScreenNavigator, grades: GradeStore, stopOtherAudio: () => void, app = window as AudioWindow & { showReward?: () => void }) {
+export function installTextRecording(navigator: ScreenNavigator, grades: GradeStore, stopOtherAudio: () => void, app = window as AudioWindow & { playSuccess?(): void }) {
   const store = createTextRecordingStore({
     getStream: () => app.navigator.mediaDevices.getUserMedia({ audio: true }), recorder: stream => new MediaRecorder(stream),
     createUrl: blob => URL.createObjectURL(blob), revokeUrl: url => URL.revokeObjectURL(url),
-    stopOtherAudio, reward: () => app.showReward?.(),
+    stopOtherAudio, reward: () => app.playSuccess?.(),
   });
   const previous = app.stopReading; app.stopReading = store.reset;
   const releaseNavigation = navigator.register({ name: 'react-text-recording', leave: store.close,

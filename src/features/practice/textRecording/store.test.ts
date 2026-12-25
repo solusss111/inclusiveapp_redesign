@@ -46,11 +46,10 @@ describe('text recording', () => {
     expect(deps.revokeUrl).toHaveBeenCalledWith('blob:sample'); expect(store.getSnapshot()).toMatchObject({ phase: 'idle', url: '', line: 1 });
     store.close(); store.open(); expect(store.getSnapshot()).toMatchObject({ poem: null, line: 0 });
   });
-  it('accepts 2–8 short lines and explains reading without a microphone without a reward', () => {
+  it('accepts 2–8 short lines and gives no reward without a recording', () => {
     expect(parsePoem(' Бір \n\n Екі ')).toEqual(['Бір', 'Екі']);
     for (const text of ['Бір', Array(9).fill('а').join('\n'), 'а\n' + 'б'.repeat(61)]) expect(parsePoem(text)).toBeNull();
-    const { store, deps } = setup(); store.explainOffline(); expect(store.getSnapshot()).toMatchObject({ offline: true, phase: 'idle' });
-    store.confirm(); expect(deps.reward).not.toHaveBeenCalled();
+    const { store, deps } = setup(); store.confirm(); expect(store.getSnapshot().phase).toBe('idle'); expect(deps.reward).not.toHaveBeenCalled();
   });
   it('handles empty samples and microphone rejection', async () => {
     const { store, deps, finish } = setup();

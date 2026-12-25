@@ -11,9 +11,7 @@ export function createTextRecordingStore(deps: {
   getStream(): Promise<MediaStream>; recorder(stream: MediaStream): MediaRecorder;
   createUrl(blob: Blob): string; revokeUrl(url: string): void; stopOtherAudio(): void; reward(): void;
 }) {
-  let state = { active: false, phase: 'idle' as RecordingPhase, url: '', heard: false, poem: null as Poem | null, line: 0,
-    /** The explanation of reading without a microphone is shown. */
-    offline: false };
+  let state = { active: false, phase: 'idle' as RecordingPhase, url: '', heard: false, poem: null as Poem | null, line: 0 };
   let revision = 0, recorder: MediaRecorder | null = null;
   const listeners = new Set<() => void>();
   const update = (patch: Partial<typeof state>) => { state = { ...state, ...patch }; listeners.forEach(fn => fn()); };
@@ -26,7 +24,7 @@ export function createTextRecordingStore(deps: {
     }
     if (state.url) deps.revokeUrl(state.url);
   };
-  const reset = () => { release(); update({ phase: 'idle', url: '', heard: false, offline: false }); };
+  const reset = () => { release(); update({ phase: 'idle', url: '', heard: false }); };
   const leavePoem = () => { if (state.poem) update({ poem: null, line: 0 }); };
   return {
     subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; },
@@ -42,8 +40,6 @@ export function createTextRecordingStore(deps: {
       if (!state.active || isCapturing(state.phase) || state.poem?.mode !== 'lines' || !state.poem.lines[line]) return;
       reset(); update({ line });
     },
-    /** Only explains the path outside the app: it neither confirms the reading nor gives a reward. */
-    explainOffline() { if (state.active && !isCapturing(state.phase) && state.phase !== 'confirmed') update({ offline: true }); },
     async start() {
       if (!state.active || isCapturing(state.phase)) return;
       deps.stopOtherAudio(); reset();
@@ -61,7 +57,7 @@ export function createTextRecordingStore(deps: {
           if (token !== revision) return;
           recorder = null;
           if (!chunks.length) { update({ phase: 'empty' }); return; }
-          update({ phase: 'review', offline: false, url: deps.createUrl(new Blob(chunks, { type: current.mimeType })) });
+          update({ phase: 'review', url: deps.createUrl(new Blob(chunks, { type: current.mimeType })) });
         };
         current.start(); update({ phase: 'recording' });
       } catch {

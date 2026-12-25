@@ -169,9 +169,7 @@ export function PracticeShell({ navigator }: { navigator?: ScreenNavigator }) {
 </div>
 <div id="g4Task2" className={"screen" + (active === "g4Task2" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
 </div>
-<div id="g4Task3" className={"screen" + (active === "g4Task3" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
-<div data-text-recording-root="">
-</div>
+<div id="g4Task3" className={"screen" + (active === "g4Task3" ? " active" : "")} data-text-recording-root="" data-react-owned="true" data-i18n-managed="true">
 </div>
 <div id="g4Task4" className={"screen" + (active === "g4Task4" ? " active" : "")} data-react-owned="true" data-i18n-managed="true">
 </div>

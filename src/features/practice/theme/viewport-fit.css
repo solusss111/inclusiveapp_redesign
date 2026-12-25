@@ -17,7 +17,7 @@
     max-width: 40%;
   }
 
-  :is(#g0TaskRepeatRhythm, #g0TynysByOneBreath).screen { min-height: var(--fit-height); }
+  #g0TaskRepeatRhythm.screen { min-height: var(--fit-height); }
 
   .curriculum-screen {
     min-height: var(--fit-height);
